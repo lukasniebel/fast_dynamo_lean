@@ -9,14 +9,9 @@ public import FastDynamo.Local.HorizontalRieszPerturbation
 `prop:local-seed` asks for **one** constant `L`
 with `‖R_δ(ζ)‖_{L²→H¹} ≤ L` for every `ζ ∈ Γ` and every `δ ∈ I = [δ₋, δ₊]`; this module
 produces the stronger `L² → H²` constant, which the domain-valued `HasResolventOn` of the Lean
-development carries anyway and which the paper's bound follows from.  The two
-ingredients it starts from are each `δ`-dependent:
-
-* the seed bound of `HorizontalMode.exists_horizontalSeedWitness` is defined through
-  `Classical.choose` of a compactness argument, so it carries no information about how it
-  varies with `δ`;
-* `HorizontalMode.exists_seedNeumannData` does give a `δ`-uniform bound, but for
-  the `L² → H¹` solution map `horizontalDeltaSolution`, not for the graph-valued resolvent.
+development carries anyway and which the paper's bound follows from.  The starting point is
+`HorizontalMode.exists_seedNeumannData`, which gives a `δ`-uniform bound for the `L² → H¹`
+solution map `horizontalDeltaSolution`, but not for the graph-valued resolvent.
 
 This module supplies the uniform bound.  It bounds the graph-valued form resolvent by the norm
 of the solution map (`norm_formPencilDomainInverse_le`), bounds the pair map of the `H²` lift
@@ -424,11 +419,8 @@ theorem norm_horizontalStrongInv_le_of_bounds (N delta : ℝ)
   exact mul_le_mul hP hC (ContinuousLinearMap.opNorm_nonneg (hres.inv z)) hP0
 
 /--
-**`eq:local-continuation-bound` with a caller-supplied constant.**  Unlike the seed bound of
-`HorizontalMode.exists_horizontalSeedWitness`, whose constant is chosen by `Classical.choose`
-and therefore carries no
-information about its dependence on `δ`, this one takes the two bounds as hypotheses, so a
-`δ`-uniform constant can be supplied.
+**`eq:local-continuation-bound` with a caller-supplied constant.**  The bounds of the pair map
+and of the form resolvent are hypotheses, so a `δ`-uniform constant can be supplied.
 -/
 def horizontalLocalResolventBoundOfBounds (N delta : ℝ)
     (v : WholePlaneVelocityCoefficients) (a : ComplexForm WholePlaneC2H1)

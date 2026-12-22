@@ -29,11 +29,10 @@ Proved here: boundedness with an explicit constant depending only on `N` and `�
 Gårding inequality `re 𝔩_w(b,b) ≥ ½‖∇_⊥b‖² - C‖b‖²` (`eq:sectorial-estimate-b`), the matching
 bound on the imaginary part, and sectoriality of the form after a real shift (§2.1).
 
-The paper displays the imaginary-part bound as `|im 𝔩_w(b,b)| ≤ re 𝔩_w(b,b) + C‖b‖₂²`.  The
-Lean bound `horizontalWeakForm_abs_im_le` is instead `|im 𝔩_w(b,b)| ≤ C_im‖b‖²_{H¹}`; combined
-with the Gårding inequality it gives `|im 𝔩_α(b,b)| ≤ 2C_im re 𝔩_α(b,b)` for the form `𝔩_α`
-shifted by the Gårding constant `α` (`horizontalShiftedWeakForm_sectorial`).  Both say that
-`𝔩_w` is sectorial; the Lean sector has slope `2C_im` instead of `1`.
+The imaginary-part bound is `horizontalWeakForm_abs_im_le_re_add`,
+`|im 𝔩_w(b,b)| ≤ re 𝔩_w(b,b) + 2C‖b‖₂²` with the constant `C` of the Gårding inequality.  The
+variant `horizontalWeakForm_abs_im_le`, `|im 𝔩_w(b,b)| ≤ C_im‖b‖²_{H¹}`, gives sectoriality of
+the form shifted by `α = C + 1/2` (`horizontalShiftedWeakForm_sectorial`).
 -/
 
 @[expose] public section
@@ -708,9 +707,28 @@ private theorem imaginary_core {G0 G1 M m I nT nA nSD nSG N : ℝ}
     mul_nonneg (mul_nonneg (abs_nonneg N) hM) (sq_nonneg G0),
     mul_nonneg (mul_nonneg (abs_nonneg N) hM) (sq_nonneg G1)]
 
+/-- The display after `eq:sectorial-estimate-b`: `|im 𝔩_w(b,b)| ≤ re 𝔩_w(b,b) + 2C‖b‖₂²`, where
+`C` is the constant of the Gårding inequality.  The same first-order estimates and Young's
+inequality bound the left side by `½‖∇_⊥b‖² + C‖b‖₂²`. -/
+theorem horizontalWeakForm_abs_im_le_re_add (N : ℝ) (w : WholePlaneC3LInf)
+    (b : WholePlaneC2H1) :
+    |(horizontalWeakForm N w b b).im| ≤
+      (horizontalWeakForm N w b b).re +
+        2 * horizontalGardingConstant N w * ‖wholePlaneH1Embedding C2 b‖ ^ 2 := by
+  have him := abs_im_horizontalWeakForm_self_le N w b
+  have hlow := norm_horizontalStretchTransport_self_le w b
+  have hax := norm_horizontalAxialForm_apply_le N w b b
+  have hre := horizontalWeakForm_garding N w b
+  simp only [horizontalGardingConstant, horizontalGradientNormSq] at hre ⊢
+  nlinarith [sq_nonneg (‖wholePlaneH1FirstDerivative C2 0 b‖ / 2 -
+      5 * ‖w‖ * ‖wholePlaneH1Embedding C2 b‖),
+    sq_nonneg (‖wholePlaneH1FirstDerivative C2 1 b‖ / 2 -
+      5 * ‖w‖ * ‖wholePlaneH1Embedding C2 b‖),
+    sq_nonneg ‖wholePlaneH1FirstDerivative C2 0 b‖,
+    sq_nonneg ‖wholePlaneH1FirstDerivative C2 1 b‖]
+
 /-- The same first-order estimates control the imaginary part of `𝔩_w` on the diagonal by the
-full `H¹` norm.  The paper (§2.1, display after `eq:sectorial-estimate-b`) states the bound in
-the form `|im 𝔩_w(b,b)| ≤ re 𝔩_w(b,b) + C‖b‖₂²`; see the module docstring. -/
+full `H¹` norm. -/
 theorem horizontalWeakForm_abs_im_le (N : ℝ) (w : WholePlaneC3LInf) (b : WholePlaneC2H1) :
     |(horizontalWeakForm N w b b).im| ≤ horizontalImaginaryConstant N w * ‖b‖ ^ 2 := by
   have hcore := imaginary_core (abs_im_horizontalWeakForm_self_le N w b)
