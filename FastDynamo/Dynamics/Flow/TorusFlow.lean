@@ -264,8 +264,8 @@ theorem literalFlow_neg_literalFlow (t : ℝ) (x : Torus 3) :
         (literalFlow h P angularSpeed axialSpeed tau t x) = x :=
   (fullFlowData h P angularSpeed axialSpeed tau).literalFlow_neg t x
 
-/-- The iterate law `(Φ_t)^[m] = Φ_{m t}`, the form `lipschitzWith_literalFlow_iterate`
-(`FastDynamo/Dynamics/Flow/Entropy.lean`) feeds to the entropy criterion. -/
+/-- The iterate law `(Φ_t)^[m] = Φ_{m t}`, used with the power rule for the entropy in
+`FastDynamo/Dynamics/Flow/Entropy.lean`. -/
 theorem literalFlow_iterate (t : ℝ) (m : ℕ) :
     (literalFlow h P angularSpeed axialSpeed tau t)^[m] =
       literalFlow h P angularSpeed axialSpeed tau (m * t) :=

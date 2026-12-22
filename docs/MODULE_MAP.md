@@ -266,7 +266,7 @@ The flow, `Dynamics/Flow/` and the analysis it needs, bottom up:
 | `Analysis/LogLinearGrowth.lean` | `t⁻¹ log(C(1+t)) → 0` |
 | `Dynamics/Flow/LipschitzRate.lean` | `lipConst` (the optimal constant as an `sInf`) and `lim_{\|t\|→∞} \|t\|⁻¹ log lipConst(Φ_t) = 0` along `Filter.cocompact ℝ` |
 | `Dynamics/Flow/TorusFlow.lean` | the descent to `Torus 3`: `literalFlow`, `literalFlowLift`, group and iterate laws, `LipschitzWith` |
-| `Analysis/TorusNet.lean`, `Analysis/EntropyCriterion.lean` | the `N³`-point `1/(2N)`-net of `T³` and `coverEntropy_eq_zero_of_lipschitz_iterate` |
+| `Analysis/TorusNet.lean`, `Analysis/EntropyCriterion.lean` | the `N³`-point `1/(2N)`-net of `T³`; the power rule `coverEntropy_iterate` and the Lipschitz bound `coverEntropy_le_three_mul_log` |
 | `Dynamics/Flow/Entropy.lean` | `coverEntropy_literalFlow_eq_zero` |
 | `Dynamics/Flow/FlowDerivative.lean` | `flowFDeriv`, its complexification and the bound `24(1 + \|t\|·slope)` |
 | `Dynamics/Flow/VariationalEquation.lean` | `eq:flow-variational-equation`: `DΦ_t(a) = Id + ∫₀ᵗ (∇u)(Φ_s(a)) DΦ_s(a) ds` at every point and every time (`hasFDerivAt_literalFlowLift`, `flowDeriv_apply_eq_add_integral`) |

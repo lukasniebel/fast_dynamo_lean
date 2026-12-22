@@ -283,8 +283,8 @@ formalised as stated. The deviations to know before relying on the headline theo
    contains the spectral clauses at its own triple, so the eigenmode, the real datum and its
    solution are stated for one `(K, λ, b)`; the literal-torus clauses and Corollary 8.3 (C8.2)
    choose their triple separately.
-6. **Entropy** (B8, C4.7): Mathlib's cover entropy, proved zero by a Lipschitz-iterate criterion
-   instead of the power rule and `h ≤ 3 log Lip`.
+6. **Entropy** (B8, C4.7): Mathlib's cover entropy; the power rule and `h ≤ 3 log Lip`, which the
+   paper cites, are proved.
 7. **Choices** (A9, C2.3, C2.6, C2.8): `N = 2πk_*` with `k_*` a parameter (`k_* = 1` is the
    paper's `e^{2πix₃}`); `ϱ = 32`, whence `Re λ_* ≥ 448 − 4π²`, `γ₀ ≥ 288`; the seed `f_*` is
    `L²`, not `C_c^∞`; cut-offs, radii and thresholds are explicit (C3.1–C3.4, C6.2, C7.2).

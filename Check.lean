@@ -387,10 +387,10 @@ conjunction each such statement abbreviates.
 #check FastDynamo.exists_ne_zero_literalSolenoidalSubspace
 -- ... so the per-datum rate `t⁻¹ log (‖𝒯₀(t)B‖/‖B‖) → 0` is asserted of a non-zero datum.
 #check FastDynamo.exists_ne_zero_mainIdealGroup_rate
--- The Lipschitz-iterate criterion on `T³`: a map whose `m`-th iterate is `C(1 + m)`-Lipschitz
--- has zero cover entropy (proved by a covering count; the proof of `prop:particle-flow` cites
--- the iterate formula and the Lipschitz entropy bound of Hasselblatt–Katok instead) ...
-#check FastDynamo.coverEntropy_eq_zero_of_lipschitz_iterate
+-- The two facts on the topological entropy that the proof of `prop:particle-flow` cites from
+-- Hasselblatt–Katok, `h_top(F^m) = m h_top(F)` and `h_top(F) ≤ 3 log Lip(F)` on `T³`, ...
+#check FastDynamo.coverEntropy_iterate
+#check FastDynamo.coverEntropy_le_three_mul_log
 -- ... applied to every time map of the flow: `h_top(Φ_t) = 0`.
 #check FastDynamo.ScaleFamily.TorusCellPlacement.coverEntropy_literalFlow_eq_zero
 -- Liouville, pointwise from the closed formula: `Φ_t` preserves the volume of `Torus 3`.

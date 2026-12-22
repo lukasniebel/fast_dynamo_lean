@@ -6,10 +6,9 @@ public import FastDynamo.Analysis.LiteralThreeTorus
 # A finite grid net on the literal three-torus
 
 The entropy step of `prop:particle-flow` quotes the Lipschitz entropy bound of
-[HasselblattKatok02, Proposition 2.5.5]; the formalisation proves it through an *elementary
-packing bound on `T³`*: a self-map whose iterates are Lipschitz with a
-linearly growing constant admits dynamical covers of polynomially growing cardinality.  The
-combinatorial half of that bound is the statement that the `N`-grid
+[HasselblattKatok02, Proposition 2.5.5], `h_top(F) ≤ 3 log Lip(F)` on `T³`.  It is proved in
+`FastDynamo/Analysis/EntropyCriterion.lean` by counting dynamical balls; the combinatorial half
+of the count is the statement that the `N`-grid
 
 ```
   {(k₀/N, k₁/N, k₂/N) : 0 ≤ kⱼ < N}
@@ -50,7 +49,7 @@ def torusGridPoint (N : ℕ) (k : Fin 3 → Fin N) : Torus 3 :=
 
 open scoped Classical in
 /-- The `N`-grid of the literal three-torus: the image of `Fin 3 → Fin N` under
-`torusGridPoint N`.  It is the finite net used for the packing bound behind the entropy step of
+`torusGridPoint N`.  It is the finite net used for the Lipschitz entropy bound in
 `prop:particle-flow`. -/
 def torusGrid (N : ℕ) : Finset (Torus 3) :=
   Finset.image (torusGridPoint N) Finset.univ
@@ -109,7 +108,7 @@ theorem exists_dist_div_natCast_le {N : ℕ} (hN : 0 < N) (u : ℝ) :
 
 /-- **The net property of the grid.**  For `N ≥ 1` every point of the literal three-torus lies
 within `1 / (2 * N)` of a grid point, for the supremum metric of `Torus 3`.  This is the
-elementary packing bound behind the entropy step of `prop:particle-flow`. -/
+net behind the Lipschitz entropy bound used in the proof of `prop:particle-flow`. -/
 theorem exists_mem_torusGrid_dist_le {N : ℕ} (hN : 0 < N) (x : Torus 3) :
     ∃ g ∈ torusGrid N, dist x g ≤ 1 / (2 * N) := by
   choose u hu using fun j : Fin 3 => QuotientAddGroup.mk_surjective (x j)

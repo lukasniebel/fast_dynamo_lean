@@ -4,44 +4,39 @@ public import FastDynamo.Analysis.TorusNet
 public import Mathlib.Dynamics.TopologicalEntropy.CoverEntropy
 
 /-!
-# Zero topological entropy from linearly growing Lipschitz constants
+# The power rule and the Lipschitz bound for topological entropy
 
-`prop:particle-flow` of the paper asserts that the particle flow of the
-fast-dynamo velocity has vanishing topological entropy (last clause of the statement; the
-argument is the last paragraph of its proof).
-
-The paper **fixes no definition of `h_top`**: it refers to
-[HasselblattKatok02, Section 2.5e] (§1.2), and its proof runs entirely on
-abstract properties of that quantity — the power rule and the Lipschitz bound of
+The proof of `prop:particle-flow` of the paper shows that the particle flow has zero topological
+entropy from two properties of `h_top` which it quotes from
 [HasselblattKatok02, Section 2.5f(3) and Proposition 2.5.5]:
 
+* the *power rule* `h_top(F^m) = m h_top(F)`;
+* the *Lipschitz bound* `h_top(F) ≤ d log⁺ Lip(F)` on a `d`-dimensional torus, here with `d = 3`.
+
+Neither is in Mathlib.  Both are proved here for Mathlib's `Dynamics.coverEntropy`, and the
+deduction of the paper,
+
 ```
-  m h_top(Φ_s) = h_top(Φ_{m s}) ≤ 3 log (C_L (1 + m |s|))     (proof of `prop:particle-flow`)
+  m h_top(Φ_s) = h_top(Φ_{m s}) ≤ 3 log (C_L (1 + m |s|)),
 ```
 
-so that `h_top(Φ_s) = 0` on dividing by `m` and letting `m → ∞`.
+divided by `m` with `m → ∞`, is `coverEntropy_eq_zero_of_mul_le_log`; it is applied to the
+particle flow in `FastDynamo/Dynamics/Flow/Entropy.lean`.
 
-This module instead fixes the quantity concretely and runs the classical Bowen–Dinaburg
-argument through a packing bound `s_m(F, ρ) ≤ C_ρ (1 + m)³`, in the *cover* form that
-Mathlib's `Dynamics.coverEntropy` expresses; it is therefore a route of the formalisation,
-quantitative where the paper is abstract, and it gives the same conclusion.  A separated-set
-quantity and Mathlib's `Dynamics.coverEntropy` agree on a compact metric space (Mathlib's
-`Dynamics.coverEntropy_eq_iSup_netEntropyEntourage`), but that bridge lives in
-`Mathlib/Dynamics/TopologicalEntropy/NetEntropy.lean`, is not needed by any clause of
-`MainLagrangianClauses`, and is not used here: the packing bound bounds covers
-directly, and the matching lower bound `0 ≤ coverEntropy` is Mathlib's.
+The paper refers to [HasselblattKatok02, Section 2.5e] for the definition of `h_top` (§1.2).
+`Dynamics.coverEntropy` is the Bowen–Dinaburg entropy computed from dynamical covers; on a
+compact metric space it is the entropy computed from separated sets
+(`Dynamics.coverEntropy_eq_iSup_netEntropyEntourage`).
 
 ## Main declarations
 
-* `eventually_mul_add_one_pow_le_exp` — a polynomial in `n` is eventually dominated by `exp (r n)`;
-* `expGrowthSup_le_zero_of_le_ofReal_pow` — hence a polynomially bounded sequence has vanishing
-  `ExpGrowth.expGrowthSup`;
-* `entropyNetSize`, `isDynCoverOf_torusGrid`, `coverMincard_le_ofReal_pow` — the grid of
-  `FastDynamo/Analysis/TorusNet.lean` as a dynamical cover, with its cardinality bound;
-* `coverEntropy_eq_zero_of_lipschitz_iterate` — the criterion itself.
-
-The criterion is stated for an arbitrary self-map of `Torus 3` so that the flow modules can apply
-it to `literalFlow t` for each fixed `t`; nothing about the particular velocity field enters.
+* `dynEntourage_iterate`, `coverMincard_iterate` — a dynamical cover of `F` at time `m n` is a
+  dynamical cover of `F^m` at time `n`;
+* `coverEntropy_iterate` — the power rule, for a uniformly continuous self-map;
+* `lipschitzNetSize`, `isDynCoverOf_torusGrid`, `coverMincard_le_mul_pow` — the grid of
+  `FastDynamo/Analysis/TorusNet.lean` as a dynamical cover of a Lipschitz map of `Torus 3`;
+* `coverEntropy_le_three_mul_log` — the Lipschitz bound on `Torus 3`;
+* `coverEntropy_eq_zero_of_mul_le_log` — the final division by `m`.
 -/
 
 @[expose] public section
@@ -50,118 +45,108 @@ namespace FastDynamo
 
 noncomputable section
 
-open Filter
-open scoped ENNReal NNReal
+open Filter Set
+open scoped ENNReal NNReal Uniformity
 
-/-! ## Polynomial growth has vanishing exponential growth rate -/
+/-! ## The power rule -/
 
-/-- A polynomial in `n` is eventually dominated by `exp (r * n)` for every positive rate `r`.
-This is the analytic half of the entropy bound in the proof of `prop:particle-flow`. -/
-theorem eventually_mul_add_one_pow_le_exp {A r : ℝ} (hA : 0 < A) (hr : 0 < r) (k : ℕ) :
-    ∀ᶠ n : ℕ in atTop, (A * ((n : ℝ) + 1)) ^ k ≤ Real.exp (r * n) := by
-  have hlittle : (fun x : ℝ => x ^ k) =o[atTop] Real.exp := Real.isLittleO_pow_exp_atTop
-  have h0 : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
-    tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
-  have htend : Tendsto (fun n : ℕ => r * ((n : ℝ) + 1)) atTop atTop := h0.const_mul_atTop hr
-  have h2 := hlittle.comp_tendsto htend
-  have hε : (0 : ℝ) < (r / A) ^ k * Real.exp (-r) := by positivity
-  filter_upwards [h2.def hε] with n hn
-  simp only [Function.comp_apply, Real.norm_eq_abs] at hn
-  rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ (r * ((n : ℝ) + 1)) ^ k),
-    abs_of_nonneg (Real.exp_pos _).le] at hn
-  have hkey : (A * ((n : ℝ) + 1)) ^ k = (A / r) ^ k * (r * ((n : ℝ) + 1)) ^ k := by
-    rw [← mul_pow]
-    congr 1
-    field_simp
-  have hexp : Real.exp (-r) * Real.exp (r * ((n : ℝ) + 1)) = Real.exp (r * n) := by
-    rw [← Real.exp_add]
-    ring_nf
-  calc (A * ((n : ℝ) + 1)) ^ k = (A / r) ^ k * (r * ((n : ℝ) + 1)) ^ k := hkey
-    _ ≤ (A / r) ^ k * ((r / A) ^ k * Real.exp (-r) * Real.exp (r * ((n : ℝ) + 1))) := by gcongr
-    _ = Real.exp (r * n) := by
-        rw [mul_assoc, hexp, ← mul_assoc, ← mul_pow]
-        rw [show A / r * (r / A) = 1 by field_simp]
-        simp
+section PowerRule
 
-/-- A sequence of extended nonnegative reals bounded by a polynomial has vanishing upper
-exponential growth rate.  This is the `ℝ≥0∞`/`EReal` form of "polynomial beats exponential"
-needed to insert the packing bound into a separated-set or cover definition of `h_top`
-(see the module docstring; the paper fixes no such definition). -/
-theorem expGrowthSup_le_zero_of_le_ofReal_pow {u : ℕ → ℝ≥0∞} {A : ℝ} (hA : 0 < A) (k : ℕ)
-    (hu : ∀ n : ℕ, u n ≤ ENNReal.ofReal ((A * ((n : ℝ) + 1)) ^ k)) :
-    ExpGrowth.expGrowthSup u ≤ 0 := by
-  rw [ExpGrowth.expGrowthSup_le_iff]
-  intro b hb
-  have hc0 : (0 : EReal) < min b 1 := lt_min hb (by norm_num)
-  have hc1 : min b 1 ≤ (1 : EReal) := min_le_right _ _
-  have hcb : min b 1 ≤ b := min_le_left _ _
-  have h1top : (1 : EReal) ≠ ⊤ := EReal.coe_one ▸ EReal.coe_ne_top 1
-  have hctop : min b 1 ≠ ⊤ := ne_top_of_le_ne_top h1top hc1
-  have hcbot : min b 1 ≠ ⊥ := by
-    intro hcontra
-    rw [hcontra] at hc0
-    simp at hc0
-  have hr : (((min b 1).toReal : ℝ) : EReal) = min b 1 := EReal.coe_toReal hctop hcbot
-  set r : ℝ := (min b 1).toReal with hrdef
-  have hr0 : 0 < r := by
-    have hlt := hc0
-    rw [← hr] at hlt
-    exact_mod_cast hlt
-  filter_upwards [eventually_mul_add_one_pow_le_exp hA hr0 k] with n hn
-  have hstep : ENNReal.ofReal (Real.exp (r * n)) = EReal.exp ((r : EReal) * (n : EReal)) := by
-    rw [show ((r : EReal) * (n : EReal)) = (((r * (n : ℝ) : ℝ)) : EReal) by
-      rw [EReal.coe_mul, EReal.coe_natCast]]
-    rw [EReal.exp_coe]
-  calc u n ≤ ENNReal.ofReal ((A * ((n : ℝ) + 1)) ^ k) := hu n
-    _ ≤ ENNReal.ofReal (Real.exp (r * n)) := ENNReal.ofReal_le_ofReal hn
-    _ = EReal.exp ((r : EReal) * (n : EReal)) := hstep
-    _ ≤ EReal.exp (b * (n : EReal)) := by
-        refine EReal.exp_monotone ?_
-        rw [hr]
-        exact mul_le_mul_of_nonneg_right hcb (by positivity)
+variable {X : Type*}
 
-/-! ## The grid as a dynamical cover -/
+/-- Being `U`-close along the orbit of `T` up to time `m`, along the orbit of `T^m` up to time
+`n`, is being `U`-close along the orbit of `T` up to time `m n`. -/
+theorem dynEntourage_iterate (T : X → X) (U : SetRel X X) (m n : ℕ) :
+    Dynamics.dynEntourage (T^[m]) (Dynamics.dynEntourage T U m) n =
+      Dynamics.dynEntourage T U (m * n) := by
+  ext ⟨x, y⟩
+  simp only [Dynamics.mem_dynEntourage, ← Function.iterate_mul, ← Function.iterate_add_apply]
+  constructor
+  · intro h k hk
+    have hm : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; simp at hk)
+    have hkk : k % m + m * (k / m) = k := Nat.mod_add_div k m
+    have := h (k / m) (Nat.div_lt_of_lt_mul hk) (k % m) (Nat.mod_lt k hm)
+    rwa [hkk] at this
+  · intro h j hj i hi
+    refine h (i + m * j) ?_
+    calc i + m * j < m + m * j := by omega
+      _ = m * (j + 1) := by ring
+      _ ≤ m * n := Nat.mul_le_mul_left m hj
 
-/-- The resolution of the grid used at time `m` for the entourage of radius `ρ`: `N` is chosen
-so that `C (1 + m) / N < ρ`, which is the packing bound behind the Lipschitz entropy bound
-quoted in the proof of `prop:particle-flow`. -/
-def entropyNetSize (C ρ : ℝ) (m : ℕ) : ℕ := ⌈C * (1 + m) / ρ⌉₊ + 1
+/-- The minimal cardinality of a dynamical cover for `T^m`, at time `n` and for the dynamical
+entourage of `T` at time `m`, is the one for `T` at time `m n`. -/
+theorem coverMincard_iterate (T : X → X) (F : Set X) (U : SetRel X X) (m n : ℕ) :
+    Dynamics.coverMincard (T^[m]) F (Dynamics.dynEntourage T U m) n =
+      Dynamics.coverMincard T F U (m * n) := by
+  simp only [Dynamics.coverMincard, Dynamics.IsDynCoverOf, dynEntourage_iterate]
 
-/-- The chosen resolution grows at most linearly in the time `m`. -/
-theorem entropyNetSize_le {C ρ : ℝ} (hC : 0 < C) (hρ : 0 < ρ) (m : ℕ) :
-    ((entropyNetSize C ρ m : ℕ) : ℝ) ≤ (C / ρ + 2) * ((m : ℝ) + 1) := by
-  have hceil : (⌈C * (1 + (m : ℝ)) / ρ⌉₊ : ℝ) ≤ C * (1 + (m : ℝ)) / ρ + 1 :=
-    (Nat.ceil_lt_add_one (by positivity)).le
-  have hval : ((entropyNetSize C ρ m : ℕ) : ℝ) = (⌈C * (1 + (m : ℝ)) / ρ⌉₊ : ℝ) + 1 := by
-    rw [entropyNetSize]
-    push_cast
-    ring
-  have hdiv : C * (1 + (m : ℝ)) / ρ = (C / ρ) * ((m : ℝ) + 1) := by
-    field_simp
-    ring
-  rw [hdiv] at hceil hval
-  rw [hval]
-  nlinarith [hceil, Nat.cast_nonneg (α := ℝ) m]
+/-- The power rule at the level of a single entourage. -/
+theorem coverEntropyEntourage_iterate (T : X → X) (F : Set X) (U : SetRel X X) {m : ℕ}
+    (hm : m ≠ 0) :
+    Dynamics.coverEntropyEntourage (T^[m]) F (Dynamics.dynEntourage T U m) =
+      m * Dynamics.coverEntropyEntourage T F U := by
+  simp only [Dynamics.coverEntropyEntourage, coverMincard_iterate]
+  have hmono : Monotone fun n : ℕ ↦ ((Dynamics.coverMincard T F U n : ℕ∞) : ℝ≥0∞) :=
+    fun _ _ h ↦ ENat.toENNReal_mono (Dynamics.coverMincard_monotone_time T F U h)
+  exact hmono.expGrowthSup_comp_mul hm
 
-/-- **The dynamical cover.**  If the `m`-th iterate of `F` is Lipschitz with constant `C (1 + m)`
-then the grid of resolution `entropyNetSize C ρ m` is an `(m, ρ)`-dynamical cover of the whole
-torus: two points at grid distance are still `ρ`-close after `k < m` steps.  This is the
-separation argument behind the Lipschitz entropy bound [HasselblattKatok02, Proposition 2.5.5]
-that the proof of `prop:particle-flow` quotes, read on covers. -/
-theorem isDynCoverOf_torusGrid {F : Torus 3 → Torus 3} {C : ℝ≥0} (hC : 0 < C)
-    (h : ∀ m : ℕ, LipschitzWith (C * (1 + m)) (F^[m]))
-    {ρ : ℝ} (hρ : 0 < ρ) (m : ℕ) :
-    Dynamics.IsDynCoverOf F Set.univ { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ } m
-      (torusGrid (entropyNetSize (C : ℝ) ρ m)) := by
-  have hCR : (0 : ℝ) < (C : ℝ) := by exact_mod_cast hC
-  set N : ℕ := entropyNetSize (C : ℝ) ρ m with hN
+/-- **The power rule** `h_top(T^m) = m h_top(T)` for a uniformly continuous self-map and
+`m ≥ 1`, [HasselblattKatok02, Section 2.5f(3)], quoted in the proof of `prop:particle-flow`. -/
+theorem coverEntropy_iterate [UniformSpace X] {T : X → X} (hT : UniformContinuous T)
+    (F : Set X) {m : ℕ} (hm : m ≠ 0) :
+    Dynamics.coverEntropy (T^[m]) F = m * Dynamics.coverEntropy T F := by
+  have hmpos : (0 : EReal) < (m : EReal) := by exact_mod_cast Nat.pos_of_ne_zero hm
+  refine le_antisymm (iSup₂_le fun U hU ↦ ?_) ?_
+  · have hsub : Dynamics.dynEntourage T U m ⊆ U := by
+      simpa using Dynamics.dynEntourage_antitone T U (Nat.one_le_iff_ne_zero.2 hm)
+    calc Dynamics.coverEntropyEntourage (T^[m]) F U
+        ≤ Dynamics.coverEntropyEntourage (T^[m]) F (Dynamics.dynEntourage T U m) :=
+          Dynamics.coverEntropyEntourage_antitone _ _ hsub
+      _ = m * Dynamics.coverEntropyEntourage T F U := coverEntropyEntourage_iterate T F U hm
+      _ ≤ m * Dynamics.coverEntropy T F :=
+          mul_le_mul_of_nonneg_left (Dynamics.coverEntropyEntourage_le_coverEntropy T F hU)
+            hmpos.le
+  · rw [mul_comm, ← EReal.le_div_iff_mul_le hmpos (EReal.natCast_ne_top m)]
+    refine iSup₂_le fun U hU ↦ ?_
+    rw [EReal.le_div_iff_mul_le hmpos (EReal.natCast_ne_top m), mul_comm,
+      ← coverEntropyEntourage_iterate T F U hm]
+    exact Dynamics.coverEntropyEntourage_le_coverEntropy _ _
+      (Dynamics.dynEntourage_mem_uniformity hT hU m)
+
+end PowerRule
+
+/-! ## The grid as a dynamical cover of a Lipschitz map -/
+
+/-- The resolution of the grid used at time `n` for the entourage of radius `ρ`: the least
+integer above `L ^ n / ρ`, plus one. -/
+def lipschitzNetSize (L ρ : ℝ) (n : ℕ) : ℕ := ⌈L ^ n / ρ⌉₊ + 1
+
+/-- The resolution grows at most like `L ^ n`. -/
+theorem lipschitzNetSize_le {L ρ : ℝ} (hL : 1 ≤ L) (hρ : 0 < ρ) (n : ℕ) :
+    ((lipschitzNetSize L ρ n : ℕ) : ℝ) ≤ (1 / ρ + 2) * L ^ n := by
+  have hpow : (1 : ℝ) ≤ L ^ n := one_le_pow₀ hL
+  have hceil : (⌈L ^ n / ρ⌉₊ : ℝ) ≤ L ^ n / ρ + 1 := (Nat.ceil_lt_add_one (by positivity)).le
+  rw [lipschitzNetSize]
+  push_cast
+  have hdiv : L ^ n / ρ = 1 / ρ * L ^ n := by ring
+  rw [hdiv] at hceil ⊢
+  nlinarith [hceil, hpow]
+
+/-- **The dynamical cover.**  If `F` is Lipschitz with constant `L ≥ 1`, the grid of resolution
+`lipschitzNetSize L ρ n` is an `(n, ρ)`-dynamical cover of `Torus 3`: two points at distance `δ`
+are at distance at most `L ^ n δ` after `k < n` steps. -/
+theorem isDynCoverOf_torusGrid {F : Torus 3 → Torus 3} {L : ℝ≥0} (hL : 1 ≤ L)
+    (hF : LipschitzWith L F) {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) :
+    Dynamics.IsDynCoverOf F Set.univ { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ } n
+      (torusGrid (lipschitzNetSize (L : ℝ) ρ n)) := by
+  have hLR : (1 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+  set N : ℕ := lipschitzNetSize (L : ℝ) ρ n with hN
   have hNpos : 0 < N := Nat.succ_pos _
   have hNR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos
-  have hNlarge : (C : ℝ) * (1 + (m : ℝ)) < ρ * (N : ℝ) := by
-    have hceil : (C : ℝ) * (1 + (m : ℝ)) / ρ ≤ (⌈(C : ℝ) * (1 + (m : ℝ)) / ρ⌉₊ : ℝ) :=
-      Nat.le_ceil _
-    have hNval : (N : ℝ) = (⌈(C : ℝ) * (1 + (m : ℝ)) / ρ⌉₊ : ℝ) + 1 := by
-      rw [hN, entropyNetSize]
+  have hNlarge : (L : ℝ) ^ n < ρ * (N : ℝ) := by
+    have hceil : (L : ℝ) ^ n / ρ ≤ (⌈(L : ℝ) ^ n / ρ⌉₊ : ℝ) := Nat.le_ceil _
+    have hNval : (N : ℝ) = (⌈(L : ℝ) ^ n / ρ⌉₊ : ℝ) + 1 := by
+      rw [hN, lipschitzNetSize]
       push_cast
       ring
     rw [hNval]
@@ -173,68 +158,106 @@ theorem isDynCoverOf_torusGrid {F : Torus 3 → Torus 3} {C : ℝ≥0} (hC : 0 <
   rw [Dynamics.mem_dynEntourage]
   intro k hk
   show dist (F^[k] x) (F^[k] g) < ρ
-  have hkm : (k : ℝ) ≤ (m : ℝ) := by exact_mod_cast hk.le
-  have hlip : dist (F^[k] x) (F^[k] g) ≤ ((C : ℝ) * (1 + (k : ℝ))) * dist x g := by
-    have hdist := (h k).dist_le_mul x g
-    push_cast at hdist
-    exact hdist
-  calc dist (F^[k] x) (F^[k] g) ≤ ((C : ℝ) * (1 + (k : ℝ))) * dist x g := hlip
-    _ ≤ ((C : ℝ) * (1 + (k : ℝ))) * (1 / (2 * (N : ℝ))) :=
-        mul_le_mul_of_nonneg_left hd (by positivity)
+  have hlip : dist (F^[k] x) (F^[k] g) ≤ (L : ℝ) ^ k * dist x g := by
+    simpa using (hF.iterate k).dist_le_mul x g
+  have hpow : (L : ℝ) ^ k ≤ (L : ℝ) ^ n := pow_le_pow_right₀ hLR hk.le
+  calc dist (F^[k] x) (F^[k] g) ≤ (L : ℝ) ^ k * dist x g := hlip
+    _ ≤ (L : ℝ) ^ n * (1 / (2 * (N : ℝ))) := by gcongr
     _ < ρ := by
         rw [mul_one_div, div_lt_iff₀ (by positivity)]
-        nlinarith [hNlarge, hNR, hρ, hkm, hCR]
+        nlinarith [hNlarge, hNR, hρ]
 
-/-- The minimal cardinality of an `(m, ρ)`-dynamical cover grows at most polynomially: this is
-the packing bound `s_m(F, ρ) ≤ C_ρ (1 + m)³` behind the entropy step of `prop:particle-flow`, in
-the cover form and with the explicit constant `C / ρ + 2`. -/
-theorem coverMincard_le_ofReal_pow {F : Torus 3 → Torus 3} {C : ℝ≥0} (hC : 0 < C)
-    (h : ∀ m : ℕ, LipschitzWith (C * (1 + m)) (F^[m]))
-    {ρ : ℝ} (hρ : 0 < ρ) (m : ℕ) :
-    ((Dynamics.coverMincard F Set.univ { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ } m : ℕ∞)
-        : ℝ≥0∞)
-      ≤ ENNReal.ofReal ((((C : ℝ) / ρ + 2) * ((m : ℝ) + 1)) ^ 3) := by
-  have hCR : (0 : ℝ) < (C : ℝ) := by exact_mod_cast hC
-  have hcov := (isDynCoverOf_torusGrid hC h hρ m).coverMincard_le_card
-  have h1 : ((Dynamics.coverMincard F Set.univ { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ } m
-      : ℕ∞) : ℝ≥0∞) ≤ (((torusGrid (entropyNetSize (C : ℝ) ρ m)).card : ℕ) : ℝ≥0∞) := by
-    have hmono := ENat.toENNReal_mono hcov
-    rwa [ENat.toENNReal_coe] at hmono
-  refine h1.trans ?_
-  have h2 : (((torusGrid (entropyNetSize (C : ℝ) ρ m)).card : ℕ) : ℝ≥0∞)
-      ≤ (((entropyNetSize (C : ℝ) ρ m) ^ 3 : ℕ) : ℝ≥0∞) :=
-    Nat.cast_le.2 (card_torusGrid_le _)
-  refine h2.trans ?_
-  rw [← ENNReal.ofReal_natCast]
+/-- The minimal cardinality of an `(n, ρ)`-dynamical cover of an `L`-Lipschitz self-map of
+`Torus 3` is at most `(1/ρ + 2)³ (L³)ⁿ`. -/
+theorem coverMincard_le_mul_pow {F : Torus 3 → Torus 3} {L : ℝ≥0} (hL : 1 ≤ L)
+    (hF : LipschitzWith L F) {ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) :
+    ((Dynamics.coverMincard F Set.univ { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ } n : ℕ∞)
+        : ℝ≥0∞) ≤ ENNReal.ofReal ((1 / ρ + 2) ^ 3) * ((L : ℝ≥0∞) ^ 3) ^ n := by
+  have hLR : (1 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+  have hcov : ((Dynamics.coverMincard F Set.univ
+      { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ } n : ℕ∞) : ℝ≥0∞) ≤
+        (((lipschitzNetSize (L : ℝ) ρ n) ^ 3 : ℕ) : ℝ≥0∞) := by
+    have hmono := ENat.toENNReal_mono
+      ((isDynCoverOf_torusGrid hL hF hρ n).coverMincard_le_card)
+    rw [ENat.toENNReal_coe] at hmono
+    exact hmono.trans (Nat.cast_le.2 (card_torusGrid_le _))
+  refine hcov.trans ?_
+  have hL3 : ((L : ℝ≥0∞) ^ 3) ^ n = ENNReal.ofReal (((L : ℝ) ^ n) ^ 3) := by
+    rw [← pow_mul, mul_comm 3 n, pow_mul, ENNReal.ofReal_pow (by positivity),
+      ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_coe_nnreal]
+  rw [hL3, ← ENNReal.ofReal_mul (by positivity), ← mul_pow, ← ENNReal.ofReal_natCast]
   refine ENNReal.ofReal_le_ofReal ?_
   push_cast
-  exact pow_le_pow_left₀ (by positivity) (entropyNetSize_le hCR hρ m) 3
+  exact pow_le_pow_left₀ (by positivity) (lipschitzNetSize_le hLR hρ n) 3
 
-/-! ## The criterion -/
+/-! ## The Lipschitz bound -/
 
-/-- Every metric entourage of the literal three-torus has vanishing cover entropy for a map with
-linearly growing iterate Lipschitz constants. -/
-theorem coverEntropyEntourage_le_zero {F : Torus 3 → Torus 3} {C : ℝ≥0} (hC : 0 < C)
-    (h : ∀ m : ℕ, LipschitzWith (C * (1 + m)) (F^[m]))
-    {ρ : ℝ} (hρ : 0 < ρ) :
-    Dynamics.coverEntropyEntourage F Set.univ { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ }
-      ≤ 0 := by
-  simp only [Dynamics.coverEntropyEntourage]
-  exact expGrowthSup_le_zero_of_le_ofReal_pow (by positivity) 3
-    (fun m => coverMincard_le_ofReal_pow hC h hρ m)
-
-/-- **Zero topological entropy from linearly growing Lipschitz constants**
-(`prop:particle-flow`, entropy clause of the statement and last paragraph of the proof).  A
-self-map of the literal three-torus whose iterates satisfy `Lip (F^[m]) ≤ C (1 + m)` has
-vanishing cover entropy.  The upper bound is a packing bound inserted into the cover
-definition of `h_top`; the lower bound is `Dynamics.coverEntropy_nonneg`. -/
-theorem coverEntropy_eq_zero_of_lipschitz_iterate
-    {F : Torus 3 → Torus 3} {C : ℝ≥0} (hC : 0 < C)
-    (h : ∀ m : ℕ, LipschitzWith (C * (1 + m)) (F^[m])) :
-    Dynamics.coverEntropy F Set.univ = 0 := by
-  refine le_antisymm ?_ (Dynamics.coverEntropy_nonneg F Set.univ_nonempty)
+/-- **The Lipschitz bound** `h_top(F) ≤ 3 log L` for a self-map of the three-torus with Lipschitz
+constant `L ≥ 1`, [HasselblattKatok02, Proposition 2.5.5], quoted in the proof of
+`prop:particle-flow`. -/
+theorem coverEntropy_le_three_mul_log {F : Torus 3 → Torus 3} {L : ℝ≥0} (hL : 1 ≤ L)
+    (hF : LipschitzWith L F) :
+    Dynamics.coverEntropy F Set.univ ≤ ((3 * Real.log L : ℝ) : EReal) := by
+  have hLpos : 0 < L := lt_of_lt_of_le one_pos hL
   rw [Dynamics.coverEntropy_eq_iSup_basis Metric.uniformity_basis_dist F Set.univ]
-  exact iSup₂_le fun _ hρ => coverEntropyEntourage_le_zero hC h hρ
+  refine iSup₂_le fun ρ hρ ↦ ?_
+  calc Dynamics.coverEntropyEntourage F Set.univ { p : Torus 3 × Torus 3 | dist p.1 p.2 < ρ }
+      ≤ ExpGrowth.expGrowthSup (fun n ↦ ((L : ℝ≥0∞) ^ 3) ^ n) :=
+        ExpGrowth.expGrowthSup_le_of_eventually_le ENNReal.ofReal_ne_top
+          (Eventually.of_forall fun n ↦ coverMincard_le_mul_pow hL hF hρ n)
+    _ = ((3 * Real.log L : ℝ) : EReal) := by
+        rw [ExpGrowth.expGrowthSup_pow, ENNReal.log_pow, ENNReal.log_of_nnreal hLpos.ne',
+          EReal.coe_mul]
+        norm_cast
+
+/-! ## Division by `m` -/
+
+/-- **The end of the paper's entropy argument.**  If `m h ≤ 3 log (C (1 + m a))` for every
+`m ≥ 1` and `h ≥ 0`, then `h = 0`: divide by `m` and let `m → ∞`. -/
+theorem coverEntropy_eq_zero_of_mul_le_log {h : EReal} (h0 : 0 ≤ h) {C a : ℝ} (hC : 0 < C)
+    (ha : 0 ≤ a)
+    (hle : ∀ m : ℕ, m ≠ 0 → m * h ≤ ((3 * Real.log (C * (1 + m * a)) : ℝ) : EReal)) :
+    h = 0 := by
+  have htop : h ≠ ⊤ := by
+    intro htop
+    have h1 := hle 1 one_ne_zero
+    rw [htop, Nat.cast_one, one_mul, top_le_iff] at h1
+    exact EReal.coe_ne_top _ h1
+  have hbot : h ≠ ⊥ := ne_bot_of_le_ne_bot EReal.zero_ne_bot h0
+  lift h to ℝ using ⟨htop, hbot⟩
+  have h0' : 0 ≤ h := by exact_mod_cast h0
+  have hle' : ∀ m : ℕ, m ≠ 0 → h ≤ 3 * (Real.log (C * (1 + m * a)) / m) := by
+    intro m hm
+    have hmpos : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero hm
+    have hm' : (m : ℝ) * h ≤ 3 * Real.log (C * (1 + m * a)) := by exact_mod_cast hle m hm
+    rw [← mul_div_assoc, le_div_iff₀ hmpos]
+    linarith
+  -- `log (C (1 + m a)) / m → 0`
+  have hlim : Tendsto (fun m : ℕ ↦ 3 * (Real.log (C * (1 + m * a)) / m)) atTop (nhds 0) := by
+    have hupper : Tendsto (fun m : ℕ ↦ 3 * ((Real.log C + Real.log (1 + a) + Real.log m) / m))
+        atTop (nhds 0) := by
+      have h1 : Tendsto (fun x : ℝ ↦ (Real.log C + Real.log (1 + a)) / x) atTop (nhds 0) :=
+        tendsto_const_nhds.div_atTop tendsto_id
+      have h2 : Tendsto (fun x : ℝ ↦ Real.log x / x) atTop (nhds 0) := by
+        simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
+      have h3 := ((h1.add h2).const_mul 3).comp tendsto_natCast_atTop_atTop
+      simp only [add_zero, mul_zero] at h3
+      refine h3.congr fun m ↦ ?_
+      simp only [Function.comp_apply]
+      ring
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper ?_ ?_
+    · filter_upwards [eventually_ne_atTop 0] with m hm using h0'.trans (hle' m hm)
+    · filter_upwards [eventually_ne_atTop 0] with m hm
+      have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hm
+      have hlog : Real.log (C * (1 + m * a)) ≤ Real.log C + Real.log (1 + a) + Real.log m := by
+        have hm0 : (m : ℝ) ≠ 0 := by positivity
+        have ha0 : (1 + a : ℝ) ≠ 0 := by positivity
+        rw [Real.log_mul hC.ne' (by positivity), add_assoc, ← Real.log_mul ha0 hm0]
+        gcongr
+        nlinarith
+      gcongr
+  have hh : h ≤ 0 := ge_of_tendsto hlim ((eventually_ne_atTop 0).mono hle')
+  exact_mod_cast le_antisymm hh h0'
 
 end
 

@@ -674,18 +674,18 @@ numerals are choices of the formalisation, not of the paper
   \leanok
   \uses{thm:main-spectral, thm:dynamics:solenoidal-semigroup,
     lem:dynamics:solenoidal-subspace, lem:positive-eigenfunction-solenoidal}
-  This is the paper's route, with one extra Lean-side obligation.  Fix
-  $0<\eps\leq\eps_0$.  The reduced clauses of Theorem~\ref{thm:main-spectral}
+  Fix $0<\eps\leq\eps_0$.  The reduced clauses of Theorem~\ref{thm:main-spectral}
   supply an axial index $K_\eps\neq0$, an eigenvalue $\lambda_\eps$ with
   $\re\lambda_\eps\geq\gamma_0$ and a non-zero $b^\eps\in\Hs^2(\T^2;\CC^3)$ with
-  $A_{\eps,K_\eps}b^\eps=\lambda_\eps b^\eps$; the exact sector identity promotes
-  this to an eigenpair of $\mathcal{A}_\eps$ at the lift
-  $V^\eps=\e^{2\pi iK_\eps x_3}b^\eps$.  The extra obligation is that $V^\eps$
-  lie in the state space: since $\gamma_0>0$ forces $\re\lambda_\eps>0$, the
-  Lemma~\ref{lem:positive-eigenfunction-solenoidal}, in the membership
-  form of Lemma~\ref{lem:dynamics:solenoidal-subspace}, puts $V^\eps$ in
-  $\Lp^2_\sigma$.  Theorem~\ref{thm:dynamics:solenoidal-semigroup} then converts
-  the eigenvalue into $\re\lambda_\eps\leq\gamma(u,\eps)$ and supplies the
+  $A_{\eps,K_\eps}b^\eps=\lambda_\eps b^\eps$.  The real datum
+  $B_{\rm in}^\eps=\re(\e^{2\pi iK_\eps x_3}b^\eps)$ is a non-zero element of
+  $\Lp^2_\sigma$ whose orbit obeys the exact growth law
+  $\norm{\e^{tL_{\eps,u}}B_{\rm in}^\eps}=\e^{t\re\lambda_\eps}\norm{B_{\rm in}^\eps}$
+  (\texttt{mainSemigroupOrbitClauses\_of\_mainReducedClauses}).  Dividing by
+  $\norm{B_{\rm in}^\eps}$ gives $\norm{\e^{tL_{\eps,u}}}\geq\e^{t\re\lambda_\eps}$ for
+  $t\geq0$, hence $\gamma(u,\eps)\geq\re\lambda_\eps\geq\gamma_0$
+  (\texttt{le\_growthBound\_solenoidalInductionSemigroup\_of\_exact\_growth}).
+  Theorem~\ref{thm:dynamics:solenoidal-semigroup} supplies the
   ceiling $\gamma(u,\eps)\leq M_u$.  Since the lower bound holds for every
   $0<\eps\leq\eps_0$ with an $\eps$-independent $\gamma_0$, the lower limit as
   $\eps\downarrow0$ is at least $\gamma_0$.

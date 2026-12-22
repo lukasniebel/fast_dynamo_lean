@@ -1,7 +1,7 @@
 module
 
 public import FastDynamo.Analysis.LiteralThreeTorus
-public import FastDynamo.Dynamics.Assembly.ProductSemigroup
+public import FastDynamo.Dynamics.Assembly.SemigroupOrbit
 
 /-!
 # The paper's growth rate `γ(u, ε)` on `L²_σ(T³;ℂ³)`, and `γ ≥ γ₀`
@@ -28,13 +28,11 @@ itself, exactly.
 * **The closing theorem.**  `gamma_ge_gamma0` is the growth-rate clause of `thm:main` (whose
   `liminf` form is `eq:main-growth-conclusion`): for every `0 < ε ≤ ε₀` the growth rate at the
   constructed velocity is at least `γ₀`, the interval on which the paper states the clause.  The
-  route has the shape of the paper's own proof of `thm:main` — an exact exponential orbit law
-  divided by the initial norm — read at the *complex* eigenmode `V^ε` where the paper reads it at
-  the real datum `B_in^ε`; the two give the same inequality, `‖V^ε‖ ≠ 0` being part of
-  `DomainOperator.IsEigenpair`.  The extra Lean-side obligation that the eigenfunction lie in the
-  state space is discharged by the auxiliary solenoidality theorem of
-  `FastDynamo/Finish/RealSolution.lean`, a result of the formalisation that the paper does not
-  state.  The literal route at the real datum is `FastDynamo/Dynamics/Assembly/SemigroupOrbit.lean`.
+  proof is the paper's: the real datum `B_in^ε = Re V^ε` is non-zero, lies in `L²_σ` and obeys the
+  exact growth law `eq:main-thm-growth` (`mainSemigroupOrbitClauses_of_mainReducedClauses`,
+  `FastDynamo/Dynamics/Assembly/SemigroupOrbit.lean`), and dividing that law by `‖B_in^ε‖`
+  gives `‖e^{t L_{ε,u}}‖ ≥ e^{t Re λ_ε}`
+  (`le_growthBound_solenoidalInductionSemigroup_of_exact_growth`).
   `mainGrowthFloor_le_gamma_le_stretching` packages both bounds, and `gamma_ne_bot`, `gamma_ne_top`
   record that `γ` is a real quantity rather than an infinity.
 -/
@@ -107,27 +105,18 @@ sentence) — is quantified over
 `B : literalSolenoidalSubspace` and would hold verbatim on a trivial space, so the statement
 below is the one that rules that reading out.
 
-The witness is the spectral half's own: the unstable eigenfunction `V^ε = e^{2πiKx₃} b^ε` of
-`gamma_ge_gamma0` is non-zero by the definition of `DomainOperator.IsEigenpair` (whose first field
-is `A.embedding b ≠ 0`), lies in `productSolenoidalSubspace` by the auxiliary solenoidality
-theorem `productH2Embedding_mem_productSolenoidalSubspace_of_isEigenpair`, and the transport
-`toLiteralC3L2` is a linear isometry equivalence, hence injective.  The diffusivity is immaterial;
-`mainEps0` is taken because `mainEps0_pos` and `le_rfl` discharge the two hypotheses of
-`mainReducedClauses_holds` on the spot.
+The witness is the spectral half's own: the real datum `B_in^ε = Re V^ε` of the growing mode, a
+non-zero element of `productSolenoidalSubspace` by
+`mainSemigroupOrbitClauses_of_mainReducedClauses`, carried over by the isometry
+`solenoidalToLiteral`.  The diffusivity is immaterial; `mainEps0` is taken because
+`mainEps0_pos` and `le_rfl` discharge the two hypotheses on the spot.
 -/
 theorem exists_ne_zero_literalSolenoidalSubspace : ∃ B : literalSolenoidalSubspace, B ≠ 0 := by
-  obtain ⟨K, lam, b, -, hfloor, hpair⟩ := mainReducedClauses_holds mainEps0 mainEps0_pos le_rfl
-  have hprod : (productInductionOperator mainVelocity mainEps0).IsEigenpair lam
-      (axialLiftH2 K b) :=
-    (productInductionEigenpair_axialLiftH2_iff_reduced mainVelocity mainEps0 K lam b).2 hpair
-  have hre : 0 < lam.re := lt_of_lt_of_le mainGrowthFloor_pos hfloor
-  have hmem : productH2Embedding (axialLiftH2 K b) ∈ productSolenoidalSubspace :=
-    productH2Embedding_mem_productSolenoidalSubspace_of_isEigenpair mainVelocity
-      mainVelocity_isTransverseDivergenceFree mainEps0_pos.le hre hprod
-  refine ⟨⟨toLiteralC3L2 (productH2Embedding (axialLiftH2 K b)),
-    ⟨productH2Embedding (axialLiftH2 K b), hmem, rfl⟩⟩, ?_⟩
-  have hne : productH2Embedding (axialLiftH2 K b) ≠ 0 := hprod.1
-  simpa [Submodule.mk_eq_zero, map_eq_zero_iff _ toLiteralC3L2.injective] using hne
+  obtain ⟨-, -, -, Bin, -, -, -, -, -, hBin, -⟩ :=
+    mainSemigroupOrbitClauses_of_mainReducedClauses mainVelocity
+      mainVelocity_isTransverseDivergenceFree mainGrowthFloor_pos mainReducedClauses_holds
+      mainEps0 mainEps0_pos le_rfl
+  exact ⟨solenoidalToLiteral Bin, (map_ne_zero_iff _ solenoidalToLiteral.injective).2 hBin⟩
 
 /-- **The state space of the ideal clauses is non-trivial**, the instance form of
 `exists_ne_zero_literalSolenoidalSubspace`.  With it, `B ≠ 0` in the clauses of
@@ -230,6 +219,25 @@ end Transport
 /-! ## The closing theorem -/
 
 /--
+**An exact exponential orbit bounds the growth rate from below.**  If some non-zero `B ∈ L²_σ`
+satisfies `‖e^{t L_{ε,u}} B‖ = e^{α t} ‖B‖` for every `t ≥ 0`, then `α` is at most the growth
+bound of the semigroup.  Dividing the law by `‖B‖` gives `‖e^{t L_{ε,u}}‖ ≥ e^{α t}`; this is
+the last step of the paper's proof of `thm:main`.
+-/
+theorem le_growthBound_solenoidalInductionSemigroup_of_exact_growth
+    (u : TransverseRealW1Inf) (hu : IsTransverseDivergenceFree u) {ε : ℝ} (hε : 0 < ε)
+    {α : ℝ} {B : productSolenoidalSubspace} (hB : B ≠ 0)
+    (hlaw : ∀ t : ℝ, 0 ≤ t →
+      ‖solenoidalInductionSemigroup u hu hε (Real.toNNReal t) B‖ = Real.exp (t * α) * ‖B‖) :
+    (α : EReal) ≤ (solenoidalInductionSemigroup u hu hε).growthBound := by
+  refine StronglyContinuousSemigroup.le_growthBound_of_norm_ge _ ?_
+  filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht
+  have hle := (solenoidalInductionSemigroup u hu hε (Real.toNNReal t)).le_opNorm B
+  rw [hlaw t ht] at hle
+  rw [mul_comm α t]
+  exact le_of_mul_le_mul_right hle (norm_pos_iff.2 hB)
+
+/--
 **The growth-rate clause of `thm:main`** (whose `liminf` form is
 `eq:main-growth-conclusion`).  At the explicitly constructed velocity
 `mainVelocity`, for every diffusivity `0 < ε ≤ ε₀`, the paper's growth rate is at least
@@ -240,34 +248,26 @@ the `ε`-independent floor `γ₀`:
 The paper states the clause for the same interval `0 < ε ≤ ε₀`, and it is what
 `MainTheoremStrengthened.growthRate` and `ideal_resistive_gap_at_diffusivity` carry.
 
-The proof has the shape of the paper's own proof of `thm:main` (an exact exponential orbit law
-divided by the initial norm), read at the complex eigenmode rather than at the real datum:
-`mainReducedClauses_holds` supplies, in a nonzero axial sector
-`K`, a reduced eigenpair `(λ_ε, b^ε)` with `γ₀ ≤ Re λ_ε`;
-`productInductionEigenpair_axialLiftH2_iff_reduced` promotes it to an eigenpair of the
-all-frequency operator at the axial lift `V^ε = e^{2πiKx₃} b^ε`; `mainGrowthFloor_pos` makes
-`Re λ_ε` positive, so `productH2Embedding_mem_productSolenoidalSubspace_of_isEigenpair` (the
-auxiliary solenoidality theorem) puts `V^ε` inside the state space `L²_σ`; and
-`re_le_growthBound_solenoidalInductionSemigroup_of_eigenpair` converts the eigenvalue into a
-lower bound for the growth bound of the semigroup *on that subspace*, which
-`growthBound_literalInductionSemigroup` identifies with `γ`.
+The proof is the paper's.  `mainReducedClauses_holds` supplies the eigenvalue `λ_ε` with
+`Re λ_ε ≥ γ₀`; the real datum `B_in^ε = Re V^ε` of its mode is a non-zero element of `L²_σ`
+whose orbit obeys `‖e^{t L_{ε,u}} B_in^ε‖ = e^{t Re λ_ε} ‖B_in^ε‖`
+(`mainSemigroupOrbitClauses_of_mainReducedClauses`); and dividing by `‖B_in^ε‖` gives
+`γ ≥ Re λ_ε ≥ γ₀` (`le_growthBound_solenoidalInductionSemigroup_of_exact_growth`), which
+`growthBound_literalInductionSemigroup` reads on the literal three-torus.
 -/
 theorem gamma_ge_gamma0 {ε : ℝ} (hpos : 0 < ε) (hle : ε ≤ mainEps0) :
     ((mainGrowthFloor : ℝ) : EReal) ≤
       gamma mainVelocity mainVelocity_isTransverseDivergenceFree hpos := by
-  obtain ⟨K, lam, b, -, hfloor, hpair⟩ := mainReducedClauses_holds ε hpos hle
-  have hprod : (productInductionOperator mainVelocity ε).IsEigenpair lam (axialLiftH2 K b) :=
-    (productInductionEigenpair_axialLiftH2_iff_reduced mainVelocity ε K lam b).2 hpair
-  have hre : 0 < lam.re := lt_of_lt_of_le mainGrowthFloor_pos hfloor
-  have hmem : productH2Embedding (axialLiftH2 K b) ∈ productSolenoidalSubspace :=
-    productH2Embedding_mem_productSolenoidalSubspace_of_isEigenpair mainVelocity
-      mainVelocity_isTransverseDivergenceFree hpos.le hre hprod
-  refine le_trans (EReal.coe_le_coe_iff.2 hfloor) ?_
-  calc (lam.re : EReal)
-      ≤ (solenoidalInductionSemigroup mainVelocity
+  obtain ⟨K, lam, b, Bin, -, hfloor, -, -, -, hBin, -, hlaw, -, -⟩ :=
+    mainSemigroupOrbitClauses_of_mainReducedClauses mainVelocity
+      mainVelocity_isTransverseDivergenceFree mainGrowthFloor_pos mainReducedClauses_holds
+      ε hpos hle
+  calc ((mainGrowthFloor : ℝ) : EReal)
+      ≤ (lam.re : EReal) := EReal.coe_le_coe_iff.2 hfloor
+    _ ≤ (solenoidalInductionSemigroup mainVelocity
           mainVelocity_isTransverseDivergenceFree hpos).growthBound :=
-        re_le_growthBound_solenoidalInductionSemigroup_of_eigenpair mainVelocity
-          mainVelocity_isTransverseDivergenceFree hpos hprod hmem
+        le_growthBound_solenoidalInductionSemigroup_of_exact_growth mainVelocity
+          mainVelocity_isTransverseDivergenceFree hpos hBin hlaw
     _ = gamma mainVelocity mainVelocity_isTransverseDivergenceFree hpos :=
         (growthBound_literalInductionSemigroup mainVelocity
           mainVelocity_isTransverseDivergenceFree hpos).symm

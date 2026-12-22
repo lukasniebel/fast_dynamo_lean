@@ -570,6 +570,7 @@ release gate checks that the two agree.
 #print axioms FastDynamo.gamma
 #print axioms FastDynamo.gamma_le_stretching
 #print axioms FastDynamo.gamma_ne_top
+#print axioms FastDynamo.le_growthBound_solenoidalInductionSemigroup_of_exact_growth
 #print axioms FastDynamo.gamma_ge_gamma0
 #print axioms FastDynamo.mainGrowthFloor_le_gamma_le_stretching
 #print axioms FastDynamo.gamma_ne_bot
@@ -1104,14 +1105,15 @@ release gate checks that the two agree.
 -- --------------------------------------------------------------------------
 -- 10. The dynamical half of Theorem 1.2
 -- The Lagrangian side of the proof route: the particle flow in closed
--- form, the Lipschitz-iterate entropy criterion, Liouville and the Jacobian,
+-- form, the power rule and the Lipschitz bound for the entropy, the Jacobian,
 -- the Cauchy transport operator and the ideal induction group on the
 -- solenoidal subspace, then the assembly at the constructed velocity and the
 -- final theorems (the last sentence of `thm:main`, `prop:particle-flow`,
 -- `cor:ideal-growth`).
 -- --------------------------------------------------------------------------
 
-#print axioms FastDynamo.coverEntropy_eq_zero_of_lipschitz_iterate
+#print axioms FastDynamo.coverEntropy_iterate
+#print axioms FastDynamo.coverEntropy_le_three_mul_log
 #print axioms FastDynamo.inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.literalFlow
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.flowCL

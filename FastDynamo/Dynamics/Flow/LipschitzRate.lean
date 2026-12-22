@@ -212,15 +212,6 @@ theorem inv_flowLipschitzBound_le_lipConst_literalFlow (htau : 0 ≤ tau) (t : �
     rw [flowLipschitzBound, flowLipschitzBound, abs_neg]
   rwa [hneg] at hbound
 
-/-- The time-`t` bound is dominated by `C_L (1 + |t|)`: its sum with the bound at `-t` already
-is (`flowLipschitzBound_add_neg_le`), and the other summand is positive. -/
-theorem flowLipschitzBound_le_flowCL_mul (htau : 0 ≤ tau) (t : ℝ) :
-    flowLipschitzBound h P angularSpeed axialSpeed tau t ≤
-      flowCL h P angularSpeed axialSpeed tau * (1 + |t|) := by
-  have hsum := flowLipschitzBound_add_neg_le h P angularSpeed axialSpeed tau htau t
-  have hneg := two_le_flowLipschitzBound h P angularSpeed axialSpeed tau htau (-t)
-  linarith
-
 /-- **`lim_{|t| → ∞} |t|⁻¹ log Lip(Φ_t) = 0`** (statement of `prop:particle-flow`), with
 `|t| → ∞` read as the cocompact filter of `ℝ`.
 

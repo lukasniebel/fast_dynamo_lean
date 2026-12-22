@@ -511,8 +511,8 @@ The proof is assembled from the following layers (see `docs/MODULE_MAP.md`):
 * `Dynamics/Flow/*` (Lagrangian): the particle flow in closed form.  The plane
   rotation and the radial shear bounds, the cell profiles and the single-cell flow
   map, the accumulating plane flow and its `ℤ²`-periodisation, the Lipschitz
-  constants, the descent to `Torus 3` (`literalFlow`), the packing bound on `T³`
-  and the Lipschitz-iterate entropy criterion, the derivative `DΦ_t` and its
+  constants, the descent to `Torus 3` (`literalFlow`), the power rule and
+  the Lipschitz bound for the topological entropy, the derivative `DΦ_t` and its
   complexification, the variational equation `eq:flow-variational-equation`, measure
   preservation, the ODE itself (`isParticleFlow_literalFlow`) and its uniqueness by Grönwall
   on the lifts (`IsParticleFlow.unique`, `existsUnique_isParticleFlow_mainLiteralVelocity`);

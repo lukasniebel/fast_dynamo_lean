@@ -89,11 +89,9 @@ Every clause of `MainLagrangianClauses` is proved, and so is every assertion of
    paper fixes no display for `h_top` and cites Hasselblatt–Katok, *Principal
    structures*, Section 2.5e (§1.2); cover, spanning and separated-set entropy are the
    same invariant on a compact metric space, so this is *a* standard definition, not a weaker
-   substitute.  The paper's own proof route differs, though: it combines the entropy
-   power rule `h(F^m) = m h(F)` with the Lipschitz bound `h(F) ≤ 3 log Lip(F)` (the proof of
-   `prop:particle-flow`),
-   and Mathlib has neither, so the development proves the combination directly
-   (`coverEntropy_eq_zero_of_lipschitz_iterate`).
+   substitute.  The proof is the paper's: the power rule `h(F^m) = m h(F)` and the Lipschitz
+   bound `h(F) ≤ 3 log Lip(F)`, which the paper quotes and Mathlib lacks, are proved in
+   `FastDynamo/Analysis/EntropyCriterion.lean`.
 2. **The weak form of the ideal induction equation is tested against smooth spatial fields.**
    The paper proves uniqueness among distributional solutions in `C([-T,T]; L²)` (the proof of
    `cor:ideal-growth`); `IsIdealSolutionGroup` (`Dynamics/IdealWeakForm.lean`) asks for

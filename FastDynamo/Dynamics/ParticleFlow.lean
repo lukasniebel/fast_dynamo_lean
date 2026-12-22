@@ -47,8 +47,9 @@ Where each clause is discharged:
   (`Dynamics/Flow/ParticleFlowUniqueness.lean`), so `literalFlow` is the
   paper's unique particle flow `Φ_t` (the display opening §4).
 * `HasZeroTopologicalEntropy` of every time map — `Dynamics/Flow/Entropy.lean`
-  (`coverEntropy_literalFlow_eq_zero`), from the Lipschitz-iterate criterion
-  `coverEntropy_eq_zero_of_lipschitz_iterate` of `Analysis/EntropyCriterion.lean`.
+  (`coverEntropy_literalFlow_eq_zero`), from the power rule and the Lipschitz bound for the
+  entropy, `coverEntropy_iterate` and `coverEntropy_le_three_mul_log` of
+  `Analysis/EntropyCriterion.lean`.
 * `IsIdealInductionGroup` — `Dynamics/Ideal/IdealGroup.lean`
   (`isIdealInductionGroup_idealGroup`), on the Cauchy transport operator of
   `Dynamics/Ideal/CauchyOperator.lean` corestricted to `literalSolenoidalSubspace` in
@@ -196,11 +197,9 @@ Mathlib's `Dynamics.coverEntropy F Set.univ` is the supremum over entourages of 
 growth rate of the minimal cardinality of a dynamical cover.  The paper fixes no
 display for `h_top`: it refers to Hasselblatt–Katok, *Principal structures*, Section 2.5e
 (§1.2), the Bowen–Dinaburg invariant of a continuous self-map
-of a compact metric space.  On the compact metric space `T³` the proof reduces the cover
-entropy, through `Metric.uniformity_basis_dist`, to the growth rate of the minimal
-`(m, ρ)`-cover (`coverEntropy_eq_zero_of_lipschitz_iterate`,
-`FastDynamo/Analysis/EntropyCriterion.lean`, which is the criterion that supplies the clause),
-so the quantity proved to vanish is that invariant in its cover form.
+of a compact metric space.  The two properties of it that the paper quotes, the power rule and
+the bound by the logarithm of the Lipschitz constant, are proved for the cover entropy in
+`FastDynamo/Analysis/EntropyCriterion.lean`.
 
 Cover, spanning and separated-set entropy agree on a compact metric space; Mathlib's own
 bridge to the separated (net) form, `Dynamics.coverEntropy_eq_iSup_basis_netEntropyEntourage`

@@ -424,13 +424,10 @@ per-datum bounds of `cor:ideal-growth`.  `ideal_resistive_gap_holds` packages
 **B12. Argument for the growth-rate clause.**  (proof of `thm:main`) \
 **Paper:** divides the exact growth law of the real datum by `‖B_in^ε‖` to get
 `‖e^{tL}‖ ≥ e^{α_εt}`, hence `γ ≥ α_ε ≥ γ₀`. \
-**Lean:** `gamma_ge_gamma0` uses the complex eigenmode `V^ε` instead: the reduced eigenpair is
-lifted to an eigenpair of the auxiliary operator, `V^ε` is placed in `productSolenoidalSubspace` by
-the auxiliary solenoidality theorem
-(`productH2Embedding_mem_productSolenoidalSubspace_of_isEigenpair`: eigenfunctions of the auxiliary
-operator with `Re λ > 0` are divergence-free, E2), and
-`re_le_growthBound_solenoidalInductionSemigroup_of_eigenpair` gives `Re λ ≤ γ`. \
-**Effect:** **different route**, same inequality.
+**Lean:** the same (`le_growthBound_solenoidalInductionSemigroup_of_exact_growth`,
+`gamma_ge_gamma0`, `FastDynamo/Dynamics/Assembly/MainGrowthRate.lean`), with the law taken from
+`mainSemigroupOrbitClauses_of_mainReducedClauses`. \
+**Effect:** none.
 
 **B13. Argument for "its solution".**  (`eq:main-thm-growth`; B6) \
 **Paper:** gives no uniqueness argument; it identifies the explicit curve `B^ε(t)` with the
@@ -941,15 +938,18 @@ bounds `‖d_{n,t}‖_∞ ≤ C_tℓ_n` are also used (`FastDynamo/Dynamics/Flow
 `FastDynamo/Dynamics/Flow/PlaneFlowRegularity.lean`). \
 **Effect:** **different route**.
 
-**C4.7. Zero entropy.**  (proof of `prop:particle-flow`, last paragraph) \
+**C4.7. Zero entropy: the two quoted facts are proved.**  (proof of `prop:particle-flow`, last
+paragraph) \
 **Paper:** `m h_top(Φ_s) = h_top(Φ_{ms}) ≤ 3 log(C_L(1+m|s|))` by the power rule and the
-Lipschitz entropy bound [Hasselblatt–Katok, §2.5f(3), Prop. 2.5.5]. \
-**Lean:** neither the power rule nor `h ≤ 3 log Lip` is used.  The criterion
-`coverEntropy_eq_zero_of_lipschitz_iterate` (`FastDynamo/Analysis/EntropyCriterion.lean`) — if
-every iterate `F^[m]` is `C(1+m)`-Lipschitz then the cover entropy vanishes — is proved by a
-grid-cover count (`FastDynamo/Analysis/TorusNet.lean`) and fed with
-`lipschitzWith_literalFlow_iterate` (`FastDynamo/Dynamics/Flow/Entropy.lean`). \
-**Effect:** **different route**.
+Lipschitz entropy bound, both cited from [Hasselblatt–Katok, §2.5f(3), Prop. 2.5.5]. \
+**Lean:** the same argument (`natCast_mul_coverEntropy_literalFlow`,
+`coverEntropy_literalFlow_le`, `coverEntropy_literalFlow_eq_zero`,
+`FastDynamo/Dynamics/Flow/Entropy.lean`).  Mathlib has neither cited fact; both are proved for its
+`Dynamics.coverEntropy`: the power rule for uniformly continuous self-maps of a uniform space
+(`coverEntropy_iterate`) and `h_top(F) ≤ 3 log L` for `L`-Lipschitz self-maps of `Torus 3`,
+`L ≥ 1`, by counting dynamical balls on a grid (`coverEntropy_le_three_mul_log`,
+`FastDynamo/Analysis/EntropyCriterion.lean`, `FastDynamo/Analysis/TorusNet.lean`). \
+**Effect:** none in content (self-contained proofs of cited facts).
 
 **C4.8. Derivative, variational equation, Jacobian and measure preservation.**  (proof of
 `cor:ideal-growth`, `eq:flow-variational-equation`) \
@@ -1452,7 +1452,8 @@ inequality `re_inner_reducedInductionAction_le` (`Re⟨B, AB⟩ ≤ ‖∇⊥u�
 (`FastDynamo/Dynamics/GrowthBound.lean`), which is not the paper's `γ`; `FastDynamo/Dynamics/MainGrowthFloor.lean`
 evaluates it at the witnesses.
 
-**E4. The entropy criterion** (`coverEntropy_eq_zero_of_lipschitz_iterate`; C4.7).
+**E4. The power rule and the Lipschitz bound for the topological entropy**
+(`coverEntropy_iterate`, `coverEntropy_le_three_mul_log`; C4.7).
 
 **E5. Uniqueness of the particle flow** (`IsParticleFlow.unique`,
 `existsUnique_isParticleFlow_mainLiteralVelocity`, `FastDynamo/Dynamics/Flow/ParticleFlowUniqueness.lean`;

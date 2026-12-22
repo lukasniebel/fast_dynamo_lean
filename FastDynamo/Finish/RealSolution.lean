@@ -25,7 +25,7 @@ The first step is the auxiliary solenoidality theorem: an unstable eigenfunction
 hypothesis `0 ≤ ε`.  The paper has no such statement — it recovers the axial component from
 `Div⊥h` in `lem:axial-recovery` (Lemma 8.1) — so the
 theorem below is a result of the formalisation, used on this route only to
-place the eigenfunction in the state space `L²_σ` for `gamma_ge_gamma0`.  Only afterwards does the
+place the eigenfunction in the state space `L²_σ`.  Only afterwards does the
 compatibility theorem of `FastDynamo.Operator.Compatibility` transfer the eigenpair to the
 physical curl-form operator, so the chain is not circular.  Existence of the displayed curve is
 proved directly; no semigroup generation or uniqueness statement is used or claimed anywhere

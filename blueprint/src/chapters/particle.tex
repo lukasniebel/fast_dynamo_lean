@@ -108,8 +108,7 @@ chart the two agree, so no constant is lost.
 
 \begin{definition}[Topological entropy]
   \label{def:dynamics:topological-entropy}
-  \lean{FastDynamo.HasZeroTopologicalEntropy,
-    FastDynamo.coverEntropy_eq_zero_of_lipschitz_iterate}
+  \lean{FastDynamo.HasZeroTopologicalEntropy}
   \leanok
   Let $F $ be a continuous self-map of a compact metric space $(X,d) $, and write
   $h_{\mathrm{top}}(F) $ for its topological entropy.  The paper fixes no display for
@@ -122,38 +121,38 @@ chart the two agree, so no constant is lost.
 \end{definition}
 
 \textbf{Which invariant.}  The Lean predicate \texttt{HasZeroTopologicalEntropy F} is
-$\texttt{Dynamics.coverEntropy}\ F\ \texttt{univ}=0$, Mathlib's \emph{cover} entropy.  On
-the compact metric space $\T^3$ the proof reduces it through
-\texttt{Metric.uniformity\_basis\_dist} (inside
-\texttt{coverEntropy\_eq\_zero\_of\_lipschitz\_iterate}) to the growth rate of the minimal
-$(m,\rho)$-cover, so the quantity proved to vanish is the Bowen--Dinaburg invariant of the
-cited section, not a weaker substitute.  Mathlib's own equivalence with the separated (net)
-form, \texttt{Dynamics.coverEntropy\_eq\_iSup\_netEntropyEntourage}, exists in the
-pinned Mathlib but is not imported here, because no clause needs it
-(\texttt{Mathlib/Dynamics/TopologicalEntropy/NetEntropy.lean} is not built in this tree).
+$\texttt{Dynamics.coverEntropy}\ F\ \texttt{univ}=0$, Mathlib's \emph{cover} entropy, the
+Bowen--Dinaburg invariant of the cited section.  Mathlib's own equivalence with the separated
+(net) form is \texttt{Dynamics.coverEntropy\_eq\_iSup\_netEntropyEntourage}
+(\texttt{Mathlib/Dynamics/TopologicalEntropy/NetEntropy.lean}); no clause needs it.
 
-\textbf{The proof route differs.}  The paper (last paragraph of the proof of
-Proposition~4.1) combines two facts quoted
-from Hasselblatt--Katok: the power rule $h_{\mathrm{top}}(F^m)=m\,h_{\mathrm{top}}(F)$
-(Section~2.5f(3)) and the Lipschitz bound
-$h_{\mathrm{top}}(F)\leq3\log\operatorname{Lip}(F)$ (Proposition~2.5.5), applied to
-$F=\Phi_s$, $F^m=\Phi_{ms}$ and $\operatorname{Lip}(\Phi_{ms})\leq C_{\rm L}(1+m\abs s)$.
-Mathlib has neither fact -- there is no entropy power rule in
-\texttt{Mathlib/Dynamics/TopologicalEntropy/} and no entropy bound for a Lipschitz self-map
--- so the development proves the \emph{combination} directly instead of its two factors.
-\texttt{coverEntropy\_eq\_zero\_of\_lipschitz\_iterate}
-(\texttt{FastDynamo/Analysis/EntropyCriterion.lean}) says that if every iterate $F^{[m]}$ is
-$C(1+m)$-Lipschitz on $\T^3$ then $\texttt{coverEntropy}\,F\,\texttt{univ}=0$, and
-\texttt{lipschitzWith\_literalFlow\_iterate} supplies that hypothesis from the group law
-$\Phi_s^{[m]}=\Phi_{ms}$ and the Lipschitz bound of
-Proposition~\ref{prop:particle-flow}.  Its proof is the classical Bowen--Dinaburg covering
-argument that underlies the Lipschitz bound of Hasselblatt--Katok:
-the $N^3$-point grid of \texttt{Analysis/TorusNet.lean} is a $1/(2N)$-net of $\T^3$, so it
-is a dynamical $(m,\rho)$-cover for $N=\lceil C(1+m)/\rho\rceil+1$, the covering number
-grows polynomially in $m$, and the exponential growth rate of a polynomial is zero.  The
-input is the paper's (the linear Lipschitz bound and the group law); only the two quoted
-theorems are bypassed, because formalising either of them would be strictly more work than
-the combination.
+\begin{lemma}[Power rule and Lipschitz bound]
+  \label{lem:dynamics:entropy-rules}
+  \lean{FastDynamo.coverEntropy_iterate, FastDynamo.coverEntropy_le_three_mul_log,
+    FastDynamo.isDynCoverOf_torusGrid}
+  \leanok
+  \uses{def:dynamics:topological-entropy}
+  Let $F $ be a uniformly continuous self-map of a uniform space and $m\geq1 $.  Then
+  $h_{\mathrm{top}}(F^m)=m\,h_{\mathrm{top}}(F) $.  If $F:\T^3\to\T^3 $ is Lipschitz with
+  constant $L\geq1 $, then $h_{\mathrm{top}}(F)\leq3\log L $.
+\end{lemma}
+
+The paper cites both facts from Hasselblatt--Katok (Section~2.5f(3) and Proposition~2.5.5).
+Mathlib has neither, so they are proved in
+\texttt{FastDynamo/Analysis/EntropyCriterion.lean}.
+
+\begin{proof}
+  \leanok
+  Two orbits of $F $ are $U $-close up to time $mn $ if and only if the orbits of $F^m $ through
+  the same points are $U_m $-close up to time $n $, where $U_m $ is the entourage of the pairs whose
+  $F $-orbits are $U $-close up to time $m $.  So the covering numbers of $(F^m,U_m) $ at time $n $
+  are those of $(F,U) $ at time $mn $, whose exponential growth rate is $m $ times that of
+  $(F,U) $.  Uniform continuity makes $U_m $ an entourage, and $U_m\subset U $; taking suprema over
+  $U $ gives the power rule.  For the Lipschitz bound, the $N^3 $-point grid of $\T^3 $ is a
+  $1/(2N) $-net (\texttt{FastDynamo/Analysis/TorusNet.lean}), hence a dynamical $(n,\rho) $-cover for
+  $N=\lceil L^n/\rho\rceil+1 $, and $N^3\leq(1/\rho+2)^3L^{3n} $.
+\end{proof}
+
 
 \begin{proposition}[Explicitly solvable particle dynamics and zero entropy]
   \label{prop:particle-flow}
@@ -262,7 +261,7 @@ identity almost everywhere outside their union.
 
 \begin{proof}
   \leanok
-  \uses{def:dynamics:particle-flow, def:dynamics:topological-entropy, def:velocity:global-velocity, lem:global-velocity}
+  \uses{def:dynamics:particle-flow, lem:dynamics:entropy-rules, def:velocity:global-velocity, lem:global-velocity}
   On the $n $-th disc the velocity is
   $u(y,x_3)=(\omega_n(r)(y-p_n)^\perp,g_n(r)) $ with $r=\abs{y-p_n} $, so
   $\frac{\dd}{\dd t}\abs{y-p_n}^2=2\omega_n(r)(y-p_n)\cdot(y-p_n)^\perp=0 $: the radius is
@@ -280,8 +279,7 @@ identity almost everywhere outside their union.
   $-t $ and using $\Phi_t^{-1}=\Phi_{-t} $ gives the two-sided bound after increasing the
   constant, and dividing its logarithm by $\abs t $ gives the vanishing log-Lipschitz rate.
   For the entropy, fix $s\in\R $ and an integer $m\geq1 $; the entropy formula for iterates
-  and the Lipschitz entropy bound
-  [Hasselblatt--Katok, Section~2.5f(3) and Proposition~2.5.5] give
+  and the Lipschitz entropy bound (Lemma~\ref{lem:dynamics:entropy-rules}) give
   \[
     m\,h_{\mathrm{top}}(\Phi_s)
     =h_{\mathrm{top}}(\Phi_{ms})

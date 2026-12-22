@@ -30,11 +30,11 @@ The named constants are
   (`Global/TorusGlobalVelocityLipschitz.lean`); the outer factor `2` of `flowLipschitzBound` is
   the loss of `norm_planeRotateCLM_le`.
 * `flowLipschitzBound h P angularSpeed axialSpeed tau t = 2 * (1 + |t| * flowLipschitzSlope …)`,
-  the uniform bound on the derivative of the flow itself, of the shape `A * (1 + |t| * B)` with
-  `A = 2 ≥ 1`, the shape `flowLipschitzBound_natCast_mul_le` needs for the entropy criterion.
+  the uniform bound on the derivative of the flow itself.
 * `flowCL h P angularSpeed axialSpeed tau = 4 * (1 + flowLipschitzSlope …)`, the paper's
   `C_L` of `eq:linear-flow-lipschitz`: `flowLipschitzBound … t + flowLipschitzBound … (-t) ≤
-  flowCL … * (1 + |t|)` and `1 ≤ flowCL …`.
+  flowCL … * (1 + |t|)`, `1 ≤ flowCL …`, and `flowLipschitzBound … t ≤ flowCL … * (1 + |t|)`,
+  the form the entropy bound of `FastDynamo/Dynamics/Flow/Entropy.lean` uses.
 
 The `ℤ²`-periodisation is Lipschitz with **the same** constant that bounds the differential of
 the chart-side flow: near every point the periodisation coincides with a single integer
@@ -385,28 +385,7 @@ theorem abs_planePeriodizedAxialShift_sub_le (s t : ℝ) (x : ℝ × ℝ) :
   rw [planePeriodizedAxialShift_eq, planePeriodizedAxialShift_eq]
   exact abs_planeAxialShift_sub_le h P axialSpeed tau s t (x - chartTranslation x)
 
-/-! ## Growth of the bound along the iterates, and the two-sided estimate -/
-
-/-- **The iterate bound.**  Since `(Φ_t)^[m] = Φ_{m t}`, the entropy criterion needs the constant
-at time `m t` to grow at most linearly in `m`; it does, with the `m`-independent factor
-`2 · max 1 (|t| · slope)`.  Consumed by `lipschitzWith_literalFlow_iterate`
-(`Flow/Entropy.lean`), the hypothesis of `coverEntropy_eq_zero_of_lipschitz_iterate`. -/
-theorem flowLipschitzBound_natCast_mul_le (t : ℝ) (m : ℕ) :
-    flowLipschitzBound h P angularSpeed axialSpeed tau ((m : ℝ) * t) ≤
-      2 * max 1 (|t| * flowLipschitzSlope h P angularSpeed axialSpeed tau) * (1 + m) := by
-  have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-  have hM1 : (1 : ℝ) ≤ max 1 (|t| * flowLipschitzSlope h P angularSpeed axialSpeed tau) :=
-    le_max_left _ _
-  have hM2 : |t| * flowLipschitzSlope h P angularSpeed axialSpeed tau ≤
-      max 1 (|t| * flowLipschitzSlope h P angularSpeed axialSpeed tau) := le_max_right _ _
-  have hkey : 0 ≤ (m : ℝ) *
-      (max 1 (|t| * flowLipschitzSlope h P angularSpeed axialSpeed tau) -
-        |t| * flowLipschitzSlope h P angularSpeed axialSpeed tau) :=
-    mul_nonneg hm (by linarith)
-  have habs : |(m : ℝ) * t| = (m : ℝ) * |t| := by
-    rw [abs_mul, abs_of_nonneg hm]
-  rw [flowLipschitzBound, habs]
-  nlinarith [hkey, hM1]
+/-! ## The two-sided estimate -/
 
 /-- **The two-sided estimate `eq:linear-flow-lipschitz`**, in the form the main
 theorem consumes: the Lipschitz bounds of `Φ_t` and of `Φ_t^{-1} = Φ_{-t}` add up to at most
@@ -420,6 +399,15 @@ theorem flowLipschitzBound_add_neg_le (htau : 0 ≤ tau) (t : ℝ) :
   have habs : |(-t)| = |t| := abs_neg t
   rw [flowLipschitzBound, flowLipschitzBound, flowCL, habs]
   nlinarith [abs_nonneg t, hslope]
+
+/-- The time-`t` bound is dominated by `C_L (1 + |t|)`: its sum with the bound at `-t` already
+is (`flowLipschitzBound_add_neg_le`), and the other summand is positive. -/
+theorem flowLipschitzBound_le_flowCL_mul (htau : 0 ≤ tau) (t : ℝ) :
+    flowLipschitzBound h P angularSpeed axialSpeed tau t ≤
+      flowCL h P angularSpeed axialSpeed tau * (1 + |t|) := by
+  have hsum := flowLipschitzBound_add_neg_le h P angularSpeed axialSpeed tau htau t
+  have hneg := two_le_flowLipschitzBound h P angularSpeed axialSpeed tau htau (-t)
+  linarith
 
 end ScaleFamily.TorusCellPlacement
 
