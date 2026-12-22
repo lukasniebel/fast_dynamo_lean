@@ -273,11 +273,8 @@ public import FastDynamo.Dynamics.Flow.ParticleFlowProof
 public import FastDynamo.Dynamics.Flow.ParticleFlowUniqueness
 public import FastDynamo.Dynamics.Ideal.CauchyOperator
 public import FastDynamo.Dynamics.Ideal.GradientOrthogonality
-public import FastDynamo.Dynamics.Ideal.TruncatedPlaneFlow
-public import FastDynamo.Dynamics.Ideal.TruncatedFlow
-public import FastDynamo.Dynamics.Ideal.TruncatedTransport
-public import FastDynamo.Dynamics.Ideal.TruncatedConvergence
 public import FastDynamo.Dynamics.Ideal.SolenoidalInvariance
+public import FastDynamo.Dynamics.Ideal.FlowComposition
 public import FastDynamo.Dynamics.Ideal.StrongContinuity
 public import FastDynamo.Dynamics.Ideal.IdealGroup
 public import FastDynamo.Dynamics.ReducedInductionHilleYosidaRay
@@ -348,6 +345,7 @@ public import FastDynamo.Analysis.TorusNet
 public import FastDynamo.Analysis.EntropyCriterion
 public import FastDynamo.Analysis.LiteralTorusRepresentative
 public import FastDynamo.Analysis.LiteralThreeTorusGradient
+public import FastDynamo.Analysis.LiteralL2Curve
 public import FastDynamo.Analysis.LpCompMeasurePreserving
 public import FastDynamo.Analysis.LogLinearGrowth
 public import FastDynamo.Global.TransverseFundamentalBox
@@ -389,6 +387,7 @@ public import FastDynamo.Dynamics.Ideal.WeakSolution
 public import FastDynamo.Analysis.LiteralFriedrichsCommutator
 public import FastDynamo.Dynamics.SemigroupSpectralMapping
 public import FastDynamo.Dynamics.Assembly.InductionSemigroupSpectrum
+public import FastDynamo.Dynamics.Ideal.CharacteristicIdentity
 public import FastDynamo.Dynamics.Ideal.WeakSolutionUniqueness
 public import FastDynamo.Dynamics.VanishingDiffusivity.ProductBridge
 public import FastDynamo.Dynamics.VanishingDiffusivity.Limit
@@ -519,13 +518,14 @@ The proof is assembled from the following layers (see `docs/MODULE_MAP.md`):
   `eq:explicit-particle-flow` at torus level with the fixed points and the centre
   speed, and, in `Flow/LipschitzRate.lean`, the optimal Lipschitz constant `lipConst`
   with `lim_{|t| → ∞} |t|⁻¹ log Lip(Φ_t) = 0` (`prop:particle-flow`).
-* `Dynamics/Ideal/*`: the ideal induction group.  Gradient orthogonality
-  on the literal torus, the Cauchy transport operator `𝒯₀(t)` on `L²(T³;ℂ³)`,
-  the truncated flows that make the solenoidal subspace invariant, strong
-  continuity, the corestricted group `idealGroup` with
+* `Dynamics/Ideal/*`: the ideal induction group.  The Cauchy transport operator `𝒯₀(t)` on
+  `L²(T³;ℂ³)` with its bound by the Lipschitz constant of the flow, the distributional divergence
+  identity for Lipschitz test functions and the invariance of the solenoidal subspace, strong
+  continuity from smooth fields by density, the corestricted group `idealGroup` with
   `isIdealInductionGroup_idealGroup`; the velocity gradient and the stretching operator,
   the Cauchy orbits as weak solutions, the extension of the weak identity to Lipschitz test
-  fields, and the uniqueness of weak solutions and of the solution group.
+  fields, the characteristic identity for weak solutions, and the uniqueness of weak solutions
+  and of the solution group.
 * `Dynamics/MainLagrangianClauses.lean`: the assembly — `MainLagrangianClauses` and
   `MainTheoremDynamicalClauses` at the constructed velocity, `MainTheoremLagrangian`,
   `MainTheoremDynamical`, `MainTheoremComplete`, the unique solution group and the

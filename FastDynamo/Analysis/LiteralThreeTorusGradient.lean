@@ -5,17 +5,18 @@ public import FastDynamo.Analysis.LiteralTorusRepresentative
 /-!
 # Fourier coefficients of the partial derivatives of a test function on `T³`
 
-This module supplies the analytic half of step (S1) — gradients of test functions are
-orthogonal to `L²_σ(T³)`, `FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean` — of the
-solenoidality argument of `cor:ideal-growth` (the paragraph of its proof showing that the Cauchy
-formula preserves the divergence constraint): the integration by parts
+This module supplies the integration by parts behind the orthogonality of gradients to `L²_σ(T³)`
+(`FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`), which the proof of `cor:ideal-growth`
+uses to show that the Cauchy formula preserves the divergence constraint:
 
 ```
   ∫_{T³} (∂ⱼ w) · conj(e_m) = 2πi mⱼ ∫_{T³} w · conj(e_m)
 ```
 
-for a test function `w` on the literal three-torus whose periodic lift to `ℝ³` is `C¹` — the
-paper's own device, the periodic lift (proof of `cor:ideal-growth`).
+for a function `w` on the literal three-torus whose periodic lift to `ℝ³` is Lipschitz and
+differentiable at every point.  This class contains the smooth test functions `ψ` of the paper
+and their compositions `ψ ∘ Φ_t` with the flow; the periodic lift is the paper's own device (proof
+of `cor:ideal-growth`).
 
 `Torus 3` is not a normed space, so a derivative of `w` only makes sense on a lift.  The lift is
 canonical: composing `w` with the quotient `literalTorusPoint : ℝ³ → T³`
@@ -36,20 +37,21 @@ translation invariant, so
 ```
 
 exactly, and differentiating this identity at `s = 0` — the difference quotients are dominated
-by a constant, by the mean value inequality on a compact ball — gives the stated formula.
+by the Lipschitz constant — gives the stated formula.
 
 ## Contents
 
 * **Lifts and gradients.**  `torusLift`, `torusGradient`, `torusGradient_literalTorusPoint`,
-  measurability and boundedness, `memLp` membership of `w` and of its partial derivatives.
-* **Characters.**  `norm_mFourier_apply`, `mFourier_add_point`, `mFourier_literalTorusPoint`
-  and the value of a character on an axis translation.
-* **Integration by parts.**  `integral_conj_mFourier_mul_torusGradient`, and its form
-  `integral_conj_mFourier_mul_torusGradient_of_increment` for differentiable lifts with bounded
-  axis increments (Lipschitz lifts), used for the Lipschitz test fields of the weak form
-  (`FastDynamo/Dynamics/Ideal/LipschitzTestFields.lean`).
+  measurability and boundedness, `memLp` membership of `w` and of its partial derivatives;
+  `exists_lipschitzWith_torusLift`, a periodic `C¹` lift is Lipschitz.
+* **Characters.**  `norm_mFourier_apply`, `mFourier_add_point`, `mFourier_literalTorusPoint`,
+  the value of a character on an axis translation, and its gradient `torusGradient_mFourier`.
+* **Integration by parts.**  `integral_conj_mFourier_mul_torusGradient_of_increment`, for
+  differentiable lifts with bounded axis increments (Lipschitz lifts), used also for the Lipschitz
+  test fields of the weak form (`FastDynamo/Dynamics/Ideal/LipschitzTestFields.lean`).
 * **The `L²` dictionary.**  `flatTorus3FourierBasis_eq_toLp`, `flatTorus3FourierBasis_coe_ae`
-  and `inner_flatTorus3FourierBasis`, which turn the basis pairing into an integral.
+  and `inner_flatTorus3FourierBasis`, which turn the basis pairing into an integral;
+  `hasSum_torusGradientL2`, the Fourier series of a partial derivative.
 -/
 
 @[expose] public section
@@ -59,6 +61,7 @@ namespace FastDynamo
 noncomputable section
 
 open MeasureTheory
+open scoped NNReal
 
 /-! ## Lifts of functions on the torus, and the torus gradient -/
 
@@ -118,20 +121,29 @@ theorem torusGradient_literalTorusPoint (w : Torus 3 → ℂ) (a : R3) (i : Fin 
     fderiv_torusLift_congr w
       (b := a) (literalTorusPoint_literalIocRepresentative (literalTorusPoint a))]
 
-/-- If the lift is `C¹` then each partial derivative is a measurable function on the torus. -/
-theorem measurable_torusGradient {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (torusLift w))
-    (i : Fin 3) : Measurable fun x ↦ torusGradient w x i := by
-  have hcont : Continuous fun a : R3 ↦ fderiv ℝ (torusLift w) a (EuclideanSpace.single i 1) :=
-    (ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single i (1 : ℝ))).continuous.comp
-      (hw.continuous_fderiv one_ne_zero)
-  exact hcont.measurable.comp measurable_literalIocRepresentative
+/-- Each partial derivative is a measurable function on the torus. -/
+theorem measurable_torusGradient (w : Torus 3 → ℂ) (i : Fin 3) :
+    Measurable fun x ↦ torusGradient w x i :=
+  (measurable_fderiv_apply_const ℝ (torusLift w) _).comp measurable_literalIocRepresentative
 
-/-- If the lift is `C¹` then each partial derivative is bounded on the torus. -/
-theorem exists_bound_torusGradient {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (torusLift w))
-    (i : Fin 3) : ∃ M : ℝ, ∀ x : Torus 3, ‖torusGradient w x i‖ ≤ M :=
-  exists_bound_comp_literalIocRepresentative
-    ((ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single i (1 : ℝ))).continuous.comp
-      (hw.continuous_fderiv one_ne_zero))
+/-- If the lift is Lipschitz then each partial derivative is bounded by the Lipschitz constant. -/
+theorem norm_torusGradient_le {w : Torus 3 → ℂ} {K : ℝ≥0} (hw : LipschitzWith K (torusLift w))
+    (x : Torus 3) (i : Fin 3) : ‖torusGradient w x i‖ ≤ K := by
+  refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+  have hn : ‖(EuclideanSpace.single i (1 : ℝ) : R3)‖ = 1 := by simp
+  rw [hn, mul_one]
+  exact norm_fderiv_le_of_lipschitz ℝ hw
+
+/-- **A periodic `C¹` lift is Lipschitz**: its derivative is periodic and continuous, hence
+bounded. -/
+theorem exists_lipschitzWith_torusLift {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (torusLift w)) :
+    ∃ K : ℝ≥0, LipschitzWith K (torusLift w) := by
+  obtain ⟨C, hC⟩ := exists_bound_comp_literalIocRepresentative (hw.continuous_fderiv one_ne_zero)
+  refine ⟨Real.toNNReal C, lipschitzWith_of_nnnorm_fderiv_le (hw.differentiable one_ne_zero)
+    fun a ↦ ?_⟩
+  rw [fderiv_torusLift_congr w
+    (literalTorusPoint_literalIocRepresentative (literalTorusPoint a)).symm, ← norm_toNNReal]
+  exact Real.toNNReal_le_toNNReal (hC _)
 
 /-- A bounded measurable function on the torus is integrable, the volume being finite. -/
 theorem torusIntegrable_of_bound {g : Torus 3 → ℂ} (hg : Measurable g) {C : ℝ}
@@ -150,11 +162,10 @@ theorem memLp_of_continuous_torusLift {w : Torus 3 → ℂ} (hw : Continuous (to
   refine torusMemLp_of_bound (measurable_of_continuous_torusLift hw) (C := M) fun x ↦ ?_
   simpa using hM x
 
-/-- Each partial derivative of a test function with a `C¹` lift is square integrable. -/
-theorem memLp_torusGradient {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (torusLift w)) (i : Fin 3) :
-    MemLp (fun x ↦ torusGradient w x i) 2 (volume : Measure (Torus 3)) := by
-  obtain ⟨M, hM⟩ := exists_bound_torusGradient hw i
-  exact torusMemLp_of_bound (measurable_torusGradient hw i) hM
+/-- Each partial derivative of a function with a Lipschitz lift is square integrable. -/
+theorem memLp_torusGradient {w : Torus 3 → ℂ} {K : ℝ≥0} (hw : LipschitzWith K (torusLift w))
+    (i : Fin 3) : MemLp (fun x ↦ torusGradient w x i) 2 (volume : Measure (Torus 3)) :=
+  torusMemLp_of_bound (measurable_torusGradient w i) fun x ↦ norm_torusGradient_le hw x i
 
 /-! ## Characters of the literal three-torus -/
 
@@ -183,6 +194,43 @@ theorem mFourier_literalTorusPoint (m : Fin 3 → ℤ) (a : R3) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   push_cast
   ring
+
+/-- The phase `a ↦ 2πi m·a` of the character of frequency `m`, as a real-linear form on `ℝ³`. -/
+def literalCharPhase (m : Fin 3 → ℤ) : R3 →L[ℝ] ℂ :=
+  ∑ j : Fin 3, (2 * Real.pi * Complex.I * (m j : ℂ)) •
+    (Complex.ofRealCLM.comp (EuclideanSpace.proj j : R3 →L[ℝ] ℝ))
+
+/-- The value of the phase: `2πi ∑ⱼ mⱼ aⱼ`. -/
+theorem literalCharPhase_apply (m : Fin 3 → ℤ) (a : R3) :
+    literalCharPhase m a = 2 * Real.pi * Complex.I * ∑ j, (m j : ℂ) * (a j : ℂ) := by
+  simp [literalCharPhase, Finset.mul_sum, mul_assoc]
+
+/-- The character of frequency `m` at the class of `a` is the exponential of the phase. -/
+theorem mFourier_literalTorusPoint_eq_exp (m : Fin 3 → ℤ) (a : R3) :
+    UnitAddTorus.mFourier m (literalTorusPoint a) = Complex.exp (literalCharPhase m a) := by
+  rw [mFourier_literalTorusPoint, literalCharPhase_apply]
+
+/-- The lift of a character is smooth. -/
+theorem contDiff_torusLift_mFourier (m : Fin 3 → ℤ) :
+    ContDiff ℝ (⊤ : ℕ∞) (torusLift (UnitAddTorus.mFourier m)) := by
+  rw [show torusLift (UnitAddTorus.mFourier m) = fun a ↦ Complex.exp (literalCharPhase m a) from
+    funext (mFourier_literalTorusPoint_eq_exp m)]
+  exact Complex.contDiff_exp.comp (literalCharPhase m).contDiff
+
+/-- **The gradient of a character**: `∂ᵢ e_m = 2πi mᵢ e_m` at every point. -/
+theorem torusGradient_mFourier (m : Fin 3 → ℤ) (x : Torus 3) (i : Fin 3) :
+    torusGradient (UnitAddTorus.mFourier m) x i =
+      2 * Real.pi * Complex.I * (m i : ℂ) * UnitAddTorus.mFourier m x := by
+  obtain ⟨a, rfl⟩ := literalTorusPoint_surjective x
+  have hlift : torusLift (UnitAddTorus.mFourier m) = fun a ↦ Complex.exp (literalCharPhase m a) :=
+    funext (mFourier_literalTorusPoint_eq_exp m)
+  have hphase : literalCharPhase m (EuclideanSpace.single i (1 : ℝ)) =
+      2 * Real.pi * Complex.I * (m i : ℂ) := by
+    rw [literalCharPhase_apply,
+      Finset.sum_eq_single i (fun j _ hj ↦ by simp [hj]) (by simp)]
+    simp
+  rw [torusGradient_literalTorusPoint, hlift, (literalCharPhase m).hasFDerivAt.cexp.fderiv,
+    _root_.smul_apply, hphase, mFourier_literalTorusPoint_eq_exp, smul_eq_mul, mul_comm]
 
 /-! ## Translation along a coordinate axis -/
 
@@ -241,39 +289,16 @@ theorem hasDerivAt_torusAxisShift {w : Torus 3 → ℂ} (hw : Differentiable ℝ
   rw [zero_smul, add_zero] at h2
   exact h2
 
-/-- **A uniform Lipschitz bound along the coordinate axes.**  The canonical representatives all
-lie in a fixed compact ball, so the mean value inequality on that ball bounds every small axis
-increment of the test function. -/
-theorem exists_axis_increment_bound {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (torusLift w)) :
-    ∃ C : ℝ, ∀ (x : Torus 3) (i : Fin 3) (t : ℝ), |t| ≤ 1 →
-      ‖w (x + torusAxisShift i t) - w x‖ ≤ C * |t| := by
-  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : R3) 4).exists_bound_of_continuousOn
-    (hw.continuous_fderiv one_ne_zero).continuousOn
-  refine ⟨C, fun x i t ht ↦ ?_⟩
-  set a : R3 := literalIocRepresentative x with ha
-  have hax : literalTorusPoint a = x := literalTorusPoint_literalIocRepresentative x
-  have hanorm : ‖a‖ ≤ 2 := norm_literalIocRepresentative_le x
-  have hmemK : a ∈ Metric.closedBall (0 : R3) 4 := by
-    simp only [Metric.mem_closedBall, dist_zero_right]
-    linarith
-  have hsingle : ‖(EuclideanSpace.single i t : R3)‖ = |t| := by simp
-  have hmemK' : a + (EuclideanSpace.single i t : R3) ∈ Metric.closedBall (0 : R3) 4 := by
-    simp only [Metric.mem_closedBall, dist_zero_right]
-    calc ‖a + (EuclideanSpace.single i t : R3)‖
-        ≤ ‖a‖ + ‖(EuclideanSpace.single i t : R3)‖ := norm_add_le _ _
-      _ ≤ 2 + 1 := by rw [hsingle]; linarith
-      _ ≤ 4 := by norm_num
-  have hbound := (convex_closedBall (0 : R3) 4).norm_image_sub_le_of_norm_hasFDerivWithin_le
-    (f := torusLift w) (f' := fun y ↦ fderiv ℝ (torusLift w) y)
-    (fun y _ ↦ (hw.differentiable one_ne_zero y).hasFDerivAt.hasFDerivWithinAt)
-    (fun y hy ↦ hC y hy) hmemK hmemK'
-  rw [add_sub_cancel_left, hsingle] at hbound
-  have hleft : torusLift w (a + (EuclideanSpace.single i t : R3))
-      = w (x + torusAxisShift i t) := by
-    rw [torusLift, literalTorusPoint_add_single, hax]
-  have hright : torusLift w a = w x := by rw [torusLift, hax]
-  rw [hleft, hright] at hbound
-  exact hbound
+/-- The increments of a function with a `K`-Lipschitz lift along the coordinate axes are bounded
+by `K |t|`. -/
+theorem norm_add_torusAxisShift_sub_le {w : Torus 3 → ℂ} {K : ℝ≥0}
+    (hw : LipschitzWith K (torusLift w)) (x : Torus 3) (i : Fin 3) (t : ℝ) :
+    ‖w (x + torusAxisShift i t) - w x‖ ≤ K * |t| := by
+  obtain ⟨a, rfl⟩ := literalTorusPoint_surjective x
+  rw [← literalTorusPoint_add_single]
+  have := hw.norm_sub_le (a + EuclideanSpace.single i t) a
+  have hn : ‖(EuclideanSpace.single i t : R3)‖ = |t| := by simp
+  rwa [add_sub_cancel_left, hn] at this
 
 /-! ## Integration by parts along a coordinate axis -/
 
@@ -288,11 +313,10 @@ theorem slope_zero_eq_div_complex (f : ℝ → ℂ) (s : ℝ) : slope f 0 s = (f
 test of `w` itself by `b`.  The function `w` only needs an everywhere differentiable lift and axis
 increments bounded by `C |t|` (as for a Lipschitz lift).
 
-This is the abstract form of step (i) of the solenoidality argument of `cor:ideal-growth`
-(divergence-constraint paragraph of its proof).  No fundamental-domain computation and no Fubini
-theorem enters: the torus volume is translation invariant, so `s ↦ ∫ F · w(· + s eᵢ)` equals
-`e^{b s}` times its value at `s = 0`, and differentiating that identity at the origin — the
-difference quotients being dominated by a constant — is the assertion. -/
+No fundamental-domain computation and no Fubini theorem enters: the torus volume is translation
+invariant, so `s ↦ ∫ F · w(· + s eᵢ)` equals `e^{b s}` times its value at `s = 0`, and
+differentiating that identity at the origin — the difference quotients being dominated by a
+constant — is the assertion. -/
 theorem integral_mul_torusGradient_of_translation_of_increment {w : Torus 3 → ℂ}
     (hw : Differentiable ℝ (torusLift w))
     (hinc : ∃ C : ℝ, ∀ (x : Torus 3) (i : Fin 3) (t : ℝ), |t| ≤ 1 →
@@ -434,16 +458,6 @@ theorem integral_conj_mFourier_mul_torusGradient_of_increment {w : Torus 3 → �
   rw [hchar, map_mul, hconj]
   field_simp
 
-/-- **Integration by parts against a character**, for a test function with a `C¹` lift.  This
-is step (i) of the solenoidality argument of `cor:ideal-growth`. -/
-theorem integral_conj_mFourier_mul_torusGradient {w : Torus 3 → ℂ}
-    (hw : ContDiff ℝ 1 (torusLift w)) (m : Fin 3 → ℤ) (i : Fin 3) :
-    (∫ x : Torus 3, (starRingEnd ℂ) (UnitAddTorus.mFourier m x) * torusGradient w x i) =
-      2 * Real.pi * Complex.I * (m i : ℂ) *
-        ∫ x : Torus 3, (starRingEnd ℂ) (UnitAddTorus.mFourier m x) * w x :=
-  integral_conj_mFourier_mul_torusGradient_of_increment (hw.differentiable one_ne_zero)
-    (exists_axis_increment_bound hw) m i
-
 /-! ## The `L²` dictionary: characters, classes and the basis pairing -/
 
 /-- The transported three-torus Fourier basis vector at frequency `m` is the `L²` class of the
@@ -490,8 +504,8 @@ theorem inner_flatTorus3FourierBasis (m : Fin 3 → ℤ) (f : FlatTorus3ScalarL2
 def torusTestL2 {w : Torus 3 → ℂ} (hw : Continuous (torusLift w)) : FlatTorus3ScalarL2 :=
   (memLp_of_continuous_torusLift hw).toLp w
 
-/-- The `L²` class of the `i`-th partial derivative of a test function with a `C¹` lift. -/
-def torusGradientL2 {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (torusLift w)) (i : Fin 3) :
+/-- The `L²` class of the `i`-th partial derivative of a function with a Lipschitz lift. -/
+def torusGradientL2 {w : Torus 3 → ℂ} {K : ℝ≥0} (hw : LipschitzWith K (torusLift w)) (i : Fin 3) :
     FlatTorus3ScalarL2 :=
   (memLp_torusGradient hw i).toLp _
 
@@ -501,19 +515,21 @@ theorem torusTestL2_coe_ae {w : Torus 3 → ℂ} (hw : Continuous (torusLift w))
   MemLp.coeFn_toLp _
 
 /-- The class of a partial derivative is represented by that partial derivative. -/
-theorem torusGradientL2_coe_ae {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (torusLift w))
+theorem torusGradientL2_coe_ae {w : Torus 3 → ℂ} {K : ℝ≥0} (hw : LipschitzWith K (torusLift w))
     (i : Fin 3) :
     (torusGradientL2 hw i : Torus 3 → ℂ) =ᵐ[(volume : Measure (Torus 3))]
       fun x ↦ torusGradient w x i :=
   MemLp.coeFn_toLp _
 
-/-- **The Fourier coefficients of a partial derivative**, in the form consumed by Parseval: the
-`m`-th coefficient of `∂ᵢ w` is `2πi mᵢ` times the `m`-th coefficient of `w`. -/
-theorem inner_flatTorus3FourierBasis_torusGradientL2 {w : Torus 3 → ℂ}
-    (hw : ContDiff ℝ 1 (torusLift w)) (m : Fin 3 → ℤ) (i : Fin 3) :
+/-- **The Fourier coefficients of a partial derivative** of a function with a Lipschitz,
+everywhere differentiable lift: the `m`-th coefficient of `∂ᵢ w` is `2πi mᵢ` times the `m`-th
+coefficient of `w`. -/
+theorem inner_flatTorus3FourierBasis_torusGradientL2 {w : Torus 3 → ℂ} {K : ℝ≥0}
+    (hd : Differentiable ℝ (torusLift w)) (hw : LipschitzWith K (torusLift w)) (m : Fin 3 → ℤ)
+    (i : Fin 3) :
     inner ℂ (flatTorus3FourierBasis m) (torusGradientL2 hw i) =
       2 * Real.pi * Complex.I * (m i : ℂ) *
-        inner ℂ (flatTorus3FourierBasis m) (torusTestL2 hw.continuous) := by
+        inner ℂ (flatTorus3FourierBasis m) (torusTestL2 hd.continuous) := by
   have h1 : (∫ x : Torus 3, (starRingEnd ℂ) (UnitAddTorus.mFourier m x) *
       (torusGradientL2 hw i : Torus 3 → ℂ) x) =
       ∫ x : Torus 3, (starRingEnd ℂ) (UnitAddTorus.mFourier m x) * torusGradient w x i := by
@@ -521,13 +537,26 @@ theorem inner_flatTorus3FourierBasis_torusGradientL2 {w : Torus 3 → ℂ}
     filter_upwards [torusGradientL2_coe_ae hw i] with x hx
     rw [hx]
   have h2 : (∫ x : Torus 3, (starRingEnd ℂ) (UnitAddTorus.mFourier m x) *
-      (torusTestL2 hw.continuous : Torus 3 → ℂ) x) =
+      (torusTestL2 hd.continuous : Torus 3 → ℂ) x) =
       ∫ x : Torus 3, (starRingEnd ℂ) (UnitAddTorus.mFourier m x) * w x := by
     refine integral_congr_ae ?_
-    filter_upwards [torusTestL2_coe_ae hw.continuous] with x hx
+    filter_upwards [torusTestL2_coe_ae hd.continuous] with x hx
     rw [hx]
   rw [inner_flatTorus3FourierBasis, inner_flatTorus3FourierBasis, h1, h2]
-  exact integral_conj_mFourier_mul_torusGradient hw m i
+  exact integral_conj_mFourier_mul_torusGradient_of_increment hd
+    ⟨K, fun x i t _ ↦ norm_add_torusAxisShift_sub_le hw x i t⟩ m i
+
+/-- **Density of the trigonometric polynomials in `H¹`**, for a function `w` with a Lipschitz,
+everywhere differentiable lift: the `i`-th partial derivatives `∑ 2πi mᵢ ŵ(m) e_m` of the Fourier
+partial sums of `w` converge to `∂ᵢ w` in `L²`. -/
+theorem hasSum_torusGradientL2 {w : Torus 3 → ℂ} {K : ℝ≥0} (hd : Differentiable ℝ (torusLift w))
+    (hw : LipschitzWith K (torusLift w)) (i : Fin 3) :
+    HasSum (fun m : Fin 3 → ℤ ↦ (2 * Real.pi * Complex.I * (m i : ℂ) *
+      inner ℂ (flatTorus3FourierBasis m) (torusTestL2 hd.continuous)) • flatTorus3FourierBasis m)
+      (torusGradientL2 hw i) := by
+  have h := flatTorus3FourierBasis.hasSum_repr (torusGradientL2 hw i)
+  simpa only [HilbertBasis.repr_apply_apply,
+    inner_flatTorus3FourierBasis_torusGradientL2 hd hw] using h
 
 end
 

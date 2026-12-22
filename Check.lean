@@ -395,11 +395,15 @@ conjunction each such statement abbreviates.
 #check FastDynamo.ScaleFamily.TorusCellPlacement.coverEntropy_literalFlow_eq_zero
 -- Liouville, pointwise from the closed formula: `Φ_t` preserves the volume of `Torus 3`.
 #check FastDynamo.ScaleFamily.TorusCellPlacement.measurePreserving_literalFlow
--- Gradient orthogonality on the literal torus: `∫ ⟪∇w, B⟫ = 0` for every solenoidal `B`
--- and every `C¹` periodic test function `w` ...
-#check FastDynamo.inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace
--- ... which is what makes `L²_σ(T³)` invariant under the Cauchy transport, hence the
--- corestricted ideal group `𝒯₀(t) : L²_σ → L²_σ` ...
+-- `L²_σ(T³)` in distributional form: `B` is solenoidal iff `∫ ⟪∇ψ, B⟫ = 0` for `ψ ∈ C^∞(T³)` ...
+#check FastDynamo.mem_literalSolenoidalSubspace_iff_forall_integral_gradient_eq_zero
+-- ... and then for every periodic `ψ` with a Lipschitz, everywhere differentiable lift, by
+-- density ...
+#check FastDynamo.inner_gradient_eq_zero_of_lipschitzWith
+-- ... which makes `L²_σ(T³)` invariant under the Cauchy transport
+-- (`∫ 𝒯₀(t)B · ∇ψ = ∫ B · ∇(ψ ∘ Φ_t)`), hence the corestricted ideal group
+-- `𝒯₀(t) : L²_σ → L²_σ` ...
+#check FastDynamo.ScaleFamily.TorusCellPlacement.integral_gradient_idealTransport_eq
 #check FastDynamo.ScaleFamily.TorusCellPlacement.idealGroup
 -- ... a `C₀`-group with the Cauchy representation tying it to the flow.
 #check FastDynamo.ScaleFamily.TorusCellPlacement.isIdealInductionGroup_idealGroup
@@ -483,7 +487,9 @@ conjunction each such statement abbreviates.
 #check FastDynamo.ScaleFamily.TorusCellPlacement.flowFDeriv_eq_one_add_integral
 -- Existence: the Cauchy group 𝒯₀ is a solution group ...
 #check FastDynamo.ScaleFamily.TorusCellPlacement.isIdealSolutionGroup_idealGroup
--- ... uniqueness: a weak solution vanishing at time 0 vanishes, so 𝒯₀ is the only one ...
+-- ... uniqueness: a weak solution vanishing at time 0 satisfies the characteristic identity
+-- W(t, Φ_t a) = ∫₀ᵗ ∇u(Φ_s a) W(s, Φ_s a) ds, hence vanishes, so 𝒯₀ is the only one ...
+#check FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.exists_characteristic_identity
 #check FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.eq_zero
 #check FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealSolutionGroup.eq_idealGroup
 -- ... in particular at the theorem's velocity: 𝒯₀ is *the* solution group.

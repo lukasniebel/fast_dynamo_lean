@@ -19,11 +19,11 @@ turns a continuous function on `ℝ³` into a bounded function on `T³`.
 * `literalIocRepresentative`, its coordinates, its measurability, the section property
   `literalTorusPoint_literalIocRepresentative` (hence `literalTorusPoint_surjective`), the
   membership `literalIocRepresentative_mem_Ioc` and the bound `norm_literalIocRepresentative_le`.
-* `literalIocPair`, the transverse coordinate pair of the representative: it lands in the
-  fundamental box `pairUnitIocBox`, projects to the transverse block of the point, and is
-  measurable.  The derivative flows of `FastDynamo/Dynamics/Flow/FlowDerivative.lean` and
-  `FastDynamo/Dynamics/Ideal/TruncatedFlow.lean` are defined by reading a plane block matrix at
-  this pair.
+* `literalIocPair`, the transverse coordinate pair of the representative, which is measurable.  The
+  derivative flow of `FastDynamo/Dynamics/Flow/FlowDerivative.lean` is defined by reading a plane
+  block matrix at this pair.
+* `exists_norm_le_of_continuous_lift`, `measurable_of_continuous_lift` — a function on the torus
+  with a continuous periodic lift is bounded and measurable.
 
 Nothing here depends on the velocity, on a flow or on a parameter.
 -/
@@ -104,25 +104,25 @@ theorem exists_bound_comp_literalIocRepresentative {F : Type*} [NormedAddCommGro
   refine ⟨M, fun x ↦ hM _ ?_⟩
   simpa [Metric.mem_closedBall] using norm_literalIocRepresentative_le x
 
+/-- A function on the torus whose lift is continuous is bounded. -/
+theorem exists_norm_le_of_continuous_lift {F : Type*} [NormedAddCommGroup F]
+    {f : Torus 3 → F} (hf : Continuous fun a : R3 ↦ f (literalTorusPoint a)) :
+    ∃ C, ∀ x : Torus 3, ‖f x‖ ≤ C := by
+  obtain ⟨C, hC⟩ := exists_bound_comp_literalIocRepresentative hf
+  exact ⟨C, fun x ↦ by simpa using hC x⟩
+
+/-- A function on the torus whose lift is continuous is measurable. -/
+theorem measurable_of_continuous_lift {F : Type*} [TopologicalSpace F] [MeasurableSpace F]
+    [BorelSpace F] {f : Torus 3 → F}
+    (hf : Continuous fun a : R3 ↦ f (literalTorusPoint a)) : Measurable f := by
+  have := hf.measurable.comp measurable_literalIocRepresentative
+  simpa [Function.comp_def] using this
+
 /-! ## The transverse representative of a torus point -/
 
 /-- The transverse coordinate pair of the canonical `(0,1]³` representative of a torus point. -/
 def literalIocPair (x : Torus 3) : ℝ × ℝ :=
   (literalIocRepresentative x 0, literalIocRepresentative x 1)
-
-/-- The transverse representative lies in the fundamental box `(0,1]²`. -/
-theorem literalIocPair_mem_pairUnitIocBox (x : Torus 3) : literalIocPair x ∈ pairUnitIocBox := by
-  have h0 := literalIocRepresentative_mem_Ioc x 0
-  have h1 := literalIocRepresentative_mem_Ioc x 1
-  rw [zero_add] at h0 h1
-  exact ⟨h0, h1⟩
-
-/-- The transverse representative projects to the transverse block of the point. -/
-theorem transverseTorusPoint_literalIocPair (x : Torus 3) :
-    transverseTorusPoint (literalIocPair x) = fun j : Fin 2 ↦ x j.castSucc := by
-  have hc := literalTorusPoint_castSucc (literalIocRepresentative x)
-  rw [literalTorusPoint_literalIocRepresentative] at hc
-  exact hc.symm
 
 /-- The transverse representative is a measurable function of the torus point: it is the
 measurable section `literalIocRepresentative` followed by two continuous coordinate

@@ -28,7 +28,7 @@ corollaries, and this module imports it, so the endpoints without hypothesis are
 
 * `mainLagrangianClauses_literalVelocity` — `MainLagrangianClauses` of the literal-torus
   velocity at **every** admissible parameter tuple, with the witnesses `Φ := literalFlow …`
-  and `C_L := dynamicalCL … = 24 (1 + flowLipschitzSlope …)`;
+  and `C_L := flowCL … = 4 (1 + flowLipschitzSlope …)`;
 * `mainLiteralFlow`, `mainIdealGroup` — the flow `Φ` and the ideal group `𝒯₀` at the parameters
   of `mainParameterChoice`, i.e. the two witnesses that the theorem supplies for
   `mainLiteralVelocity`;
@@ -61,22 +61,17 @@ corollaries, and this module imports it, so the endpoints without hypothesis are
 ## Where the eight components come from
 
 `MainLagrangianClauses v` is `∃ Φ CL, 1 ≤ CL ∧ … ∧ ∃ DΦ T, …`, eight components in all.  With
-`Φ := literalFlow h P angularSpeed axialSpeed tau` and `CL := dynamicalCL h P angularSpeed
-axialSpeed tau` they are, in order: `one_le_dynamicalCL` (`Dynamics/Ideal/IdealGroup.lean`),
-`isParticleFlow_literalFlow` and `forall_literalFlow_neg_literalFlow`
-(`Dynamics/Flow/ParticleFlowProof.lean`, the ODE opening §4 and the inverse law used in the
-proof of `prop:particle-flow`), `exists_lipschitzWith_literalFlow_dynamicalCL`
-(`Dynamics/Ideal/IdealGroup.lean`, `eq:linear-flow-lipschitz` restated at the
-shared constant), `forall_hasZeroTopologicalEntropy_literalFlow` (`Dynamics/Flow/Entropy.lean`,
+`Φ := literalFlow h P angularSpeed axialSpeed tau` and `CL := flowCL h P angularSpeed axialSpeed
+tau` they are, in order: `one_le_flowCL` (`Dynamics/Flow/PlaneFlowLipschitz.lean`),
+`isParticleFlow_literalFlow`, `forall_literalFlow_neg_literalFlow` and
+`exists_lipschitzWith_literalFlow` (`Dynamics/Flow/ParticleFlowProof.lean`, the ODE opening §4,
+the inverse law used in the proof of `prop:particle-flow`, and `eq:linear-flow-lipschitz`),
+`forall_hasZeroTopologicalEntropy_literalFlow` (`Dynamics/Flow/Entropy.lean`,
 `h_top(Φ_t) = 0` of `prop:particle-flow`) and `existsIdealGroupClauses`
 (`Dynamics/Ideal/IdealGroup.lean`, the unique solution group, the two-sided
 per-datum bounds and the vanishing per-datum rate of `cor:ideal-growth`).
 
-A single `C_L` serves both the Lipschitz clause and the two-sided ideal bounds, so it is the
-larger of the two available constants: `dynamicalCL = 6 * flowCL = 24 (1 + slope)`, which
-dominates `flowComplexDerivativeBound … t / (1 + |t|)` for every `t`.  That is why the fourth
-component is not `exists_lipschitzWith_literalFlow` itself, whose constant is the smaller
-`flowCL`, but its restatement at `dynamicalCL`.
+A single `C_L` serves both the Lipschitz clause and the two-sided ideal bounds, as in the paper.
 
 ## What is proved here, and what is not
 
@@ -100,13 +95,13 @@ Every clause of `MainLagrangianClauses` is proved, and so is every assertion of
    the constraint `Div W = 0`.  The variational equation `eq:flow-variational-equation` is not a
    clause of `IsIdealInductionGroup`; it is proved at the constructed flow
    (`flowFDeriv_eq_one_add_integral`, `Dynamics/Flow/VariationalEquation.lean`).
-3. **Uniqueness of the ideal group is proved by a different argument.**  `mainIdealGroup` is
-   *the* solution group (`existsUnique_isIdealSolutionGroup_mainLiteralVelocity`, and the field
-   `unique` of `IsIdealInductionGroup`).  The paper obtains the characteristic identity for a
-   solution with zero initial value from Ambrosio–Crippa, Proposition 2.3; the proof here
-   (`Dynamics/Ideal/WeakSolutionUniqueness.lean`) pulls the weak identity back along the flow,
-   testing against the Lipschitz fields `ψ ∘ Φ_{−s}`, and closes with Grönwall's inequality
-   forward and backward in time.  The *particle flow* is unique —
+3. **The characteristic identity is proved.**  `mainIdealGroup` is *the* solution group
+   (`existsUnique_isIdealSolutionGroup_mainLiteralVelocity`, and the field `unique` of
+   `IsIdealInductionGroup`), by the paper's argument: the characteristic identity for a solution
+   with zero initial value and Grönwall's inequality forward and backward in time.  The paper
+   takes the identity from Ambrosio–Crippa, Proposition 2.3; here it is proved from the weak form
+   by testing against the Lipschitz fields `ψ ∘ Φ_{−s}`
+   (`Dynamics/Ideal/CharacteristicIdentity.lean`).  The *particle flow* is unique —
    `mainLiteralFlow_unique` below, by Grönwall on the lifts — so `mainLiteralFlow` is the
    paper's `Φ_t`.
 4. **Liouville's theorem is proved pointwise.**  The measure preservation of `Φ_t` and
@@ -134,7 +129,7 @@ admissible parameter tuple**.
 
 The witnesses are the explicit flow `Φ := literalFlow h P angularSpeed axialSpeed tau` of
 `eq:explicit-particle-flow`, the constant
-`C_L := dynamicalCL h P angularSpeed axialSpeed tau = 24 (1 + flowLipschitzSlope …)`, the
+`C_L := flowCL h P angularSpeed axialSpeed tau = 4 (1 + flowLipschitzSlope …)`, the
 derivative `DΦ := flowFDeriv …` and the ideal group `𝒯₀ := idealGroup …` of the Cauchy
 formula; the eight components are the lemmas listed in the module docstring, with no tactic and
 no rewriting of any of these statements. -/
@@ -142,11 +137,11 @@ theorem mainLagrangianClauses_literalVelocity (htau : 0 ≤ tau) :
     MainLagrangianClauses
       (literalVelocity (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) :=
   ⟨literalFlow h P angularSpeed axialSpeed tau,
-    dynamicalCL h P angularSpeed axialSpeed tau,
-    one_le_dynamicalCL h P angularSpeed axialSpeed tau htau,
+    flowCL h P angularSpeed axialSpeed tau,
+    one_le_flowCL h P angularSpeed axialSpeed tau htau,
     isParticleFlow_literalFlow h P angularSpeed axialSpeed tau,
     forall_literalFlow_neg_literalFlow h P angularSpeed axialSpeed tau,
-    exists_lipschitzWith_literalFlow_dynamicalCL h P angularSpeed axialSpeed tau htau,
+    exists_lipschitzWith_literalFlow h P angularSpeed axialSpeed tau htau,
     forall_hasZeroTopologicalEntropy_literalFlow h P angularSpeed axialSpeed tau htau,
     existsIdealGroupClauses h P angularSpeed axialSpeed tau htau⟩
 

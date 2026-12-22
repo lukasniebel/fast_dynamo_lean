@@ -1,67 +1,45 @@
 module
 
 public import FastDynamo.Dynamics.Ideal.GradientOrthogonality
-public import FastDynamo.Dynamics.Ideal.TruncatedConvergence
+public import FastDynamo.Dynamics.Ideal.CauchyOperator
 
 /-!
-# Invariance of the solenoidal subspace under the ideal Cauchy transport
+# The Cauchy transport preserves the divergence constraint
 
-This module proves step **(S2)** — the Cauchy transport maps `L²_σ(T³)` into itself; step (S1)
-is `FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean` — of the solenoidality argument of
-`cor:ideal-growth` (the paragraph "The formula preserves the divergence constraint" of its
-proof) and packages its
-consequence, the ideal induction group acting on `L²_σ(T³)`.
+This module proves that the Cauchy transport `𝒯₀(t)` maps `L²_σ(T³)` into itself (the paragraph
+"The formula preserves the divergence constraint" of the proof of `cor:ideal-growth`) and packages
+its consequence, the ideal induction group acting on `L²_σ(T³)`.
 
-The paper's computation is
+The proof is the paper's.  For a test function `ψ`,
 
 ```
   ∫_{T³} 𝒯₀(t)B · ∇ψ dx = ∫_{T³} DΦ_t(a) B(a) · ∇ψ(Φ_t a) da
-                        = ∫_{T³} B(a) · ∇(ψ ∘ Φ_t)(a) da = 0,
+                        = ∫_{T³} B(a) · ∇(ψ ∘ Φ_t)(a) da = 0:
 ```
 
-and it needs `ψ ∘ Φ_t ∈ H¹`, to which the paper extends the divergence identity "by density".
-Here `L²_σ(T³)` is
-defined by Fourier coefficients rather than by a differential equation, so the argument is run
-in the following shape:
-
-1. **A Fourier criterion for membership** (`mem_literalSolenoidalSubspace_of_integral_eq_zero`).
-   Reading `productSolenoidalFunctional` through the dictionary of
-   `FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`, a field `C` lies in
-   `literalSolenoidalSubspace` as soon as, for every flat frequency `m`,
-   `∫_{T³} ∑_{i<3} 2πi mᵢ conj(e_m(x)) C(x)ᵢ dx = 0`.  This is the *converse* of
-   `sum_inner_flatTorus3FourierBasis_eq_zero`
-   (`FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`), and it is what step 3 must produce.
-2. **The chain rule on the lift** (`torusGradient_mFourier_comp_apply`).  For a self-map `Φ` of
-   the literal three-torus with a differentiable periodic lift `L`, the torus gradient of
-   `e_m ∘ Φ` is `e_m(Φ x) · 2πi · (DΦ(x)ᵀ m)`, computed from the explicit lift
-   `literalCharacterLift` of `FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`.
-3. **The transport step** (`mem_literalSolenoidalSubspace_of_cauchy_formula`).  If `C` satisfies
-   the Cauchy formula `C(Φ a)ᵢ = ∑_j DΦ(a)_{ij} B(a)_j` almost everywhere for a solenoidal `B`
-   and a measure-preserving `Φ` as in 2, then the criterion of 1 holds for `C`: the change of
-   variables `x = Φ a` turns the integrand into `−∑_j conj(∂_j(e_m ∘ Φ)(a)) B(a)_j`, whose
-   integral vanishes by `sum_inner_flatTorus3FourierBasis_eq_zero`
-   (`FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`).
-4. **The truncation** (`idealTruncatedTransport_mem_literalSolenoidalSubspace` and
-   `idealTransport_mem_literalSolenoidalSubspace`).  Step 3 applies verbatim to the truncated
-   flow of `FastDynamo/Dynamics/Ideal/TruncatedFlow.lean`, whose lift is `C^∞`; the untruncated
-   transport is the `L²` limit of the truncated ones
-   (`tendsto_idealTruncatedTransport`) and `literalSolenoidalSubspace` is closed.
-5. **The group on the subspace** (`idealGroup`), the corestriction of `idealTransport` supplied
-   by 4, with its group law and the two-sided per-datum bounds inherited from
-   `FastDynamo/Dynamics/Ideal/CauchyOperator.lean` (the last step of the proof of
-   `cor:ideal-growth`).
+the first equality is the Cauchy formula and the change of variables `x = Φ_t(a)`, the second the
+chain rule (`torusGradient_comp_apply`), and the last one holds because `ψ ∘ Φ_t` is Lipschitz and
+the divergence identity of `B ∈ L²_σ` extends to such functions by density
+(`inner_gradient_eq_zero_of_lipschitzWith`,
+`FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`).  The lift of `Φ_t` is differentiable at
+every point (`hasFDerivAt_literalFlowLift`), so the chain rule holds everywhere.  The pairings are
+written with the complex conjugate of `∇ψ`, i.e. for `ψ̄` in place of the paper's `ψ`.
 
 ## Contents
 
-* `fderiv_literalCharacterLift_apply`, `torusGradient_mFourier_comp_apply` — the chain rule.
+* `torusGradient_comp_apply` — the chain rule for `ψ ∘ Φ`.
 * `inner_flatTorus3FourierBasis_literalCoordL2`, `integrable_conj_mFourier_mul_literalCoord`,
   `productSolenoidalFunctional_eq_sum_inner`, `productSolenoidalFunctional_eq_sum_inner_snoc`,
-  `mem_literalSolenoidalSubspace_of_sum_inner_eq_zero`,
-  **`mem_literalSolenoidalSubspace_of_integral_eq_zero`** — the Fourier criterion.
-* **`mem_literalSolenoidalSubspace_of_cauchy_formula`** — the transport step, for an arbitrary
-  smooth measure-preserving self-map of the literal three-torus.
-* `idealTruncatedTransport_mem_literalSolenoidalSubspace`,
-  **`idealTransport_mem_literalSolenoidalSubspace`** — (S2) proper.
+  `mem_literalSolenoidalSubspace_of_sum_inner_eq_zero` — the Fourier criterion for membership of
+  `L²_σ`, the converse of `sum_inner_flatTorus3FourierBasis_eq_zero`.
+* **`mem_literalSolenoidalSubspace_iff_forall_integral_gradient_eq_zero`** — `L²_σ(T³)` is the
+  space of the paper: the fields with vanishing distributional divergence, tested against
+  `ψ ∈ C^∞(T³)`.
+* `integral_gradient_eq_of_cauchy_formula`, `mem_literalSolenoidalSubspace_of_cauchy_formula` —
+  the displayed computation, for a measure-preserving self-map with a Lipschitz, everywhere
+  differentiable lift.
+* `integral_gradient_idealTransport_eq`, **`idealTransport_mem_literalSolenoidalSubspace`** — the
+  computation for the flow, and the invariance of `L²_σ`.
 * **`idealGroup`**, `idealGroup_coe`, `idealGroup_zero`, `idealGroup_add`,
   `norm_idealGroup_apply_le`, `norm_le_mul_norm_idealGroup` — the group on `L²_σ`.
 -/
@@ -73,74 +51,35 @@ namespace FastDynamo
 noncomputable section
 
 open MeasureTheory
+open scoped NNReal
 
-/-! ## The chain rule for a character composed with a self-map of the torus -/
+/-! ## The chain rule for a test function composed with a self-map of the torus -/
 
-/-- **The derivative of the lift of a character composed with a map.**  If `L` is differentiable
-at `a` with derivative `Da`, then the lift `a ↦ exp (2πi ⟨m, L a⟩)` of `e_m ∘ Φ` has, in the
-direction of the `j`-th coordinate axis, the derivative `e_m(L a) · 2πi · ∑_k mₖ (Da)_{kj}`
-(the periodic lifts of the proof of `cor:ideal-growth`). -/
-theorem fderiv_literalCharacterLift_apply {L : R3 → R3} {Da : R3 →L[ℝ] R3} {a : R3}
-    (hLd : HasFDerivAt L Da a) (m : Fin 3 → ℤ) (j : Fin 3) :
-    fderiv ℝ (literalCharacterLift m L) a (EuclideanSpace.single j (1 : ℝ)) =
-      literalCharacterLift m L a * (2 * Real.pi * Complex.I) *
-        ∑ k : Fin 3, (m k : ℂ) * ((Da (EuclideanSpace.single j (1 : ℝ)) k : ℝ) : ℂ) := by
-  have hcoord : ∀ k : Fin 3, HasFDerivAt (fun b : R3 ↦ ((L b k : ℝ) : ℂ))
-      (Complex.ofRealCLM.comp ((EuclideanSpace.proj (𝕜 := ℝ) k).comp Da)) a := by
-    intro k
-    have h1 := (EuclideanSpace.proj (𝕜 := ℝ) k).hasFDerivAt.comp a hLd
-    exact Complex.ofRealCLM.hasFDerivAt.comp a h1
-  have hterm : ∀ k : Fin 3, HasFDerivAt (fun b : R3 ↦ (m k : ℂ) * ((L b k : ℝ) : ℂ))
-      ((m k : ℂ) • (Complex.ofRealCLM.comp ((EuclideanSpace.proj (𝕜 := ℝ) k).comp Da))) a :=
-    fun k ↦ (hcoord k).const_mul _
-  have hsum : HasFDerivAt (fun b : R3 ↦ ∑ k : Fin 3, (m k : ℂ) * ((L b k : ℝ) : ℂ))
-      (∑ k : Fin 3,
-        (m k : ℂ) • (Complex.ofRealCLM.comp ((EuclideanSpace.proj (𝕜 := ℝ) k).comp Da))) a := by
-    have hs := HasFDerivAt.sum (u := (Finset.univ : Finset (Fin 3)))
-      (A := fun k (b : R3) ↦ (m k : ℂ) * ((L b k : ℝ) : ℂ)) fun k _ ↦ hterm k
-    have hfun : (∑ k : Fin 3, fun b : R3 ↦ (m k : ℂ) * ((L b k : ℝ) : ℂ)) =
-        fun b : R3 ↦ ∑ k : Fin 3, (m k : ℂ) * ((L b k : ℝ) : ℂ) := by
-      funext b
-      rw [Finset.sum_apply]
-    rw [hfun] at hs
-    exact hs
-  have hlin : HasFDerivAt
-      (fun b : R3 ↦ 2 * (Real.pi : ℂ) * Complex.I *
-        ∑ k : Fin 3, (m k : ℂ) * ((L b k : ℝ) : ℂ))
-      ((2 * (Real.pi : ℂ) * Complex.I) • (∑ k : Fin 3,
-        (m k : ℂ) • (Complex.ofRealCLM.comp ((EuclideanSpace.proj (𝕜 := ℝ) k).comp Da)))) a :=
-    hsum.const_mul _
-  have hfd : fderiv ℝ (literalCharacterLift m L) a =
-      Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
-        ∑ k : Fin 3, (m k : ℂ) * ((L a k : ℝ) : ℂ)) •
-      ((2 * (Real.pi : ℂ) * Complex.I) • (∑ k : Fin 3,
-        (m k : ℂ) • (Complex.ofRealCLM.comp ((EuclideanSpace.proj (𝕜 := ℝ) k).comp Da)))) :=
-    hlin.cexp.fderiv
-  rw [hfd, literalCharacterLift]
-  simp only [smul_apply, FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply,
-    ContinuousLinearMap.coe_comp, Function.comp_apply, smul_eq_mul, Complex.ofRealCLM_apply,
-    PiLp.proj_apply]
-  ring
-
-/-- **The torus gradient of a character composed with a self-map of the literal three-torus.**
-If `Φ` has the periodic lift `L` and `D x` is the derivative of `L` at every representative of
-`x`, then `∂_j (e_m ∘ Φ) (x) = e_m(Φ x) · 2πi · ∑_k mₖ (D x)_{kj}`.  This is the identity that
-turns the orthogonality statement (S1) of `FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`
-into a statement about `DΦ`, which is the form the Cauchy formula produces. -/
-theorem torusGradient_mFourier_comp_apply {Φ : Torus 3 → Torus 3} {L : R3 → R3}
+/-- **The chain rule on the torus**: if `Φ` has the periodic lift `L` with derivative `D x` at
+every representative of `x`, then `∂ⱼ(ψ ∘ Φ)(x) = ∑ₖ (D x)ₖⱼ ∂ₖψ(Φ x)`. -/
+theorem torusGradient_comp_apply {Φ : Torus 3 → Torus 3} {L : R3 → R3}
     {D : Torus 3 → (R3 →L[ℝ] R3)} (hL : IsLiteralTorusLift Φ L)
-    (hD : ∀ a : R3, HasFDerivAt L (D (literalTorusPoint a)) a) (m : Fin 3 → ℤ) (x : Torus 3)
-    (j : Fin 3) :
-    torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) x j =
-      UnitAddTorus.mFourier m (Φ x) * (2 * Real.pi * Complex.I) *
-        ∑ k : Fin 3, (m k : ℂ) * ((D x (EuclideanSpace.single j (1 : ℝ)) k : ℝ) : ℂ) := by
+    (hD : ∀ a : R3, HasFDerivAt L (D (literalTorusPoint a)) a) {ψ : Torus 3 → ℂ}
+    (hψ : Differentiable ℝ (torusLift ψ)) (x : Torus 3) (j : Fin 3) :
+    torusGradient (fun y ↦ ψ (Φ y)) x j =
+      ∑ k : Fin 3, ((D x (EuclideanSpace.single j (1 : ℝ)) k : ℝ) : ℂ) *
+        torusGradient ψ (Φ x) k := by
   obtain ⟨a, rfl⟩ := literalTorusPoint_surjective x
-  have hval : literalCharacterLift m L a = UnitAddTorus.mFourier m (Φ (literalTorusPoint a)) :=
-    (literalCharacterLift_isLift hL m a).symm
-  rw [torusGradient_mFourier_comp_literalTorusPoint hL m a j,
-    fderiv_literalCharacterLift_apply (hD a) m j, hval]
+  have hlift : torusLift (fun y ↦ ψ (Φ y)) = torusLift ψ ∘ L := by
+    funext b
+    simp only [torusLift, Function.comp_apply, hL b]
+  set v : R3 := D (literalTorusPoint a) (EuclideanSpace.single j (1 : ℝ))
+  have hv : v = ∑ k : Fin 3, v k • EuclideanSpace.single k (1 : ℝ) := by
+    refine PiLp.ext fun i ↦ ?_
+    simp [Pi.single_apply, Finset.sum_ite_eq]
+  rw [torusGradient_literalTorusPoint, hlift, ((hψ (L a)).hasFDerivAt.comp a (hD a)).fderiv,
+    ContinuousLinearMap.comp_apply, hL a]
+  show fderiv ℝ (torusLift ψ) (L a) v = _
+  conv_lhs => rw [hv, map_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [map_smul, torusGradient_literalTorusPoint, Complex.real_smul]
 
-/-! ## A Fourier criterion for membership of the literal solenoidal subspace -/
+/-! ## Criteria for membership of the literal solenoidal subspace -/
 
 /-- Pairing the `m`-th character with the `i`-th component of a vector field is integration of
 that component against the conjugate character. -/
@@ -210,90 +149,99 @@ theorem mem_literalSolenoidalSubspace_of_sum_inner_eq_zero {C : LiteralC3L2}
     exact h (Fin.snoc n k)
   exact ⟨toLiteralC3L2.symm C, hmemV, by simp⟩
 
-/-- **The Fourier criterion, in integral form.**  This is the shape the change of variables of
-(S2) produces: the whole three-term sum sits inside a single integral. -/
-theorem mem_literalSolenoidalSubspace_of_integral_eq_zero {C : LiteralC3L2}
+/-- A field that is orthogonal to the gradients of the characters is solenoidal. -/
+theorem mem_literalSolenoidalSubspace_of_integral_gradient_mFourier_eq_zero {C : LiteralC3L2}
     (h : ∀ m : Fin 3 → ℤ, (∫ x : Torus 3, ∑ i : Fin 3,
-      2 * Real.pi * Complex.I * (m i : ℂ) *
-        ((starRingEnd ℂ) (UnitAddTorus.mFourier m x) * (C : Torus 3 → C3) x i)) = 0) :
+      (starRingEnd ℂ) (torusGradient (UnitAddTorus.mFourier m) x i) *
+        (C : Torus 3 → C3) x i) = 0) :
     C ∈ literalSolenoidalSubspace := by
   refine mem_literalSolenoidalSubspace_of_sum_inner_eq_zero fun m ↦ ?_
-  have hint : ∀ i : Fin 3, Integrable (fun x : Torus 3 ↦
-      2 * Real.pi * Complex.I * (m i : ℂ) *
-        ((starRingEnd ℂ) (UnitAddTorus.mFourier m x) * (C : Torus 3 → C3) x i))
-      (volume : Measure (Torus 3)) :=
-    fun i ↦ (integrable_conj_mFourier_mul_literalCoord m i C).const_mul _
-  rw [← h m, integral_finsetSum _ fun i _ ↦ hint i]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [inner_flatTorus3FourierBasis_literalCoordL2 m i C, integral_const_mul]
+  have hgrad : ∀ (i : Fin 3) (x : Torus 3),
+      (starRingEnd ℂ) (torusGradient (UnitAddTorus.mFourier m) x i) * (C : Torus 3 → C3) x i =
+        -(2 * Real.pi * Complex.I * (m i : ℂ)) *
+          ((starRingEnd ℂ) (UnitAddTorus.mFourier m x) * (C : Torus 3 → C3) x i) := fun i x ↦ by
+    rw [torusGradient_mFourier]
+    simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, map_intCast]
+    ring
+  have hm := h m
+  simp only [hgrad] at hm
+  rw [integral_finsetSum _ fun i _ ↦
+    (integrable_conj_mFourier_mul_literalCoord m i C).const_mul _] at hm
+  simp only [integral_const_mul, ← inner_flatTorus3FourierBasis_literalCoordL2] at hm
+  simpa only [neg_mul, Finset.sum_neg_distrib, neg_eq_zero] using hm
 
-/-! ## The transport step -/
+/-- **`L²_σ(T³)` in distributional form.**  `literalSolenoidalSubspace` consists of the fields
+`B ∈ L²(T³; ℂ³)` with `∫ ∇ψ̄ · B = 0` for every `ψ ∈ C^∞(T³)`, i.e. `Div B = 0` in the sense of
+distributions. -/
+theorem mem_literalSolenoidalSubspace_iff_forall_integral_gradient_eq_zero {B : LiteralC3L2} :
+    B ∈ literalSolenoidalSubspace ↔
+      ∀ ψ : Torus 3 → ℂ, ContDiff ℝ (⊤ : ℕ∞) (torusLift ψ) →
+        (∫ x : Torus 3, ∑ i : Fin 3,
+          (starRingEnd ℂ) (torusGradient ψ x i) * (B : Torus 3 → C3) x i) = 0 :=
+  ⟨fun hB _ hψ ↦ inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace hB (fun _ ↦ rfl)
+      (hψ.of_le (by simp)),
+    fun h ↦ mem_literalSolenoidalSubspace_of_integral_gradient_mFourier_eq_zero fun m ↦
+      h _ (contDiff_torusLift_mFourier m)⟩
 
-/-- **(S2) of the solenoidality argument of `cor:ideal-growth`** (the divergence-constraint
-paragraph of its proof), for an arbitrary smooth measure-preserving self-map of the literal
-three-torus.
+/-! ## The transport of the divergence identity -/
 
-If `Φ` is measure preserving with a `C¹` periodic lift `L` whose derivative is `D`, and if `C` is
-obtained from a solenoidal `B` by the Cauchy formula `C(Φ a)ᵢ = ∑_j DΦ(a)_{ij} B(a)_j`, then `C`
-is solenoidal.  The proof is the paper's computation: the change of variables `x = Φ a`
-turns `∫ ∑_i conj(∂_i e_m)(x) C(x)_i dx` into `∫ ∑_j conj(∂_j (e_m ∘ Φ))(a) B(a)_j da`, which
-vanishes by the orthogonality statement (S1) of
-`FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`. -/
-theorem mem_literalSolenoidalSubspace_of_cauchy_formula {Φ : Torus 3 → Torus 3} {L : R3 → R3}
-    {D : Torus 3 → (R3 →L[ℝ] R3)} (hL : IsLiteralTorusLift Φ L) (hLsmooth : ContDiff ℝ 1 L)
+/-- **The change of variables and the chain rule** of the divergence-constraint paragraph of the
+proof of `cor:ideal-growth`, for a measure-preserving self-map `Φ` with an everywhere
+differentiable lift.  If `C(Φ a) = DΦ(a) B(a)` for almost every `a`, then
+
+```
+  ∫ C · ∇ψ dx = ∫ DΦ(a)B(a) · ∇ψ(Φ a) da = ∫ B(a) · ∇(ψ ∘ Φ)(a) da .
+``` -/
+theorem integral_gradient_eq_of_cauchy_formula {Φ : Torus 3 → Torus 3} {L : R3 → R3}
+    {D : Torus 3 → (R3 →L[ℝ] R3)} (hL : IsLiteralTorusLift Φ L)
     (hD : ∀ a : R3, HasFDerivAt L (D (literalTorusPoint a)) a)
+    (hmp : MeasurePreserving Φ (volume : Measure (Torus 3)) volume)
+    (hemb : MeasurableEmbedding Φ) {B C : LiteralC3L2}
+    (hcauchy : ∀ᵐ a : Torus 3, ∀ i : Fin 3, (C : Torus 3 → C3) (Φ a) i =
+      ∑ j : Fin 3, ((D a (EuclideanSpace.single j (1 : ℝ)) i : ℝ) : ℂ) *
+        (B : Torus 3 → C3) a j)
+    {ψ : Torus 3 → ℂ} (hψ : Differentiable ℝ (torusLift ψ)) :
+    (∫ x : Torus 3, ∑ i : Fin 3,
+      (starRingEnd ℂ) (torusGradient ψ x i) * (C : Torus 3 → C3) x i) =
+      ∫ a : Torus 3, ∑ j : Fin 3,
+        (starRingEnd ℂ) (torusGradient (fun y ↦ ψ (Φ y)) a j) * (B : Torus 3 → C3) a j := by
+  rw [← hmp.integral_comp hemb (fun x : Torus 3 ↦ ∑ i : Fin 3,
+    (starRingEnd ℂ) (torusGradient ψ x i) * (C : Torus 3 → C3) x i)]
+  refine integral_congr_ae ?_
+  filter_upwards [hcauchy] with a ha
+  simp only [ha, torusGradient_comp_apply hL hD hψ a, map_sum, map_mul, Complex.conj_ofReal,
+    Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
+
+/-- **The Cauchy formula preserves the divergence constraint** (the divergence-constraint
+paragraph of the proof of `cor:ideal-growth`), for a measure-preserving self-map `Φ` of the torus
+with a Lipschitz, everywhere differentiable lift: if `B` is solenoidal and
+`C(Φ a) = DΦ(a) B(a)` for almost every `a`, then `C` is solenoidal.  For a test function `ψ` the
+composite `ψ ∘ Φ` has a Lipschitz, everywhere differentiable lift, so
+`∫ C · ∇ψ = ∫ B · ∇(ψ ∘ Φ) = 0`. -/
+theorem mem_literalSolenoidalSubspace_of_cauchy_formula {Φ : Torus 3 → Torus 3} {L : R3 → R3}
+    {D : Torus 3 → (R3 →L[ℝ] R3)} {K : ℝ≥0} (hL : IsLiteralTorusLift Φ L)
+    (hLlip : LipschitzWith K L) (hD : ∀ a : R3, HasFDerivAt L (D (literalTorusPoint a)) a)
     (hmp : MeasurePreserving Φ (volume : Measure (Torus 3)) volume)
     (hemb : MeasurableEmbedding Φ) {B C : LiteralC3L2} (hB : B ∈ literalSolenoidalSubspace)
     (hcauchy : ∀ᵐ a : Torus 3, ∀ i : Fin 3, (C : Torus 3 → C3) (Φ a) i =
       ∑ j : Fin 3, ((D a (EuclideanSpace.single j (1 : ℝ)) i : ℝ) : ℂ) *
         (B : Torus 3 → C3) a j) :
     C ∈ literalSolenoidalSubspace := by
-  refine mem_literalSolenoidalSubspace_of_integral_eq_zero fun m ↦ ?_
-  have hseam : (∫ x : Torus 3, ∑ i : Fin 3,
-      (starRingEnd ℂ) (torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) x i) *
-        ((B : Torus 3 → C3) x i)) = 0 :=
-    inner_gradient_mFourier_comp_eq_zero_of_mem_literalSolenoidalSubspace hB hL hLsmooth m
-  have hcov := hmp.integral_comp hemb
-    (fun x : Torus 3 ↦ ∑ i : Fin 3, 2 * Real.pi * Complex.I * (m i : ℂ) *
-      ((starRingEnd ℂ) (UnitAddTorus.mFourier m x) * (C : Torus 3 → C3) x i))
-  rw [← hcov]
-  have hpt : ∀ᵐ a : Torus 3, (∑ i : Fin 3, 2 * Real.pi * Complex.I * (m i : ℂ) *
-      ((starRingEnd ℂ) (UnitAddTorus.mFourier m (Φ a)) * (C : Torus 3 → C3) (Φ a) i)) =
-      -∑ j : Fin 3,
-        (starRingEnd ℂ) (torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) a j) *
-          ((B : Torus 3 → C3) a j) := by
-    filter_upwards [hcauchy] with a ha
-    have hgrad : ∀ j : Fin 3,
-        (starRingEnd ℂ) (torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) a j) =
-          -((2 * Real.pi * Complex.I) * (starRingEnd ℂ) (UnitAddTorus.mFourier m (Φ a)) *
-            ∑ k : Fin 3, (m k : ℂ) *
-              ((D a (EuclideanSpace.single j (1 : ℝ)) k : ℝ) : ℂ)) := by
-      intro j
-      rw [torusGradient_mFourier_comp_apply hL hD m a j]
-      simp only [map_mul, map_sum, map_ofNat, Complex.conj_ofReal, Complex.conj_I, map_intCast]
-      ring
-    calc (∑ i : Fin 3, 2 * Real.pi * Complex.I * (m i : ℂ) *
-            ((starRingEnd ℂ) (UnitAddTorus.mFourier m (Φ a)) * (C : Torus 3 → C3) (Φ a) i))
-        = ∑ i : Fin 3, ∑ j : Fin 3, 2 * Real.pi * Complex.I * (m i : ℂ) *
-            ((starRingEnd ℂ) (UnitAddTorus.mFourier m (Φ a)) *
-              (((D a (EuclideanSpace.single j (1 : ℝ)) i : ℝ) : ℂ) *
-                (B : Torus 3 → C3) a j)) := by
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [ha i, Finset.mul_sum, Finset.mul_sum]
-      _ = ∑ j : Fin 3, ∑ i : Fin 3, 2 * Real.pi * Complex.I * (m i : ℂ) *
-            ((starRingEnd ℂ) (UnitAddTorus.mFourier m (Φ a)) *
-              (((D a (EuclideanSpace.single j (1 : ℝ)) i : ℝ) : ℂ) *
-                (B : Torus 3 → C3) a j)) := Finset.sum_comm
-      _ = ∑ j : Fin 3, -((starRingEnd ℂ)
-            (torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) a j) *
-              ((B : Torus 3 → C3) a j)) := by
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [hgrad j, neg_mul, neg_neg, Finset.mul_sum, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun k _ ↦ by ring
-      _ = -∑ j : Fin 3, (starRingEnd ℂ)
-            (torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) a j) *
-              ((B : Torus 3 → C3) a j) := Finset.sum_neg_distrib _
-  rw [integral_congr_ae hpt, integral_neg, hseam, neg_zero]
+  rw [mem_literalSolenoidalSubspace_iff_forall_integral_gradient_eq_zero]
+  intro ψ hψ
+  obtain ⟨M, hM⟩ := exists_lipschitzWith_torusLift (hψ.of_le (by simp))
+  have hψd : Differentiable ℝ (torusLift ψ) := hψ.differentiable (by simp)
+  have hlift : torusLift (fun y ↦ ψ (Φ y)) = torusLift ψ ∘ L := by
+    funext b
+    simp only [torusLift, Function.comp_apply, hL b]
+  rw [integral_gradient_eq_of_cauchy_formula hL hD hmp hemb hcauchy hψd]
+  refine inner_gradient_eq_zero_of_lipschitzWith (K := M * K) hB ?_ ?_
+  · rw [hlift]
+    exact hψd.comp fun a ↦ (hD a).differentiableAt
+  · rw [hlift]
+    exact hM.comp hLlip
 
 namespace ScaleFamily.TorusCellPlacement
 
@@ -302,31 +250,47 @@ variable (h : PonomarenkoSmoothingWidth)
 variable (P : TorusCellPlacement (r := r) (1 + (h : ℝ)))
 variable (angularSpeed axialSpeed tau : ℝ)
 
-/-- **The truncated transport preserves the solenoidal subspace.**  This is (S2) for the
-truncated flow, where the lift is `C^∞` and (S1) applies with no density argument. -/
-theorem idealTruncatedTransport_mem_literalSolenoidalSubspace (htau : 0 ≤ tau) (N : ℕ) (t : ℝ)
-    {B : LiteralC3L2} (hB : B ∈ literalSolenoidalSubspace) :
-    idealTruncatedTransport h P angularSpeed axialSpeed tau N t B ∈
-      literalSolenoidalSubspace :=
-  mem_literalSolenoidalSubspace_of_cauchy_formula
-    (isLiteralTorusLift_literalTruncatedFlow h P angularSpeed axialSpeed tau N t)
-    ((contDiff_literalTruncatedFlowLift h P angularSpeed axialSpeed tau N t).of_le (by simp))
-    (hasFDerivAt_literalTruncatedFlowLift h P angularSpeed axialSpeed tau N t)
-    (measurePreserving_literalTruncatedFlow h P angularSpeed axialSpeed tau N t)
-    (measurableEmbedding_literalTruncatedFlow h P angularSpeed axialSpeed tau N t) hB
-    (idealTruncatedTransport_cauchy h P angularSpeed axialSpeed tau htau N t B)
+/-- The periodic lift of `Φ_t` is Lipschitz on Euclidean `ℝ³`, with the constant
+`flowDerivativeBound … t = 4 (1 + |t| · slope)`. -/
+theorem lipschitzWith_literalFlowLift (htau : 0 ≤ tau) (t : ℝ) :
+    LipschitzWith (Real.toNNReal (flowDerivativeBound h P angularSpeed axialSpeed tau t))
+      (literalFlowLift h P angularSpeed axialSpeed tau t) := by
+  refine lipschitzWith_of_nnnorm_fderiv_le (fun a ↦
+    (hasFDerivAt_literalFlowLift h P angularSpeed axialSpeed tau t a).differentiableAt) fun a ↦ ?_
+  rw [(hasFDerivAt_literalFlowLift h P angularSpeed axialSpeed tau t a).fderiv, ← norm_toNNReal]
+  exact Real.toNNReal_le_toNNReal (opNorm_flowFDeriv_le h P angularSpeed axialSpeed tau htau t _)
+
+/-- **`∫ 𝒯₀(t)B · ∇ψ dx = ∫ B · ∇(ψ ∘ Φ_t) da`** for `B ∈ L²(T³; ℂ³)` and `ψ ∈ C^∞(T³)` (the
+display of the divergence-constraint paragraph of the proof of `cor:ideal-growth`). -/
+theorem integral_gradient_idealTransport_eq (htau : 0 ≤ tau) (t : ℝ) (B : LiteralC3L2)
+    {ψ : Torus 3 → ℂ} (hψ : ContDiff ℝ (⊤ : ℕ∞) (torusLift ψ)) :
+    (∫ x : Torus 3, ∑ i : Fin 3, (starRingEnd ℂ) (torusGradient ψ x i) *
+      (idealTransport h P angularSpeed axialSpeed tau t B : Torus 3 → C3) x i) =
+      ∫ a : Torus 3, ∑ j : Fin 3,
+        (starRingEnd ℂ) (torusGradient
+          (fun y ↦ ψ (literalFlow h P angularSpeed axialSpeed tau t y)) a j) *
+            (B : Torus 3 → C3) a j :=
+  integral_gradient_eq_of_cauchy_formula
+    (isLiteralTorusLift_literalFlow h P angularSpeed axialSpeed tau t)
+    (hasFDerivAt_literalFlowLift h P angularSpeed axialSpeed tau t)
+    (measurePreserving_literalFlow h P angularSpeed axialSpeed tau t)
+    ((fullFlowData h P angularSpeed axialSpeed tau).measurableEmbedding_literalFlow t)
+    (idealTransport_cauchy h P angularSpeed axialSpeed tau htau t B)
+    (hψ.differentiable (by simp))
 
 /-- **Invariance of `L²_σ(T³)` under the ideal Cauchy transport** (the divergence-constraint
-paragraph of the proof of `cor:ideal-growth`).  The truncated transports all preserve the closed
-subspace `literalSolenoidalSubspace` and converge to `idealTransport … t B` in `L²`. -/
+paragraph of the proof of `cor:ideal-growth`): `∫ 𝒯₀(t)B · ∇ψ = ∫ B · ∇(ψ ∘ Φ_t) = 0` for every
+`ψ ∈ C^∞(T³)`, the composite `ψ ∘ Φ_t` being Lipschitz. -/
 theorem idealTransport_mem_literalSolenoidalSubspace (htau : 0 ≤ tau) (t : ℝ) {B : LiteralC3L2}
     (hB : B ∈ literalSolenoidalSubspace) :
     idealTransport h P angularSpeed axialSpeed tau t B ∈ literalSolenoidalSubspace :=
-  isClosed_literalSolenoidalSubspace.mem_of_tendsto
-    (tendsto_idealTruncatedTransport h P angularSpeed axialSpeed tau htau t B)
-    (Filter.Eventually.of_forall fun N ↦
-      idealTruncatedTransport_mem_literalSolenoidalSubspace h P angularSpeed axialSpeed tau
-        htau N t hB)
+  mem_literalSolenoidalSubspace_of_cauchy_formula
+    (isLiteralTorusLift_literalFlow h P angularSpeed axialSpeed tau t)
+    (lipschitzWith_literalFlowLift h P angularSpeed axialSpeed tau htau t)
+    (hasFDerivAt_literalFlowLift h P angularSpeed axialSpeed tau t)
+    (measurePreserving_literalFlow h P angularSpeed axialSpeed tau t)
+    ((fullFlowData h P angularSpeed axialSpeed tau).measurableEmbedding_literalFlow t) hB
+    (idealTransport_cauchy h P angularSpeed axialSpeed tau htau t B)
 
 /-! ## The ideal induction group on the solenoidal subspace -/
 
@@ -392,16 +356,16 @@ theorem idealGroup_add (htau : 0 ≤ tau) (s t : ℝ) :
 proof), on the solenoidal subspace. -/
 theorem norm_idealGroup_apply_le (htau : 0 ≤ tau) (t : ℝ) (B : literalSolenoidalSubspace) :
     ‖idealGroup h P angularSpeed axialSpeed tau t B‖ ≤
-      flowComplexDerivativeBound h P angularSpeed axialSpeed tau t * ‖B‖ := by
+      flowDerivativeBound h P angularSpeed axialSpeed tau t * ‖B‖ := by
   rw [← Submodule.norm_coe, ← Submodule.norm_coe (x := B),
     idealGroup_coe h P angularSpeed axialSpeed tau htau]
   exact norm_idealTransport_apply_le h P angularSpeed axialSpeed tau htau t (B : LiteralC3L2)
 
 /-- **The per-datum lower bound** of `cor:ideal-growth` (proved in the last step of its
-proof), on the solenoidal subspace.  The constant may be
-read at `t` instead of `-t` through `flowComplexDerivativeBound_neg`. -/
+proof), on the solenoidal subspace.  The constant may be read at `t` instead of `-t` through
+`flowDerivativeBound_neg`. -/
 theorem norm_le_mul_norm_idealGroup (htau : 0 ≤ tau) (t : ℝ) (B : literalSolenoidalSubspace) :
-    ‖B‖ ≤ flowComplexDerivativeBound h P angularSpeed axialSpeed tau (-t) *
+    ‖B‖ ≤ flowDerivativeBound h P angularSpeed axialSpeed tau (-t) *
       ‖idealGroup h P angularSpeed axialSpeed tau t B‖ := by
   rw [← Submodule.norm_coe (x := B), ← Submodule.norm_coe,
     idealGroup_coe h P angularSpeed axialSpeed tau htau]

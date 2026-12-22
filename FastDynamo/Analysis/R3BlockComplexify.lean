@@ -6,9 +6,8 @@ public import FastDynamo.Analysis.R3Assembly
 # Block matrices on `ℝ³` and their coordinatewise complexification
 
 Two pieces of linear algebra on `R3 = EuclideanSpace ℝ (Fin 3)` and `C3 = EuclideanSpace ℂ
-(Fin 3)`, used by the derivative flow of `FastDynamo/Dynamics/Flow/FlowDerivative.lean` and by
-its truncated twin in `FastDynamo/Dynamics/Ideal/TruncatedFlow.lean`, but containing no flow, no
-velocity and no parameter.
+(Fin 3)`, used by the derivative flow of `FastDynamo/Dynamics/Flow/FlowDerivative.lean`, but
+containing no flow, no velocity and no parameter.
 
 * **The block matrix.**  `flowBlockCLM A phi` is the endomorphism `[[A, 0], [phi, 1]]` of `ℝ³`
   built from an endomorphism `A` of the chart plane `ℝ × ℝ` and a functional `phi` on it: `A`
@@ -19,8 +18,9 @@ velocity and no parameter.
   inequality `‖w‖ ≤ 2 · max‖wᵢ‖` behind those bounds — the cost of assembling three sup-normed
   coordinates into one Euclidean vector.
 * **The complexification.**  `r3Complexify M` is the endomorphism of `ℂ³` with the same matrix
-  entries `(M eⱼ)ᵢ` as `M`, with `r3Complexify_id`, `r3Complexify_comp`, the bound
-  `‖r3Complexify M‖ ≤ 6 ‖M‖` and the Lipschitz and continuity statements.  Those matrix entries
+  entries `(M eⱼ)ᵢ` as `M`, with `r3Complexify_id`, `r3Complexify_comp`, the bounds
+  `‖r3Complexify M‖ ≤ ‖M‖` (`opNorm_r3Complexify_le`, with the sharp constant) and
+  `‖r3Complexify M‖ ≤ 6 ‖M‖`, and the Lipschitz and continuity statements.  Those matrix entries
   are exactly what the `cauchy` clause of `IsIdealInductionGroup`
   (`FastDynamo/Dynamics/ParticleFlow.lean`) pairs with the amplitude.
 
@@ -310,6 +310,32 @@ theorem norm_r3Complexify_apply_le (M : R3 →L[ℝ] R3) (v : C3) :
 /-- **The uniform bound for the complexification**, operator-norm form. -/
 theorem norm_r3Complexify_le (M : R3 →L[ℝ] R3) : ‖r3Complexify M‖ ≤ 6 * ‖M‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (by positivity) (norm_r3Complexify_apply_le M)
+
+/-- **The complexification does not increase the operator norm**: with `v = x + iy`,
+`‖(M ⊗ ℂ) v‖² = ‖M x‖² + ‖M y‖² ≤ ‖M‖² ‖v‖²`. -/
+theorem opNorm_r3Complexify_le (M : R3 →L[ℝ] R3) : ‖r3Complexify M‖ ≤ ‖M‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun v ↦ ?_
+  set x : R3 := WithLp.toLp 2 fun j ↦ (v j).re with hx
+  set y : R3 := WithLp.toLp 2 fun j ↦ (v j).im with hy
+  have hre : ∀ i, (r3Complexify M v i).re = M x i := fun i ↦ by
+    rw [r3Complexify_apply, r3_apply_eq_sum M x i, Complex.re_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by simp [hx, mul_comm]
+  have him : ∀ i, (r3Complexify M v i).im = M y i := fun i ↦ by
+    rw [r3Complexify_apply, r3_apply_eq_sum M y i, Complex.im_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by simp [hy, mul_comm]
+  have hsplit : ∀ (w : C3) (a b : R3), (∀ i, (w i).re = a i) → (∀ i, (w i).im = b i) →
+      ‖w‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := fun w a b ha hb ↦ by
+    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, ha, hb, Real.norm_eq_abs,
+      Real.norm_eq_abs, sq_abs, sq_abs]
+    ring
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [hsplit _ _ _ hre him, mul_pow, hsplit v x y (fun _ ↦ rfl) (fun _ ↦ rfl), mul_add,
+    ← mul_pow, ← mul_pow]
+  exact add_le_add (pow_le_pow_left₀ (norm_nonneg _) (M.le_opNorm x) 2)
+    (pow_le_pow_left₀ (norm_nonneg _) (M.le_opNorm y) 2)
 
 /-- The complexification is Lipschitz, hence continuous and measurable. -/
 theorem lipschitzWith_r3Complexify : LipschitzWith 6 r3Complexify := by
