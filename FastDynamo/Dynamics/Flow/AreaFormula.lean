@@ -19,7 +19,7 @@ absolute value `1` (`measurePreserving_of_isLiteralTorusLift`).
   measurable sets.
 * `isAddFundamentalDomain_of_existsUnique` — a measurable set which contains exactly one lift of
   every point of `T³` is a fundamental domain of the lattice `literalLattice = ker (ℝ³ → T³)`.
-* `volume_eq_volume_inter_unitBox` — the volume of a measurable set of `T³` is the volume of its
+* `volume_eq_volume_inter_unitIocBox` — the volume of a measurable set of `T³` is the volume of its
   preimage in the box `(0,1]³`, one such domain.
 
 The image `L((0,1]³)` is a second fundamental domain, because `F` is a bijection, so the lattice

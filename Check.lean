@@ -367,19 +367,20 @@ conjunction each such statement abbreviates.
 
 -- --------------------------------------------------------------------------
 -- 10. The dynamical half of Theorem 1.2
--- The Lagrangian side: the particle flow in closed form, its entropy, its
+-- The Lagrangian side: the particle flow and its explicit formula, its entropy, its
 -- Jacobian and the ideal induction group it transports, then the assembly at
 -- the constructed velocity and the final theorems.
 -- --------------------------------------------------------------------------
 
--- `prop:particle-flow`: the closed-form flow solves `d/dt Φ_t(x) = u(Φ_t(x))`
--- with `Φ_0 = id`, at the general parameters.
-#check FastDynamo.ScaleFamily.TorusCellPlacement.isParticleFlow_literalFlow
--- ... and it is *the* flow: a Lipschitz velocity on `T³` has at most one particle flow
--- (the paragraph opening §4), by Grönwall on the periodic lifts ...
+-- The paragraph opening §4: a Lipschitz velocity on `T³` has exactly one particle flow, by the
+-- Cauchy–Lipschitz theorem on the periodic lift ...
+#check FastDynamo.existsUnique_isParticleFlow_of_lipschitzWith
 #check FastDynamo.IsParticleFlow.unique
--- ... hence `literalFlow` is the unique one at the general parameters ...
+-- ... and `eq:explicit-particle-flow`: every trajectory of the velocity of the construction is given
+-- by the formula, so `literalFlow` is its particle flow, at the general parameters ...
+#check FastDynamo.ScaleFamily.TorusCellPlacement.eq_literalFlowLift_of_hasDerivAt
 #check FastDynamo.ScaleFamily.TorusCellPlacement.literalFlow_unique
+#check FastDynamo.ScaleFamily.TorusCellPlacement.isParticleFlow_literalFlow
 -- ... and `mainLiteralFlow` is the paper's `Φ_t` at the theorem's velocity.
 #check FastDynamo.mainLiteralFlow_unique
 #check FastDynamo.existsUnique_isParticleFlow_mainLiteralVelocity
@@ -393,7 +394,11 @@ conjunction each such statement abbreviates.
 #check FastDynamo.coverEntropy_le_three_mul_log
 -- ... applied to every time map of the flow: `h_top(Φ_t) = 0`.
 #check FastDynamo.ScaleFamily.TorusCellPlacement.coverEntropy_literalFlow_eq_zero
--- Liouville, pointwise from the closed formula: `Φ_t` preserves the volume of `Torus 3`.
+-- Liouville's formula and `div u = 0` give `det DΦ_t = 1`, and the area formula gives that `Φ_t`
+-- preserves the volume of `Torus 3` (the proof of `cor:ideal-growth`).
+#check FastDynamo.ScaleFamily.TorusCellPlacement.hasDerivAt_det_flowFDeriv
+#check FastDynamo.ScaleFamily.TorusCellPlacement.det_flowFDeriv
+#check FastDynamo.measurePreserving_of_isLiteralTorusLift
 #check FastDynamo.ScaleFamily.TorusCellPlacement.measurePreserving_literalFlow
 -- Gradient orthogonality on the literal torus: `∫ ⟪∇w, B⟫ = 0` for every solenoidal `B`
 -- and every `C¹` periodic test function `w` ...
@@ -416,9 +421,13 @@ conjunction each such statement abbreviates.
 -- the accumulation circle {p_∞} × T (the last sentence of `prop:particle-flow`).
 #check FastDynamo.ScaleFamily.TorusCellPlacement.literalFlow_eq_self_of_forall_not_mem_bufferDisk
 #check FastDynamo.mainLiteralFlow_eq_self_of_accumulationPoint
--- The optimal Lipschitz constant `Lip(F)` and the clause lim |t|⁻¹ log Lip(Φ_t) = 0
--- (`prop:particle-flow`), squeezed between the linear bound and its reciprocal.
+-- The optimal Lipschitz constant `Lip(F)`, which is attained, `eq:linear-flow-lipschitz` for it, and
+-- the clause lim |t|⁻¹ log Lip(Φ_t) = 0 (`prop:particle-flow`), squeezed between the linear bound and
+-- its reciprocal.
 #check FastDynamo.lipConst
+#check FastDynamo.isLeast_lipConst
+#check FastDynamo.ScaleFamily.TorusCellPlacement.lipConst_literalFlow_add_lipConst_invFun_le
+#check FastDynamo.lipConst_mainLiteralFlow_add_lipConst_invFun_le
 #check FastDynamo.ScaleFamily.TorusCellPlacement.lipConst_literalFlow_le
 #check FastDynamo.ScaleFamily.TorusCellPlacement.inv_flowLipschitzBound_le_lipConst_literalFlow
 #check FastDynamo.tendsto_abs_inv_mul_log_lipConst_mainLiteralFlow

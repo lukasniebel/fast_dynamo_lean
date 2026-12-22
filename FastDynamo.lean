@@ -512,14 +512,16 @@ The proof is assembled from the following layers (see `docs/MODULE_MAP.md`):
 * `Dynamics/IdealWeakForm.lean`, `Dynamics/IdealWeakFormRescaling.lean`: the weak form of the
   ideal induction equation — `IsIdealTestField`, `IsIdealWeakSolution`,
   `IsIdealSolutionGroup` — and its behaviour under time rescaling.
-* `Dynamics/Flow/*` (Lagrangian): the particle flow in closed form.  The plane
+* `Dynamics/Flow/*` (Lagrangian): the particle flow.  The plane
   rotation and the radial shear bounds, the cell profiles and the single-cell flow
   map, the accumulating plane flow and its `ℤ²`-periodisation, the Lipschitz
   constants, the descent to `Torus 3` (`literalFlow`), the power rule and
-  the Lipschitz bound for the topological entropy, the derivative `DΦ_t` and its
-  complexification, the variational equation `eq:flow-variational-equation`, measure
-  preservation, the ODE itself (`isParticleFlow_literalFlow`) and its uniqueness by Grönwall
-  on the lifts (`IsParticleFlow.unique`, `existsUnique_isParticleFlow_mainLiteralVelocity`);
+  the Lipschitz bound for the topological entropy; the existence and uniqueness of the particle
+  flow of a Lipschitz velocity (`existsUnique_isParticleFlow_of_lipschitzWith`) and its
+  identification with `literalFlow` by following a trajectory (`literalFlow_unique`,
+  `isParticleFlow_literalFlow`); the derivative `DΦ_t` and its
+  complexification, the variational equation `eq:flow-variational-equation`, Liouville's formula
+  and `det DΦ_t = 1`, measure preservation by the area formula;
   `eq:explicit-particle-flow` at torus level with the fixed points and the centre
   speed, and, in `Flow/LipschitzRate.lean`, the optimal Lipschitz constant `lipConst`
   with `lim_{|t| → ∞} |t|⁻¹ log Lip(Φ_t) = 0` (`prop:particle-flow`).

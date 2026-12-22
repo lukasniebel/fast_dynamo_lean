@@ -40,12 +40,12 @@ it onto the theorem's own two clauses.
 
 Where each clause is discharged:
 
-* `IsParticleFlow` at the constructed velocity — `Dynamics/Flow/ParticleFlowProof.lean`
-  (`isParticleFlow_literalFlow`), on the closed-form flow `literalFlow` of
-  `Dynamics/Flow/TorusFlow.lean`; no Picard–Lindelöf and no Gronwall is used, the flow is
-  written down cell by cell and the ODE is verified.  Uniqueness is separate
-  (`Dynamics/Flow/ParticleFlowUniqueness.lean`), so `literalFlow` is the
-  paper's unique particle flow `Φ_t` (the display opening §4).
+* `IsParticleFlow` at the constructed velocity — a Lipschitz velocity has exactly one particle flow
+  (`Dynamics/Flow/CauchyLipschitz.lean`), and following its trajectories
+  (`Dynamics/Flow/Trajectory.lean`) identifies the flow of the constructed velocity with the explicit
+  formula `literalFlow` of `Dynamics/Flow/TorusFlow.lean` (`literalFlow_unique`,
+  `isParticleFlow_literalFlow`, `Dynamics/Flow/ParticleFlowProof.lean`).  So `literalFlow` is the
+  paper's particle flow `Φ_t` (the display opening §4).
 * `HasZeroTopologicalEntropy` of every time map — `Dynamics/Flow/Entropy.lean`
   (`coverEntropy_literalFlow_eq_zero`), from the power rule and the Lipschitz bound for the
   entropy, `coverEntropy_iterate` and `coverEntropy_le_three_mul_log` of
@@ -128,20 +128,18 @@ None of the items below is part of the *statement* of `prop:particle-flow` or
    derivative of a periodic lift of `Φ t` (Rademacher, the proof of `cor:ideal-growth`).  At the
    constructed velocity the variational equation is proved, at every point and every time
    (`flowFDeriv_eq_one_add_integral`, `Dynamics/Flow/VariationalEquation.lean`).
-2. **Liouville's formula** `det DΦ_t = 1` (the proof of `cor:ideal-growth`) is not stated; its
+2. **Liouville's formula** `det DΦ_t = 1` (the proof of `cor:ideal-growth`) is not a clause; its
    consequence, that `Φ t` preserves Lebesgue measure, is, as
    `IsIdealInductionGroup.measurePreserving` — that is what makes the almost-everywhere Cauchy
-   identity meaningful for `L²` classes.  The proof of that clause
-   (`Dynamics/Flow/MeasurePreserving.lean`) does not go through `Div u = 0` either: the
-   transverse Jacobian is computed pointwise from the closed-form flow
-   (`det_fderiv_planeTransverseFlow`) and the axial shear is a fibrewise translation, so the
-   change of variables and `MeasurePreserving.skew_product` give the clause directly.
+   identity meaningful for `L²` classes.  At the constructed velocity `det DΦ_t = 1` is
+   `det_flowFDeriv` (`Dynamics/Flow/Liouville.lean`), and measure preservation follows from it by the
+   area formula (`Dynamics/Flow/MeasurePreserving.lean`), as in the paper.
 3. **`Lip` is the optimal Lipschitz constant** in the paper (§1.2).  In
    `MainLagrangianClauses` the Lipschitz clause is stated with existentially quantified
    admissible constants `L₁, L₂`; since the optimal constant is the least admissible one, the
    two readings of `Lip(Φ_t) + Lip(Φ_t⁻¹) ≤ C_L(1 + |t|)` are equivalent.  The optimal constant
-   itself is `lipConst` of `Dynamics/Flow/LipschitzRate.lean`, which the limit clause of
-   `prop:particle-flow` needs.
+   itself is `lipConst` of `Dynamics/Flow/LipschitzRate.lean`, and the bound for it at the
+   constructed velocity is `lipConst_literalFlow_add_lipConst_invFun_le` there.
 4. **`Φ_t⁻¹ = Φ_{-t}`** (used in the proof of `prop:particle-flow`) is not derived from
    uniqueness for the ODE; it is a clause of `MainLagrangianClauses`, so that `Φ (-t)` in the
    Lipschitz bound is the inverse map.
@@ -176,12 +174,12 @@ def IsLiteralTorusLift (F : Torus 3 → Torus 3) (L : R3 → R3) : Prop :=
 paper does: for each `x` there is a curve `γ : ℝ → ℝ³` in the universal cover with
 `Φ t x = π (γ t)` whose derivative at every time `t` is the velocity at the current position.
 The paper infers existence and uniqueness from the global Lipschitz regularity of `u`
-(the opening of §4).  Here *existence* is proved instead by exhibiting the flow in closed form
-(`ScaleFamily.TorusCellPlacement.isParticleFlow_literalFlow`, on the explicit `literalFlow`);
-*uniqueness* is proved separately by Grönwall on the universal cover (`IsParticleFlow.unique`,
-`FastDynamo/Dynamics/Flow/ParticleFlowUniqueness.lean`), and identifies `literalFlow` as the
-particle flow of the velocity; the inverse law `Φ_{-t} ∘ Φ_t = id` is a separate clause of
-`MainLagrangianClauses` rather than a consequence of uniqueness. -/
+(the opening of §4); for every Lipschitz `v` this is `existsUnique_isParticleFlow_of_lipschitzWith`
+(`FastDynamo/Dynamics/Flow/CauchyLipschitz.lean`).  The flow of the constructed velocity is
+`literalFlow` (`ScaleFamily.TorusCellPlacement.isParticleFlow_literalFlow`,
+`ScaleFamily.TorusCellPlacement.literalFlow_unique`,
+`FastDynamo/Dynamics/Flow/ParticleFlowProof.lean`).  The inverse law `Φ_{-t} ∘ Φ_t = id` is a
+separate clause of `MainLagrangianClauses` rather than a consequence of uniqueness. -/
 structure IsParticleFlow (v : Torus 3 → R3) (Φ : ℝ → Torus 3 → Torus 3) : Prop where
   /-- `Φ_0 = id`. -/
   initial : ∀ x : Torus 3, Φ 0 x = x
@@ -240,7 +238,7 @@ recorded in `FastDynamo/Dynamics/IdealWeakForm.lean`; the variational equation
 
 The structure is inhabited: `ScaleFamily.TorusCellPlacement.isIdealInductionGroup_idealGroup`
 (`FastDynamo/Dynamics/Ideal/IdealGroup.lean`) builds it, at the constructed velocity of every
-admissible parameter tuple, from the closed-form flow, its Jacobian `flowFDeriv` and the Cauchy
+admissible parameter tuple, from the explicit flow, its Jacobian `flowFDeriv` and the Cauchy
 transport operator corestricted to `literalSolenoidalSubspace`. -/
 structure IsIdealInductionGroup (v : Torus 3 → R3) (Φ : ℝ → Torus 3 → Torus 3)
     (DΦ : ℝ → Torus 3 → (R3 →L[ℝ] R3))

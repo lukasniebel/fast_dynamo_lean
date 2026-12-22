@@ -2,7 +2,6 @@ module
 
 public import FastDynamo.Conventions
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!

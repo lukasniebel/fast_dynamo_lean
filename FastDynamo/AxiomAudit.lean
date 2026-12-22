@@ -1104,8 +1104,8 @@ release gate checks that the two agree.
 
 -- --------------------------------------------------------------------------
 -- 10. The dynamical half of Theorem 1.2
--- The Lagrangian side of the proof route: the particle flow in closed
--- form, the power rule and the Lipschitz bound for the entropy, the Jacobian,
+-- The Lagrangian side of the proof route: the particle flow and its explicit
+-- formula, the power rule and the Lipschitz bound for the entropy, the Jacobian,
 -- the Cauchy transport operator and the ideal induction group on the
 -- solenoidal subspace, then the assembly at the constructed velocity and the
 -- final theorems (the last sentence of `thm:main`, `prop:particle-flow`,
@@ -1119,12 +1119,18 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.flowCL
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.isParticleFlow_literalFlow
 #print axioms FastDynamo.IsParticleFlow.unique
+#print axioms FastDynamo.existsUnique_isParticleFlow_of_lipschitzWith
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.eq_literalFlowLift_of_hasDerivAt
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.literalFlow_unique
 #print axioms FastDynamo.mainLiteralFlow_unique
 #print axioms FastDynamo.existsUnique_isParticleFlow_mainLiteralVelocity
 #print axioms FastDynamo.exists_ne_zero_literalSolenoidalSubspace
 #print axioms FastDynamo.exists_ne_zero_mainIdealGroup_rate
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.coverEntropy_literalFlow_eq_zero
+#print axioms FastDynamo.hasDerivAt_det_of_hasDerivAt_comp
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.hasDerivAt_det_flowFDeriv
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.det_flowFDeriv
+#print axioms FastDynamo.measurePreserving_of_isLiteralTorusLift
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.measurePreserving_literalFlow
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.flowFDeriv
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.idealTransport
@@ -1145,17 +1151,20 @@ release gate checks that the two agree.
 #print axioms FastDynamo.lipschitzConstants
 #print axioms FastDynamo.lipConst
 #print axioms FastDynamo.bddBelow_lipschitzConstants
+#print axioms FastDynamo.isLeast_lipConst
 #print axioms FastDynamo.lipConst_le_of_dist_le
 #print axioms FastDynamo.inv_le_lipConst_of_leftInverse
 #print axioms FastDynamo.tendsto_abs_inv_mul_log_of_two_sided
 #print axioms FastDynamo.half_ne_zero_unitAddCircle
 #print axioms FastDynamo.exists_ne_torusThree
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.lipConst_literalFlow_le
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.lipConst_literalFlow_add_lipConst_invFun_le
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.inv_flowLipschitzBound_le_lipConst_literalFlow
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.flowLipschitzBound_le_flowCL_mul
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.tendsto_abs_inv_mul_log_lipConst_literalFlow
 #print axioms FastDynamo.mainLiteralFlow_eq_cell_of_mem_bufferDisk
 #print axioms FastDynamo.mainLiteralFlow_eq_self_of_accumulationPoint
+#print axioms FastDynamo.lipConst_mainLiteralFlow_add_lipConst_invFun_le
 #print axioms FastDynamo.tendsto_abs_inv_mul_log_lipConst_mainLiteralFlow
 #print axioms FastDynamo.forall_hasZeroTopologicalEntropy_mainLiteralFlow
 #print axioms FastDynamo.hasVanishingIdealOperatorGrowthRate_mainLiteralVelocity

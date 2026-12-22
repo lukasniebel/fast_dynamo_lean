@@ -22,9 +22,10 @@ so its differential is the block matrix
              [ D(planePeriodizedAxialShift t)(y)    , 1 ]],        y = (a₁, a₂)
 ```
 
-`FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean` builds that block matrix, its descent to the
-torus and its complexification generically over a `PeriodizedPlaneFlow`; `flowFDeriv`,
-`flowFDerivC` and their properties are those constructions at `fullFlow`.
+`FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean` builds that block matrix and its descent to the
+torus for a general `PeriodizedPlaneFlow`, and `FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`
+its complexification; `flowFDeriv`, `flowFDerivC` and their properties are those constructions at
+`fullFlow`.
 
 What this module adds on top of the generic tower:
 
@@ -33,8 +34,7 @@ What this module adds on top of the generic tower:
   = 6 · flowDerivativeBound … t`, with the arithmetic the per-datum bounds of
   `cor:ideal-growth` need,
   and the uniform bound `norm_flowFDerivC_le` of the complexified derivative flow;
-* the continuity of the differential **in the time variable**, which the truncated tower does not
-  need and which is therefore not generic: inside a buffer disc the transverse block is the
+* the continuity of the differential **in the time variable**: inside a buffer disc the transverse block is the
   closed rank-one formula of `FastDynamo/Dynamics/Flow/CellFlowMap.lean` and the axial block is
   linear in `t`, outside every buffer disc they are the identity and zero.  This is the input of
   `strongly_continuous_idealTransport` (`FastDynamo/Dynamics/Ideal/StrongContinuity.lean`).

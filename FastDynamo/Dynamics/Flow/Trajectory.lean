@@ -2,6 +2,7 @@ module
 
 public import FastDynamo.Dynamics.Flow.CauchyLipschitz
 public import FastDynamo.Dynamics.Flow.TorusFlow
+public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # The trajectories of the constructed velocity

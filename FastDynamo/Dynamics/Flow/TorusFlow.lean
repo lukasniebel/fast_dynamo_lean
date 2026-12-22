@@ -37,8 +37,8 @@ differentiate maps of the torus ("the periodic lift of `u` and the corresponding
   `prop:particle-flow` read at torus level (the statement of `prop:particle-flow`: "Every point
   outside the cells, on their boundaries, and of the accumulation circle `{p_∞} × T` is fixed", the
   cells being the buffer discs `D(p_n, R_n)`).  They unfold the definition of `literalFlow`; since
-  `literalFlow` is *the* particle flow of the velocity (`Flow/ParticleFlowProof.lean`,
-  `Flow/ParticleFlowUniqueness.lean`), they are statements about the paper's `Φ_t`.  The paper
+  `literalFlow` is *the* particle flow of the velocity (`literalFlow_unique`,
+  `Flow/ParticleFlowProof.lean`), they are statements about the paper's `Φ_t`.  The paper
   states the cell formula for `y ∈ D(p_n, R_n)` in its coordinate chart; the Lean statement takes
   `y` to be the representative of the horizontal block in the fundamental box `(0,1]²` (where all
   buffer discs lie).  The fixed-point hypothesis is that every integer translate of the chosen
@@ -271,7 +271,7 @@ the descent identities of `torusTransverseFlow`/`torusAxialShift`, the agreement
 periodisation with the chart-side maps on the fundamental box, the single-cell reductions
 `planeTransverseFlow_eq_cell_of_mem_bufferDisk`/`planeAxialShift_eq_cell_of_mem_bufferDisk`,
 and the closed form `cellTransverseFlow_eq`.  Since the flow is *the* particle flow of the
-velocity (`ParticleFlowUniqueness.lean`), the display is a theorem about the paper's
+velocity (`literalFlow_unique`, `ParticleFlowProof.lean`), the display is a theorem about the paper's
 `Φ_t` and not only about a named function. -/
 theorem literalFlow_eq_cell_of_mem_bufferDisk (t : ℝ) {n : ℕ} {x : Torus 3} {y : ℝ × ℝ}
     (hbox : y ∈ pairUnitIocBox)
