@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Local.PonomarenkoSectorOrderOneProduct
+public import FastDynamo.Local.ModifiedBesselProductExpansion
 
 /-!
 # The dispersion function on the paper's segment
@@ -11,21 +11,17 @@ The proof of `lem:jump-horizontal-mode` restricts the radial parameter to `κ = 
 
 `ϱ³ 𝒟(ϱ(1+it)) = (1+it)⁻³ + O(ϱ⁻²)`, uniformly in `t`
 
-(the display after `eq:dispersion`).  This module proves that expansion with an
-explicit constant: the error is at most `225/(4ϱ²)`, for `ϱ ≥ 2` and `|t| ≤ 3/4`.
-
-The route differs from the paper's, which quotes the expansions of `I₀K₀` and `I₂K₂` from
-DLMF: it is the exact identity `ϱ³𝒟(ϱw) = 2Q_ϱ(w)/w³ - 2Q_ϱ'(w)/w²` for the order-one product
-`Q_ϱ(w) = ϱ w I₁(ϱw)K₁(ϱw)`, the sectorised product estimate of
-`PonomarenkoSectorOrderOneProduct`, and one Cauchy estimate on the radius-`1/5` disk about the
-segment point.
+(the display after `eq:dispersion`).  As in the paper, subtracting the expansions of `I₀K₀` and
+`I₂K₂` (`Local/ModifiedBesselProductExpansion.lean`) gives `𝒟(κ) = 1/κ³ + O(ϱ⁻⁵)`, and
+multiplication by `ϱ³` gives the display.  The constants are explicit: the error is at most
+`50/ϱ²`, for `ϱ ≥ 32` and `|t| ≤ 3/4`.
 
 ## Contents
 
 * The segment point `w = 1 + it`, its real and imaginary parts and its norm.
-* Geometry of the radius-`1/5` disk about a segment point, and of its `ϱ`-dilate.
-* The uniform order-one product bound and the Cauchy derivative bound on the segment.
-* The explicit expansion `‖ϱ³𝒟(ϱ(1+it)) - (1+it)⁻³‖ ≤ 225/(4ϱ²)`.
+* `norm_ponomarenkoDispersion_sub_inv_cube_le`: `‖𝒟(κ) - κ⁻³‖ ≤ 50/(Re κ)⁵`.
+* `norm_ponomarenkoSegmentDispersion_sub_inv_cube_le`:
+  `‖ϱ³𝒟(ϱ(1+it)) - (1+it)⁻³‖ ≤ 50/ϱ²`.
 -/
 
 @[expose] public section
@@ -92,113 +88,6 @@ theorem continuous_ponomarenkoSegmentPoint :
   unfold ponomarenkoSegmentPoint
   exact continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
 
-/-! ## Geometry of the radius-`1/5` disk about a segment point -/
-
-/-- Every point of the radius-`1/5` disk about a segment point has real part at least `4/5`
-and norm at most `29/20`. -/
-theorem ponomarenkoSegmentDisk_geometry {t : ℝ} (ht : |t| ≤ 3 / 4) {u : ℂ}
-    (hu : u ∈ Metric.closedBall (ponomarenkoSegmentPoint t) (1 / 5 : ℝ)) :
-    (4 / 5 : ℝ) ≤ u.re ∧ ‖u‖ ≤ (29 / 20 : ℝ) := by
-  have hdist : ‖u - ponomarenkoSegmentPoint t‖ ≤ (1 / 5 : ℝ) := by
-    simpa [Metric.mem_closedBall, dist_eq_norm] using hu
-  constructor
-  · have hre : |u.re - 1| ≤ (1 / 5 : ℝ) := by
-      calc
-        |u.re - 1| = |(u - ponomarenkoSegmentPoint t).re| := by
-          rw [Complex.sub_re, ponomarenkoSegmentPoint_re]
-        _ ≤ ‖u - ponomarenkoSegmentPoint t‖ := Complex.abs_re_le_norm _
-        _ ≤ (1 / 5 : ℝ) := hdist
-    have := neg_le_of_abs_le hre
-    linarith
-  · calc
-      ‖u‖ = ‖(u - ponomarenkoSegmentPoint t) + ponomarenkoSegmentPoint t‖ := by
-        congr 1
-        ring
-      _ ≤ ‖u - ponomarenkoSegmentPoint t‖ + ‖ponomarenkoSegmentPoint t‖ :=
-        norm_add_le _ _
-      _ ≤ (1 / 5 : ℝ) + 5 / 4 := add_le_add hdist (norm_ponomarenkoSegmentPoint_le ht)
-      _ = (29 / 20 : ℝ) := by norm_num
-
-/-- The `ϱ`-dilate of the radius-`1/5` disk about a segment point lies in the aperture-two
-sector `‖z‖ ≤ 2 Re z` and has real part at least `(4/5)ϱ ≥ 1`. -/
-theorem ponomarenkoSegmentDisk_scaled_geometry {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {t : ℝ}
-    (ht : |t| ≤ 3 / 4) {u : ℂ}
-    (hu : u ∈ Metric.closedBall (ponomarenkoSegmentPoint t) (1 / 5 : ℝ)) :
-    (4 / 5 : ℝ) * ϱ ≤ (((ϱ : ℂ) * u).re) ∧ 1 ≤ (((ϱ : ℂ) * u).re) ∧
-      ‖(ϱ : ℂ) * u‖ ≤ 2 * (((ϱ : ℂ) * u).re) := by
-  obtain ⟨hre, hnorm⟩ := ponomarenkoSegmentDisk_geometry ht hu
-  have hϱpos : 0 < ϱ := by linarith
-  have hreEq : (((ϱ : ℂ) * u).re) = ϱ * u.re := by
-    simp [Complex.mul_re]
-  have hnormEq : ‖(ϱ : ℂ) * u‖ = ϱ * ‖u‖ := by
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hϱpos]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hreEq]
-    nlinarith
-  · rw [hreEq]
-    nlinarith
-  · rw [hreEq, hnormEq]
-    have hsector : ‖u‖ ≤ 2 * u.re := by linarith
-    nlinarith
-
-/-! ## The order-one product on the segment disk -/
-
-/-- Uniform order-one product estimate on the radius-`1/5` disk about a segment point. -/
-theorem norm_ponomarenkoScaledOrderOneProduct_sub_half_le_on_segment_disk
-    {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {t : ℝ} (ht : |t| ≤ 3 / 4) {u : ℂ}
-    (hu : u ∈ Metric.closedBall (ponomarenkoSegmentPoint t) (1 / 5 : ℝ)) :
-    ‖ponomarenkoScaledOrderOneProduct ϱ u - (1 / 2 : ℂ)‖ ≤ 75 / (16 * ϱ ^ 2) := by
-  obtain ⟨hlow, hone, hsector⟩ := ponomarenkoSegmentDisk_scaled_geometry hϱ ht hu
-  have hϱpos : 0 < ϱ := by linarith
-  have hbound :=
-    norm_ponomarenkoOrderOneProduct_mul_sub_half_le_three_div_re_sq hone hsector
-  have heq : ponomarenkoScaledOrderOneProduct ϱ u =
-      (ϱ : ℂ) * u * ponomarenkoOrderOneProduct ((ϱ : ℂ) * u) := rfl
-  rw [heq]
-  refine hbound.trans ?_
-  have hposRe : 0 < (((ϱ : ℂ) * u).re) := by linarith
-  have hsq : ((4 / 5 : ℝ) * ϱ) ^ 2 ≤ (((ϱ : ℂ) * u).re) ^ 2 := by
-    nlinarith [hlow, hϱpos]
-  rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  nlinarith [hsq]
-
-/-- The scaled order-one product is differentiable on the radius-`1/5` disk about a segment
-point. -/
-theorem differentiableOn_ponomarenkoScaledOrderOneProduct_segment_disk
-    {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {t : ℝ} (ht : |t| ≤ 3 / 4) :
-    DifferentiableOn ℂ (ponomarenkoScaledOrderOneProduct ϱ)
-      (Metric.closedBall (ponomarenkoSegmentPoint t) (1 / 5 : ℝ)) := by
-  intro u hu
-  obtain ⟨hre, _⟩ := ponomarenkoSegmentDisk_geometry ht hu
-  have hϱpos : 0 < ϱ := by linarith
-  have hmem : u ∈ {v : ℂ | 0 < v.re} := by
-    show (0 : ℝ) < u.re
-    linarith
-  exact (ponomarenkoScaledOrderOneProduct_analyticOnNhd hϱpos u
-    hmem).differentiableAt.differentiableWithinAt
-
-/-- Cauchy estimate at the centre of the segment disk: the derivative of the scaled order-one
-product at a segment point is at most five times the uniform disk bound. -/
-theorem norm_deriv_ponomarenkoScaledOrderOneProduct_le_on_segment
-    {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {t : ℝ} (ht : |t| ≤ 3 / 4) :
-    ‖deriv (ponomarenkoScaledOrderOneProduct ϱ) (ponomarenkoSegmentPoint t)‖ ≤
-      375 / (16 * ϱ ^ 2) := by
-  have hcauchy :=
-    norm_deriv_le_div_radius_gap_of_norm_sub_const_le
-      (ponomarenkoScaledOrderOneProduct ϱ) (1 / 2 : ℂ)
-      (ponomarenkoSegmentPoint t) (R := (1 / 5 : ℝ)) (r := 0)
-      (by norm_num)
-      (differentiableOn_ponomarenkoScaledOrderOneProduct_segment_disk hϱ ht)
-      (fun u hu ↦
-        norm_ponomarenkoScaledOrderOneProduct_sub_half_le_on_segment_disk hϱ ht hu)
-      (Metric.mem_closedBall_self le_rfl)
-  calc
-    ‖deriv (ponomarenkoScaledOrderOneProduct ϱ) (ponomarenkoSegmentPoint t)‖ ≤
-        75 / (16 * ϱ ^ 2) / ((1 / 5 : ℝ) - 0) := hcauchy
-    _ = 375 / (16 * ϱ ^ 2) := by
-      norm_num
-      ring
-
 /-! ## The expansion on the segment -/
 
 /-- The scaled dispersion along the paper's segment, `ϱ³𝒟(ϱ(1+it))`. -/
@@ -235,43 +124,57 @@ theorem continuous_ponomarenkoSegmentDispersion {ϱ : ℝ} (hϱ : 0 < ϱ) :
     exact hD
   exact continuousAt_const.mul hcomp
 
-/-- The exact error identity behind the expansion: with `Q_ϱ` the scaled order-one product,
-`ϱ³𝒟(ϱw) - w⁻³ = 2(Q_ϱ(w) - 1/2)/w³ - 2Q_ϱ'(w)/w²`. -/
-theorem ponomarenko_cube_dispersion_sub_inv_cube_eq
-    {ϱ : ℝ} (hϱ : 0 < ϱ) {w : ℂ} (hw : 0 < w.re) :
-    (ϱ : ℂ) ^ 3 * ponomarenkoDispersion ((ϱ : ℂ) * w) - (w ^ 3)⁻¹ =
-      2 * (ponomarenkoScaledOrderOneProduct ϱ w - (1 / 2 : ℂ)) / w ^ 3 -
-        2 * deriv (ponomarenkoScaledOrderOneProduct ϱ) w / w ^ 2 := by
-  rw [ponomarenko_scaledDispersion_besselPart_eq_orderOneProduct hϱ hw]
+/-- `𝒟(κ) = 1/κ³ + O((Re κ)⁻⁵)`: the difference of the expansions
+`eq:bessel-product-expansion` for `ν = 0` and `ν = 2`. -/
+theorem norm_ponomarenkoDispersion_sub_inv_cube_le {κ : ℂ} (h1 : 32 ≤ κ.re)
+    (h2 : ‖κ‖ ≤ 5 / 4 * κ.re) :
+    ‖ponomarenkoDispersion κ - (κ ^ 3)⁻¹‖ ≤ 50 / κ.re ^ 5 := by
+  have hκ0 : κ ≠ 0 := by
+    rintro rfl
+    norm_num at h1
+  have hdiff : ModifiedBessel.besselProductExpansion 0 κ -
+      ModifiedBessel.besselProductExpansion 2 κ = (κ ^ 3)⁻¹ := by
+    rw [ModifiedBessel.besselProductExpansion, ModifiedBessel.besselProductExpansion]
+    field_simp
+    push_cast
+    ring
+  rw [ponomarenkoDispersion_apply, ← hdiff, sub_sub_sub_comm]
+  refine (norm_sub_le_of_le (ModifiedBessel.norm_I0_mul_K0_sub_expansion_le h1 h2)
+    (ModifiedBessel.norm_I2_mul_K2_sub_expansion_le h1 h2)).trans (le_of_eq ?_)
   ring
 
-/-- The quantitative product expansion of the proof of `lem:jump-horizontal-mode`, with an
-explicit constant: on the segment `κ = ϱ(1+it)` with `|t| ≤ 3/4`,
+/-- On the segment the argument `κ = ϱ(1+it)` lies in the sector `‖κ‖ ≤ (5/4) Re κ`. -/
+theorem norm_ponomarenkoScaledSegmentPoint_le {ϱ : ℝ} (hϱ : 0 < ϱ) {t : ℝ}
+    (ht : |t| ≤ 3 / 4) :
+    ‖(ϱ : ℂ) * ponomarenkoSegmentPoint t‖ ≤
+      5 / 4 * (((ϱ : ℂ) * ponomarenkoSegmentPoint t).re) := by
+  rw [ponomarenkoScaledSegmentPoint_re, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg hϱ.le, mul_comm]
+  exact mul_le_mul_of_nonneg_right (norm_ponomarenkoSegmentPoint_le ht) hϱ.le
 
-`‖ϱ³𝒟(ϱ(1+it)) - (1+it)⁻³‖ ≤ 225/(4ϱ²)`. -/
+/-- The display after `eq:dispersion`, with an explicit constant: on the segment
+`κ = ϱ(1+it)` with `|t| ≤ 3/4` and `ϱ ≥ 32`,
+
+`‖ϱ³𝒟(ϱ(1+it)) - (1+it)⁻³‖ ≤ 50/ϱ²`. -/
 theorem norm_ponomarenkoSegmentDispersion_sub_inv_cube_le
-    {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {t : ℝ} (ht : |t| ≤ 3 / 4) :
+    {ϱ : ℝ} (hϱ : 32 ≤ ϱ) {t : ℝ} (ht : |t| ≤ 3 / 4) :
     ‖ponomarenkoSegmentDispersion ϱ t - (ponomarenkoSegmentPoint t ^ 3)⁻¹‖ ≤
-      225 / (4 * ϱ ^ 2) := by
+      50 / ϱ ^ 2 := by
   have hϱpos : 0 < ϱ := by linarith
-  have hwRe : 0 < (ponomarenkoSegmentPoint t).re := by
-    rw [ponomarenkoSegmentPoint_re]
-    norm_num
-  have hδ : (0 : ℝ) ≤ 75 / (16 * ϱ ^ 2) := by positivity
-  have hη : (0 : ℝ) ≤ 375 / (16 * ϱ ^ 2) := by positivity
-  have hid := ponomarenko_cube_dispersion_sub_inv_cube_eq hϱpos hwRe
-  have hmain :=
-    norm_error_le_two_mul_add_of_order_one_product_identity
-      (ponomarenkoScaledOrderOneProduct ϱ)
-      (fun v : ℂ ↦ (ϱ : ℂ) ^ 3 * ponomarenkoDispersion ((ϱ : ℂ) * v) - (v ^ 3)⁻¹)
-      hδ hη (one_le_norm_ponomarenkoSegmentPoint t)
-      (norm_ponomarenkoScaledOrderOneProduct_sub_half_le_on_segment_disk hϱ ht
-        (Metric.mem_closedBall_self (by norm_num)))
-      (norm_deriv_ponomarenkoScaledOrderOneProduct_le_on_segment hϱ ht)
-      hid
-  calc
-    ‖ponomarenkoSegmentDispersion ϱ t - (ponomarenkoSegmentPoint t ^ 3)⁻¹‖ ≤
-        2 * (75 / (16 * ϱ ^ 2)) + 2 * (375 / (16 * ϱ ^ 2)) := hmain
-    _ = 225 / (4 * ϱ ^ 2) := by ring
+  have hϱ0 : (ϱ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hϱpos.ne'
+  have hw0 := ponomarenkoSegmentPoint_ne_zero t
+  have h := norm_ponomarenkoDispersion_sub_inv_cube_le
+    (κ := (ϱ : ℂ) * ponomarenkoSegmentPoint t)
+    (by rwa [ponomarenkoScaledSegmentPoint_re])
+    (norm_ponomarenkoScaledSegmentPoint_le hϱpos ht)
+  rw [ponomarenkoScaledSegmentPoint_re] at h
+  have heq : ponomarenkoSegmentDispersion ϱ t - (ponomarenkoSegmentPoint t ^ 3)⁻¹ =
+      (ϱ : ℂ) ^ 3 * (ponomarenkoDispersion ((ϱ : ℂ) * ponomarenkoSegmentPoint t) -
+        (((ϱ : ℂ) * ponomarenkoSegmentPoint t) ^ 3)⁻¹) := by
+    rw [ponomarenkoSegmentDispersion_apply]
+    field_simp
+  rw [heq, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hϱpos.le]
+  refine (mul_le_mul_of_nonneg_left h (by positivity)).trans (le_of_eq ?_)
+  field_simp
 
 end FastDynamo

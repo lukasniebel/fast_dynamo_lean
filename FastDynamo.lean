@@ -199,6 +199,7 @@ public import FastDynamo.Local.ModifiedBesselHigherGaussianMoments
 public import FastDynamo.Local.ModifiedBesselKSecondOrderGaussian
 public import FastDynamo.Local.PonomarenkoSecondOrderProduct
 public import FastDynamo.Local.PonomarenkoSectorOrderOneProduct
+public import FastDynamo.Local.ModifiedBesselProductExpansion
 public import FastDynamo.Local.PonomarenkoSegmentDispersion
 public import FastDynamo.Local.PonomarenkoSegmentRoot
 public import FastDynamo.Local.WholePlaneC2

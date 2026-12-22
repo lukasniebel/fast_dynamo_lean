@@ -19,9 +19,9 @@ at most `-1/3` throughout `[1/2, 3/4]`.  The quantitative expansion of
 `κ = ϱ(1+it_ϱ)`,  `Ω = -2/Im 𝒟(κ) > 0`,  `U = -Ω/N`,  `λ_* = κ² - N²`
 
 gives the dispersion relation `Ω 𝒟(κ) = -2i` exactly, the growth bound
-`Re λ_* = ϱ²(1-t_ϱ²) - N² ≥ (7/16)ϱ² - N²`, and — through the sectorised product estimate and
-the cross-Wronskian identities — the six modified-Bessel nonvanishing facts.  Everything is
-packaged as a `CertifiedInterfaceData N Ω κ`.
+`Re λ_* = ϱ²(1-t_ϱ²) - N² ≥ (7/16)ϱ² - N²`.  The Bessel denominators of `eq:bessel-solutions`
+are non-zero because the product expansions make `I₀K₀(κ)` and `I₂K₂(κ)` non-zero.  Everything
+is packaged as a `CertifiedInterfaceData N Ω κ`.
 
 The concrete instance uses the axial wavenumber `N = 2π` of the paper and the
 explicit radial scale `ϱ = 32`, the smallest power of two above every threshold derived here.
@@ -33,15 +33,15 @@ and proves `Re λ_* ≥ (7/16)ϱ² - 4π² > 0`, which at `ϱ = 32` reads `Re λ
 * The algebraic limit `(1+it)⁻³`: its real and imaginary parts and their sign pattern.
 * Transfer of the sign pattern to `ϱ³𝒟(ϱ(1+it))` for `ϱ ≥ 32`.
 * The intermediate value theorem and the radial parameter `κ = ϱ(1+it_ϱ)`.
-* The six modified-Bessel nonvanishing facts on the segment.
+* The nonvanishing of the modified Bessel functions of orders `0`, `1`, `2` on the segment.
 * The named local eigenvalue `λ_* = κ² - N²` and its real part on the segment.
 * The certified free-`Ω` interface data, and its instance at `N = 2π`, `ϱ = 32`.
 
 Besides the interface record itself, both existence statements expose the sector data of the
 chosen `κ`: `Re κ = ϱ`, `Im κ ∈ (ϱ/2, 3ϱ/4)` and `‖κ‖ ≤ (5/4)ϱ ≤ 2 Re κ`.  The later local
 steps need that sector bound for the exponential decay rate of `K_ν(κr)` and for the
-resolvent estimates in `{Re z > 0}`; it is proved here anyway, on the way to the six
-nonvanishing facts.
+resolvent estimates in `{Re z > 0}`; it is proved here anyway, on the way to the nonvanishing
+of the Bessel denominators.
 -/
 
 @[expose] public section
@@ -130,17 +130,17 @@ theorem im_inv_ponomarenkoSegmentPoint_cube_le {t : ℝ}
 /-- For `ϱ ≥ 32` the expansion error is at most `1/16`, which is smaller than each of the
 three margins of the algebraic limit on the segment. -/
 theorem ponomarenko_segment_error_le_one_div_sixteen {ϱ : ℝ} (hϱ : 32 ≤ ϱ) :
-    225 / (4 * ϱ ^ 2) ≤ 1 / 16 := by
+    50 / ϱ ^ 2 ≤ 1 / 16 := by
   have hϱ2 : (1024 : ℝ) ≤ ϱ ^ 2 := by nlinarith
-  rw [div_le_div_iff₀ (by linarith : (0 : ℝ) < 4 * ϱ ^ 2) (by norm_num : (0 : ℝ) < 16)]
+  rw [div_le_div_iff₀ (by linarith : (0 : ℝ) < ϱ ^ 2) (by norm_num : (0 : ℝ) < 16)]
   linarith
 
 /-- The real part of the Bessel dispersion differs from that of the algebraic limit by at
 most the expansion error. -/
-theorem abs_re_ponomarenkoSegmentDispersion_sub_le {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {t : ℝ}
+theorem abs_re_ponomarenkoSegmentDispersion_sub_le {ϱ : ℝ} (hϱ : 32 ≤ ϱ) {t : ℝ}
     (ht : |t| ≤ 3 / 4) :
     |(ponomarenkoSegmentDispersion ϱ t).re -
-      ((ponomarenkoSegmentPoint t ^ 3)⁻¹).re| ≤ 225 / (4 * ϱ ^ 2) := by
+      ((ponomarenkoSegmentPoint t ^ 3)⁻¹).re| ≤ 50 / ϱ ^ 2 := by
   calc
     |(ponomarenkoSegmentDispersion ϱ t).re -
         ((ponomarenkoSegmentPoint t ^ 3)⁻¹).re| =
@@ -149,15 +149,15 @@ theorem abs_re_ponomarenkoSegmentDispersion_sub_le {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {
       rw [Complex.sub_re]
     _ ≤ ‖ponomarenkoSegmentDispersion ϱ t -
         (ponomarenkoSegmentPoint t ^ 3)⁻¹‖ := Complex.abs_re_le_norm _
-    _ ≤ 225 / (4 * ϱ ^ 2) :=
+    _ ≤ 50 / ϱ ^ 2 :=
       norm_ponomarenkoSegmentDispersion_sub_inv_cube_le hϱ ht
 
 /-- The imaginary part of the Bessel dispersion differs from that of the algebraic limit by at
 most the expansion error. -/
-theorem abs_im_ponomarenkoSegmentDispersion_sub_le {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {t : ℝ}
+theorem abs_im_ponomarenkoSegmentDispersion_sub_le {ϱ : ℝ} (hϱ : 32 ≤ ϱ) {t : ℝ}
     (ht : |t| ≤ 3 / 4) :
     |(ponomarenkoSegmentDispersion ϱ t).im -
-      ((ponomarenkoSegmentPoint t ^ 3)⁻¹).im| ≤ 225 / (4 * ϱ ^ 2) := by
+      ((ponomarenkoSegmentPoint t ^ 3)⁻¹).im| ≤ 50 / ϱ ^ 2 := by
   calc
     |(ponomarenkoSegmentDispersion ϱ t).im -
         ((ponomarenkoSegmentPoint t ^ 3)⁻¹).im| =
@@ -166,7 +166,7 @@ theorem abs_im_ponomarenkoSegmentDispersion_sub_le {ϱ : ℝ} (hϱ : 2 ≤ ϱ) {
       rw [Complex.sub_im]
     _ ≤ ‖ponomarenkoSegmentDispersion ϱ t -
         (ponomarenkoSegmentPoint t ^ 3)⁻¹‖ := Complex.abs_im_le_norm _
-    _ ≤ 225 / (4 * ϱ ^ 2) :=
+    _ ≤ 50 / ϱ ^ 2 :=
       norm_ponomarenkoSegmentDispersion_sub_inv_cube_le hϱ ht
 
 /-- The real part of `ϱ³𝒟(ϱ(1+it))`, as a real function of `t`. -/
@@ -176,11 +176,10 @@ def ponomarenkoSegmentDispersionRe (ϱ t : ℝ) : ℝ :=
 /-- At `t = 1/2` the real part of the Bessel dispersion is positive, for `ϱ ≥ 32`. -/
 theorem ponomarenkoSegmentDispersionRe_pos_at_half {ϱ : ℝ} (hϱ : 32 ≤ ϱ) :
     0 < ponomarenkoSegmentDispersionRe ϱ (1 / 2 : ℝ) := by
-  have hϱ2 : (2 : ℝ) ≤ ϱ := by linarith
   have hab : |(1 / 2 : ℝ)| ≤ 3 / 4 := by
     rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     norm_num
-  have hdiff := abs_re_ponomarenkoSegmentDispersion_sub_le hϱ2 hab
+  have hdiff := abs_re_ponomarenkoSegmentDispersion_sub_le hϱ hab
   have herr := ponomarenko_segment_error_le_one_div_sixteen hϱ
   have hlimit := re_inv_ponomarenkoSegmentPoint_cube_half
   have hlow := neg_le_of_abs_le hdiff
@@ -191,10 +190,9 @@ theorem ponomarenkoSegmentDispersionRe_pos_at_half {ϱ : ℝ} (hϱ : 32 ≤ ϱ) 
 /-- At `t = 3/4` the real part of the Bessel dispersion is negative, for `ϱ ≥ 32`. -/
 theorem ponomarenkoSegmentDispersionRe_neg_at_three_quarters {ϱ : ℝ} (hϱ : 32 ≤ ϱ) :
     ponomarenkoSegmentDispersionRe ϱ (3 / 4 : ℝ) < 0 := by
-  have hϱ2 : (2 : ℝ) ≤ ϱ := by linarith
   have hab : |(3 / 4 : ℝ)| ≤ 3 / 4 := by
     rw [abs_of_pos (by norm_num : (0 : ℝ) < 3 / 4)]
-  have hdiff := abs_re_ponomarenkoSegmentDispersion_sub_le hϱ2 hab
+  have hdiff := abs_re_ponomarenkoSegmentDispersion_sub_le hϱ hab
   have herr := ponomarenko_segment_error_le_one_div_sixteen hϱ
   have hlimit := re_inv_ponomarenkoSegmentPoint_cube_three_quarters
   have hup := le_of_abs_le hdiff
@@ -207,9 +205,8 @@ theorem ponomarenkoSegmentDispersionRe_neg_at_three_quarters {ϱ : ℝ} (hϱ : 3
 theorem im_ponomarenkoSegmentDispersion_neg {ϱ : ℝ} (hϱ : 32 ≤ ϱ) {t : ℝ}
     (ht : t ∈ Set.Icc (1 / 2 : ℝ) (3 / 4)) :
     (ponomarenkoSegmentDispersion ϱ t).im < 0 := by
-  have hϱ2 : (2 : ℝ) ≤ ϱ := by linarith
   have hab : |t| ≤ 3 / 4 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
-  have hdiff := abs_im_ponomarenkoSegmentDispersion_sub_le hϱ2 hab
+  have hdiff := abs_im_ponomarenkoSegmentDispersion_sub_le hϱ hab
   have herr := ponomarenko_segment_error_le_one_div_sixteen hϱ
   have hlimit := im_inv_ponomarenkoSegmentPoint_cube_le ht
   have hup := le_of_abs_le hdiff
@@ -278,304 +275,12 @@ theorem im_ponomarenkoSegmentDispersion (ϱ t : ℝ) :
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
   ring
 
-/-! ## Bessel denominators at a point with small product and dispersion -/
+/-! ## The Bessel denominators -/
 
-/-- A hypothetical zero `K₀(z) = 0` collapses `z³𝒟(z)` to `4 z I₁(z)K₁(z) - 2z`. -/
-private theorem cube_mul_dispersion_of_K0_eq_zero {z : ℂ} (hz : 0 < z.re)
-    (hK0 : ModifiedBessel.K0 z = 0) :
-    z ^ 3 * ponomarenkoDispersion z =
-      4 * (z * ponomarenkoOrderOneProduct z) - 2 * z := by
-  have hz0 : z ≠ 0 := by
-    intro hzero
-    rw [hzero] at hz
-    simp at hz
-  have hcross := ModifiedBessel.besselCross_eq_two_div_sq hz
-  rw [hK0, mul_zero, sub_zero] at hcross
-  have hcross' : z ^ 2 * (ModifiedBessel.I0 z * ModifiedBessel.K2 z) = 2 := by
-    calc
-      z ^ 2 * (ModifiedBessel.I0 z * ModifiedBessel.K2 z) =
-          (ModifiedBessel.I0 z * ModifiedBessel.K2 z) * z ^ 2 := by ring
-      _ = 2 := (eq_div_iff (pow_ne_zero 2 hz0)).mp hcross
-  have hI1 := ModifiedBessel.I1_eq_half_mul_I0_sub_I2 z
-  have hK1 := ModifiedBessel.K1_eq_z_div_two_mul_K2_sub_K0 hz
-  rw [hK0, sub_zero] at hK1
-  rw [ponomarenkoDispersion_apply, hK0, mul_zero, zero_sub,
-    ponomarenkoOrderOneProduct, hI1, hK1]
-  linear_combination -z * hcross'
-
-/-- A hypothetical zero `K₂(z) = 0` collapses `z³𝒟(z)` to `-4 z I₁(z)K₁(z) - 2z`. -/
-private theorem cube_mul_dispersion_of_K2_eq_zero {z : ℂ} (hz : 0 < z.re)
-    (hK2 : ModifiedBessel.K2 z = 0) :
-    z ^ 3 * ponomarenkoDispersion z =
-      -4 * (z * ponomarenkoOrderOneProduct z) - 2 * z := by
-  have hz0 : z ≠ 0 := by
-    intro hzero
-    rw [hzero] at hz
-    simp at hz
-  have hcross := ModifiedBessel.besselCross_eq_two_div_sq hz
-  rw [hK2, mul_zero, zero_sub] at hcross
-  have hcross' : z ^ 2 *
-      (-(ModifiedBessel.I2 z * ModifiedBessel.K0 z)) = 2 := by
-    calc
-      z ^ 2 * (-(ModifiedBessel.I2 z * ModifiedBessel.K0 z)) =
-          (-(ModifiedBessel.I2 z * ModifiedBessel.K0 z)) * z ^ 2 := by ring
-      _ = 2 := (eq_div_iff (pow_ne_zero 2 hz0)).mp hcross
-  have hI1 := ModifiedBessel.I1_eq_half_mul_I0_sub_I2 z
-  have hK1 := ModifiedBessel.K1_eq_z_div_two_mul_K2_sub_K0 hz
-  rw [hK2, zero_sub] at hK1
-  rw [ponomarenkoDispersion_apply, hK2, mul_zero, sub_zero,
-    ponomarenkoOrderOneProduct, hI1, hK1]
-  linear_combination -z * hcross'
-
-/-- A hypothetical zero `I₀(z) = 0` collapses `z³𝒟(z)` to `2z + 4 z I₁(z)K₁(z)`. -/
-private theorem cube_mul_dispersion_of_I0_eq_zero {z : ℂ} (hz : 0 < z.re)
-    (hI0 : ModifiedBessel.I0 z = 0) :
-    z ^ 3 * ponomarenkoDispersion z =
-      2 * z + 4 * (z * ponomarenkoOrderOneProduct z) := by
-  have hz0 : z ≠ 0 := by
-    intro hzero
-    subst z
-    simp at hz
-  have hcross := ModifiedBessel.besselCross_eq_two_div_sq hz
-  have hcross' : z ^ 2 *
-      (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-        ModifiedBessel.I2 z * ModifiedBessel.K0 z) = 2 := by
-    calc
-      z ^ 2 *
-          (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-            ModifiedBessel.I2 z * ModifiedBessel.K0 z) =
-          (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-            ModifiedBessel.I2 z * ModifiedBessel.K0 z) * z ^ 2 := by ring
-      _ = 2 := (eq_div_iff (pow_ne_zero 2 hz0)).mp hcross
-  have hpoly : z ^ 2 * (ModifiedBessel.I2 z * ModifiedBessel.K0 z) = -2 := by
-    calc
-      z ^ 2 * (ModifiedBessel.I2 z * ModifiedBessel.K0 z) =
-          -(z ^ 2 *
-            (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-              ModifiedBessel.I2 z * ModifiedBessel.K0 z)) := by
-        rw [hI0]
-        ring
-      _ = -2 := by rw [hcross']
-  rw [ponomarenkoDispersion_apply, ponomarenkoOrderOneProduct,
-    ModifiedBessel.I1_eq_half_mul_I0_sub_I2,
-    ModifiedBessel.K1_eq_z_div_two_mul_K2_sub_K0 hz, hI0]
-  linear_combination -z * hpoly
-
-/-- A hypothetical zero `I₂(z) = 0` collapses `z³𝒟(z)` to `2z - 4 z I₁(z)K₁(z)`. -/
-private theorem cube_mul_dispersion_of_I2_eq_zero {z : ℂ} (hz : 0 < z.re)
-    (hI2 : ModifiedBessel.I2 z = 0) :
-    z ^ 3 * ponomarenkoDispersion z =
-      2 * z - 4 * (z * ponomarenkoOrderOneProduct z) := by
-  have hz0 : z ≠ 0 := by
-    intro hzero
-    subst z
-    simp at hz
-  have hcross := ModifiedBessel.besselCross_eq_two_div_sq hz
-  have hcross' : z ^ 2 *
-      (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-        ModifiedBessel.I2 z * ModifiedBessel.K0 z) = 2 := by
-    calc
-      z ^ 2 *
-          (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-            ModifiedBessel.I2 z * ModifiedBessel.K0 z) =
-          (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-            ModifiedBessel.I2 z * ModifiedBessel.K0 z) * z ^ 2 := by ring
-      _ = 2 := (eq_div_iff (pow_ne_zero 2 hz0)).mp hcross
-  have hpoly : z ^ 2 * (ModifiedBessel.I0 z * ModifiedBessel.K2 z) = 2 := by
-    calc
-      z ^ 2 * (ModifiedBessel.I0 z * ModifiedBessel.K2 z) =
-          z ^ 2 *
-            (ModifiedBessel.I0 z * ModifiedBessel.K2 z -
-              ModifiedBessel.I2 z * ModifiedBessel.K0 z) := by
-        rw [hI2]
-        ring
-      _ = 2 := hcross'
-  rw [ponomarenkoDispersion_apply, ponomarenkoOrderOneProduct,
-    ModifiedBessel.I1_eq_half_mul_I0_sub_I2,
-    ModifiedBessel.K1_eq_z_div_two_mul_K2_sub_K0 hz, hI2]
-  linear_combination z * hpoly
-
-/-- All six modified-Bessel denominators used by the radial formulas
-(`eq:bessel-solutions`) are nonzero at a
-right-half-plane point where the order-one product is strictly within `1/2` of `1/2`,
-the cubed dispersion has norm at most `2`, and `‖κ‖ > 3`. -/
-theorem modifiedBessel_denominators_ne_zero_of_bounds {κ : ℂ} (hκ : 0 < κ.re)
-    (hnorm : 3 < ‖κ‖)
-    (hhalf : ‖κ * ponomarenkoOrderOneProduct κ - (1 / 2 : ℂ)‖ < 1 / 2)
-    (hdisp : ‖κ ^ 3 * ponomarenkoDispersion κ‖ ≤ 2) :
-    ModifiedBessel.I0 κ ≠ 0 ∧ ModifiedBessel.I1 κ ≠ 0 ∧
-      ModifiedBessel.I2 κ ≠ 0 ∧ ModifiedBessel.K0 κ ≠ 0 ∧
-      ModifiedBessel.K1 κ ≠ 0 ∧ ModifiedBessel.K2 κ ≠ 0 := by
-  have hhalfNorm : ‖(1 / 2 : ℂ)‖ = (1 / 2 : ℝ) := by norm_num
-  have hQ : ‖κ * ponomarenkoOrderOneProduct κ‖ ≤ 1 := by
-    have h1 : ‖κ * ponomarenkoOrderOneProduct κ‖ - ‖(1 / 2 : ℂ)‖ ≤
-        ‖κ * ponomarenkoOrderOneProduct κ - (1 / 2 : ℂ)‖ :=
-      norm_sub_norm_le _ _
-    rw [hhalfNorm] at h1
-    linarith
-  have hQne : κ * ponomarenkoOrderOneProduct κ ≠ 0 := by
-    intro h
-    rw [h, zero_sub, norm_neg, hhalfNorm] at hhalf
-    linarith
-  have hI1 : ModifiedBessel.I1 κ ≠ 0 := by
-    intro h
-    apply hQne
-    simp [ponomarenkoOrderOneProduct, h]
-  have hK1 : ModifiedBessel.K1 κ ≠ 0 := by
-    intro h
-    apply hQne
-    simp [ponomarenkoOrderOneProduct, h]
-  have hfour : ‖4 * (κ * ponomarenkoOrderOneProduct κ)‖ ≤ 4 := by
-    simpa [norm_mul] using
-      mul_le_mul_of_nonneg_left hQ (by norm_num : (0 : ℝ) ≤ 4)
-  refine ⟨?_, hI1, ?_, ?_, hK1, ?_⟩
-  · intro hI0
-    have heq := cube_mul_dispersion_of_I0_eq_zero hκ hI0
-    have hbound : 2 * ‖κ‖ ≤ 6 := by
-      calc
-        2 * ‖κ‖ = ‖2 * κ‖ := by simp
-        _ = ‖(2 * κ + 4 * (κ * ponomarenkoOrderOneProduct κ)) -
-              4 * (κ * ponomarenkoOrderOneProduct κ)‖ := by
-          congr 1
-          ring
-        _ ≤ ‖2 * κ + 4 * (κ * ponomarenkoOrderOneProduct κ)‖ +
-              ‖4 * (κ * ponomarenkoOrderOneProduct κ)‖ := norm_sub_le _ _
-        _ ≤ 2 + 4 := by
-          rw [← heq]
-          exact add_le_add hdisp hfour
-        _ = 6 := by norm_num
-    linarith
-  · intro hI2
-    have heq := cube_mul_dispersion_of_I2_eq_zero hκ hI2
-    have hbound : 2 * ‖κ‖ ≤ 6 := by
-      calc
-        2 * ‖κ‖ = ‖2 * κ‖ := by simp
-        _ = ‖(2 * κ - 4 * (κ * ponomarenkoOrderOneProduct κ)) +
-              4 * (κ * ponomarenkoOrderOneProduct κ)‖ := by
-          congr 1
-          ring
-        _ ≤ ‖2 * κ - 4 * (κ * ponomarenkoOrderOneProduct κ)‖ +
-              ‖4 * (κ * ponomarenkoOrderOneProduct κ)‖ := norm_add_le _ _
-        _ ≤ 2 + 4 := by
-          rw [← heq]
-          exact add_le_add hdisp hfour
-        _ = 6 := by norm_num
-    linarith
-  · intro hK0
-    have heq := cube_mul_dispersion_of_K0_eq_zero hκ hK0
-    have hbound : 2 * ‖κ‖ ≤ 6 := by
-      calc
-        2 * ‖κ‖ = ‖2 * κ‖ := by simp
-        _ = ‖4 * (κ * ponomarenkoOrderOneProduct κ) -
-              (4 * (κ * ponomarenkoOrderOneProduct κ) - 2 * κ)‖ := by
-          congr 1
-          ring
-        _ ≤ ‖4 * (κ * ponomarenkoOrderOneProduct κ)‖ +
-              ‖4 * (κ * ponomarenkoOrderOneProduct κ) - 2 * κ‖ := norm_sub_le _ _
-        _ ≤ 4 + 2 := by
-          rw [← heq]
-          exact add_le_add hfour hdisp
-        _ = 6 := by norm_num
-    linarith
-  · intro hK2
-    have heq := cube_mul_dispersion_of_K2_eq_zero hκ hK2
-    have hneg : ‖-4 * (κ * ponomarenkoOrderOneProduct κ)‖ ≤ 4 := by
-      simpa [norm_mul] using
-        mul_le_mul_of_nonneg_left hQ (by norm_num : (0 : ℝ) ≤ 4)
-    have hbound : 2 * ‖κ‖ ≤ 6 := by
-      calc
-        2 * ‖κ‖ = ‖2 * κ‖ := by simp
-        _ = ‖-4 * (κ * ponomarenkoOrderOneProduct κ) -
-              (-4 * (κ * ponomarenkoOrderOneProduct κ) - 2 * κ)‖ := by
-          congr 1
-          ring
-        _ ≤ ‖-4 * (κ * ponomarenkoOrderOneProduct κ)‖ +
-              ‖-4 * (κ * ponomarenkoOrderOneProduct κ) - 2 * κ‖ := norm_sub_le _ _
-        _ ≤ 4 + 2 := by
-          rw [← heq]
-          exact add_le_add hneg hdisp
-        _ = 6 := by norm_num
-    linarith
-
-/-! ## The two bounds on the segment -/
-
-/-- On the segment and for `ϱ ≥ 32`, the order-one product is strictly within `1/2` of `1/2`. -/
-theorem norm_orderOneProduct_sub_half_lt_half_on_segment {ϱ : ℝ} (hϱ : 32 ≤ ϱ) {t : ℝ}
-    (ht : |t| ≤ 3 / 4) :
-    ‖ponomarenkoSegmentArgument ϱ t *
-        ponomarenkoOrderOneProduct (ponomarenkoSegmentArgument ϱ t) -
-      (1 / 2 : ℂ)‖ < 1 / 2 := by
-  have hϱpos : (0 : ℝ) < ϱ := by linarith
-  have hone : 1 ≤ (ponomarenkoSegmentArgument ϱ t).re := by
-    rw [ponomarenkoSegmentArgument_re]
-    linarith
-  have hnormEq : ‖ponomarenkoSegmentArgument ϱ t‖ =
-      ϱ * ‖ponomarenkoSegmentPoint t‖ := by
-    rw [ponomarenkoSegmentArgument_apply, norm_mul, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos hϱpos]
-  have hsector : ‖ponomarenkoSegmentArgument ϱ t‖ ≤
-      2 * (ponomarenkoSegmentArgument ϱ t).re := by
-    rw [hnormEq, ponomarenkoSegmentArgument_re]
-    nlinarith [norm_ponomarenkoSegmentPoint_le ht, hϱpos]
-  have hbound :=
-    norm_ponomarenkoOrderOneProduct_mul_sub_half_le_three_div_re_sq hone hsector
-  rw [ponomarenkoSegmentArgument_re] at hbound
-  have hϱ2 : (1024 : ℝ) ≤ ϱ ^ 2 := by nlinarith
-  have hsmall : (3 : ℝ) / ϱ ^ 2 < 1 / 2 := by
-    rw [div_lt_div_iff₀ (by linarith : (0 : ℝ) < ϱ ^ 2) (by norm_num : (0 : ℝ) < 2)]
-    linarith
-  linarith
-
-/-- The exact identity `κ³𝒟(κ) = 1 + w³(ϱ³𝒟(ϱw) - w⁻³)` for `κ = ϱw`, `w = 1 + it`. -/
-theorem cube_mul_dispersion_eq_one_add_on_segment (ϱ t : ℝ) :
-    ponomarenkoSegmentArgument ϱ t ^ 3 *
-        ponomarenkoDispersion (ponomarenkoSegmentArgument ϱ t) =
-      1 + ponomarenkoSegmentPoint t ^ 3 *
-        (ponomarenkoSegmentDispersion ϱ t -
-          (ponomarenkoSegmentPoint t ^ 3)⁻¹) := by
-  have hcube : ponomarenkoSegmentPoint t ^ 3 *
-      (ponomarenkoSegmentPoint t ^ 3)⁻¹ = 1 :=
-    mul_inv_cancel₀ (pow_ne_zero 3 (ponomarenkoSegmentPoint_ne_zero t))
-  rw [ponomarenkoSegmentArgument_apply, ponomarenkoSegmentDispersion_apply]
-  linear_combination hcube
-
-/-- On the segment and for `ϱ ≥ 32`, the cubed dispersion has norm at most `2`. -/
-theorem norm_cube_mul_dispersion_le_two_on_segment {ϱ : ℝ} (hϱ : 32 ≤ ϱ) {t : ℝ}
-    (ht : |t| ≤ 3 / 4) :
-    ‖ponomarenkoSegmentArgument ϱ t ^ 3 *
-      ponomarenkoDispersion (ponomarenkoSegmentArgument ϱ t)‖ ≤ 2 := by
-  have hϱ2 : (2 : ℝ) ≤ ϱ := by linarith
-  have hE := norm_ponomarenkoSegmentDispersion_sub_inv_cube_le hϱ2 ht
-  have herr := ponomarenko_segment_error_le_one_div_sixteen hϱ
-  have hw := norm_ponomarenkoSegmentPoint_le ht
-  have hx0 : (0 : ℝ) ≤ ‖ponomarenkoSegmentPoint t‖ := norm_nonneg _
-  have hsq : ‖ponomarenkoSegmentPoint t‖ * ‖ponomarenkoSegmentPoint t‖ ≤
-      (5 / 4 : ℝ) * (5 / 4) :=
-    mul_le_mul hw hw hx0 (by norm_num)
-  have hpow : ‖ponomarenkoSegmentPoint t‖ ^ 3 ≤ (5 / 4 : ℝ) ^ 3 := by
-    nlinarith [hx0, hw, hsq]
-  have h2 : ‖ponomarenkoSegmentDispersion ϱ t -
-      (ponomarenkoSegmentPoint t ^ 3)⁻¹‖ ≤ 1 / 16 := le_trans hE herr
-  have hmul := mul_le_mul hpow h2 (norm_nonneg _)
-    (by norm_num : (0 : ℝ) ≤ (5 / 4 : ℝ) ^ 3)
-  rw [cube_mul_dispersion_eq_one_add_on_segment]
-  calc
-    ‖(1 : ℂ) + ponomarenkoSegmentPoint t ^ 3 *
-        (ponomarenkoSegmentDispersion ϱ t -
-          (ponomarenkoSegmentPoint t ^ 3)⁻¹)‖ ≤
-        ‖(1 : ℂ)‖ + ‖ponomarenkoSegmentPoint t ^ 3 *
-          (ponomarenkoSegmentDispersion ϱ t -
-            (ponomarenkoSegmentPoint t ^ 3)⁻¹)‖ := norm_add_le _ _
-    _ = 1 + ‖ponomarenkoSegmentPoint t‖ ^ 3 *
-        ‖ponomarenkoSegmentDispersion ϱ t -
-          (ponomarenkoSegmentPoint t ^ 3)⁻¹‖ := by
-      rw [norm_mul, norm_pow, norm_one]
-    _ ≤ 1 + (5 / 4 : ℝ) ^ 3 * (1 / 16 : ℝ) := by linarith
-    _ ≤ 2 := by norm_num
-
-/-- The six modified-Bessel nonvanishing facts on the segment, for `ϱ ≥ 32` (the paper
-derives the nonvanishing of the denominators of `eq:bessel-solutions` from
-`eq:bessel-product-expansion` for `ϱ` sufficiently large). -/
+/-- The modified Bessel functions of orders `0`, `1` and `2` do not vanish on the segment, for
+`ϱ ≥ 32`.  As in the paper, the denominators of `eq:bessel-solutions` (orders `0` and `2`) are
+non-zero because the expansion `eq:bessel-product-expansion` makes the products `I_νK_ν(κ)`
+non-zero for `ϱ` sufficiently large. -/
 theorem modifiedBessel_denominators_ne_zero_on_segment {ϱ : ℝ} (hϱ : 32 ≤ ϱ) {t : ℝ}
     (ht : |t| ≤ 3 / 4) :
     ModifiedBessel.I0 (ponomarenkoSegmentArgument ϱ t) ≠ 0 ∧
@@ -584,16 +289,16 @@ theorem modifiedBessel_denominators_ne_zero_on_segment {ϱ : ℝ} (hϱ : 32 ≤ 
       ModifiedBessel.K0 (ponomarenkoSegmentArgument ϱ t) ≠ 0 ∧
       ModifiedBessel.K1 (ponomarenkoSegmentArgument ϱ t) ≠ 0 ∧
       ModifiedBessel.K2 (ponomarenkoSegmentArgument ϱ t) ≠ 0 := by
-  have hre : 0 < (ponomarenkoSegmentArgument ϱ t).re := by
-    rw [ponomarenkoSegmentArgument_re]
-    linarith
-  have hnorm : 3 < ‖ponomarenkoSegmentArgument ϱ t‖ := by
-    have h := Complex.re_le_norm (ponomarenkoSegmentArgument ϱ t)
-    rw [ponomarenkoSegmentArgument_re] at h
-    linarith
-  exact modifiedBessel_denominators_ne_zero_of_bounds hre hnorm
-    (norm_orderOneProduct_sub_half_lt_half_on_segment hϱ ht)
-    (norm_cube_mul_dispersion_le_two_on_segment hϱ ht)
+  have hre : 32 ≤ (ponomarenkoSegmentArgument ϱ t).re := by
+    rwa [ponomarenkoSegmentArgument_re]
+  have hsector : ‖ponomarenkoSegmentArgument ϱ t‖ ≤
+      5 / 4 * (ponomarenkoSegmentArgument ϱ t).re :=
+    norm_ponomarenkoScaledSegmentPoint_le (by linarith) ht
+  have h0 := ModifiedBessel.I0_mul_K0_ne_zero hre hsector
+  have h1 := ModifiedBessel.I1_mul_K1_ne_zero hre hsector
+  have h2 := ModifiedBessel.I2_mul_K2_ne_zero hre hsector
+  exact ⟨left_ne_zero_of_mul h0, left_ne_zero_of_mul h1, left_ne_zero_of_mul h2,
+    right_ne_zero_of_mul h0, right_ne_zero_of_mul h1, right_ne_zero_of_mul h2⟩
 
 /-! ## The local eigenvalue `λ_*` -/
 
@@ -626,7 +331,7 @@ theorem re_ponomarenkoLocalEigenvalue_segment (ϱ t N : ℝ) :
 For every radial scale `ϱ ≥ 32` and every axial wavenumber `N > 0` with `N² < (7/16)ϱ²`, the
 intermediate value theorem produces `t_ϱ ∈ (1/2, 3/4)` with `Re 𝒟(ϱ(1+it_ϱ)) = 0`; setting
 `κ = ϱ(1+it_ϱ)` and `Ω = -2/Im 𝒟(κ) > 0` gives the exact dispersion relation `Ω 𝒟(κ) = -2i`,
-the six Bessel nonvanishing facts, the four transverse transmission laws, and the growth
+the nonvanishing of the Bessel denominators, the four transverse transmission laws, and the growth
 bound `Re λ_* = Re(κ² - N²) ≥ (7/16)ϱ² - N² > 0` of `eq:local-eigenvalue`.
 
 The conclusion also exposes the sector data of the chosen `κ`, all of which is produced by

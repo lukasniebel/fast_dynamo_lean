@@ -5,12 +5,10 @@ public import FastDynamo.Local.PonomarenkoSecondOrderProduct
 /-!
 # The order-one product estimate on a sector
 
-The paper chooses the radial parameter on the segment `κ = ϱ(1+it)`, `t ∈ [1/2, 3/4]`
-(proof of `lem:jump-horizontal-mode`).  Combined with the second-order cancellation of
-`PonomarenkoSecondOrderProduct`, the order-one product estimate only needs `1 ≤ Re z` and the
-aperture-two sector condition `‖z‖ ≤ 2 Re z` for the argument `z = ϱw`.  This module proves the
-estimate with `z` free, so that it applies verbatim on the paper's segment and on any disk
-inside the sector (`PonomarenkoSegmentDispersion`).
+For `1 ≤ Re z` in the sector `‖z‖ ≤ 2 Re z` the order-one modified Bessel product satisfies
+`‖z I₁(z)K₁(z) - 1/2‖ ≤ 3/(Re z)²`.  The proof uses the second-order cancellation of
+`PonomarenkoSecondOrderProduct`.  This estimate is the analytic input for the expansions of
+`I₀K₀` and `I₂K₂` in `Local/ModifiedBesselProductExpansion.lean`.
 
 ## Contents
 
@@ -43,10 +41,6 @@ theorem ponomarenkoOrderOneProduct_mul_eq_factors (z : ℂ) :
 aperture-two sector `‖z‖ ≤ 2 Re z`, the order-one modified-Bessel product satisfies
 `‖z I₁(z) K₁(z) - 1/2‖ ≤ 3/(Re z)²`.
 
-This is an effective order-one counterpart of the product expansion
-`I_ν(κ)K_ν(κ) = 1/(2κ) - (4ν²-1)/(16κ³) + O(ϱ⁻⁵)`, `ν ∈ {0, 2}`, which the paper quotes from
-DLMF as `eq:bessel-product-expansion` (proof of `lem:jump-horizontal-mode`); the formalisation
-reaches the orders `0, 2` through this order-one estimate (`PonomarenkoSegmentDispersion`).
 The first corrections of the two factors are `∓3/(8z)` and cancel, leaving an
 `O((Re z)⁻²)` remainder. -/
 theorem norm_ponomarenkoOrderOneProduct_mul_sub_half_le_three_div_re_sq
