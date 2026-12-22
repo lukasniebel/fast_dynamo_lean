@@ -184,17 +184,19 @@ automation:
         - "Claude Fable 5"
       framework: "Claude Code"
       tool_setup: >-
-        The Lean code, the blueprint and the documentation were written by AI coding agents
-        (Anthropic's Claude models, run through Claude Code) under the supervision of the author,
-        who supplied the paper, directed the work and set its policies. Claude Opus 5.6, Claude
+        Anthropic's Claude models, run through Claude Code, wrote Lean code, the blueprint and the
+        documentation under the supervision of the author, who supplied the paper, directed the
+        work and set its policies. Claude Opus 5.6, Claude
         Opus 5.5 and Claude Fable 5.2 are named in the commit messages; the other models are listed
         by the author.
       cost:
         spend_usd: "subscription-based"
-    - method: "other"
+    - method: "agent"
       models:
         - "GPT-6 Astra"
-      tool_setup: "The author also used OpenAI's GPT-6 Astra in this project."
+      tool_setup: >-
+        OpenAI's GPT-6 Astra also wrote Lean code for this project, under the supervision of the
+        author.
   spend_usd: "subscription-based"
   notes: >-
     The author supplied the paper, directed the work and set its policies; AI coding agents wrote

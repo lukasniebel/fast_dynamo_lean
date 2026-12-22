@@ -432,10 +432,10 @@ documentation and assembles them with [`home_page/`](home_page/), the landing pa
 
 ## How this was built
 
-The Lean code, the blueprint and the documentation were written by AI coding agents (Anthropic's
-Claude models, run through Claude Code); OpenAI's GPT-6 Astra was also used. The models are listed
-in [`formalization.yaml`](formalization.yaml). The author of the paper supplied the paper, directed
-and supervised the work and set its policies. Lean checks the proofs against the formal statements;
+The Lean code, the blueprint and the documentation were written by AI coding agents: Anthropic's
+Claude models, run through Claude Code, and, for part of the Lean code, OpenAI's GPT-6 Astra. The
+models are listed in [`formalization.yaml`](formalization.yaml). The author of the paper supplied
+the paper, directed and supervised the work and set its policies. Lean checks the proofs against the formal statements;
 the correspondence between those statements and the paper is documented in
 [`CORRESPONDENCE.md`](CORRESPONDENCE.md) and [`DEVIATIONS.md`](DEVIATIONS.md). The author
 reviewed that the statements are the intended theorems; each public statement, the Challenge
