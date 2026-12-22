@@ -1,23 +1,16 @@
 module
 
 public import FastDynamo.Dynamics.Flow.PeriodizedFlowData
-public import FastDynamo.Analysis.R3BlockComplexify
 public import FastDynamo.Analysis.LpCompMeasurePreserving
 
 /-!
-# The derivative flow, the symbol and the Cauchy transport of a periodised plane-flow datum
+# The symbol and the Cauchy transport of a periodised plane flow
 
-`FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean` builds, over a `PeriodizedPlaneFlowData`, the
-particle flow `Φ_t` of `Torus 3`, its periodic lift and its measure preservation.  This module
-completes the generic tower with everything the ideal induction equation needs:
+`FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean` builds, over a `PeriodizedPlaneFlow`, the
+particle flow `Φ_t` of `Torus 3`, its periodic lift and the differential `DΦ_t`, and, over a
+`PeriodizedPlaneFlowData`, its measure preservation.  This module completes the generic tower with
+everything the ideal induction equation needs:
 
-* `flowFDerivPlane`, `flowFDeriv` — the block matrix
-  `[[D(flow t)(y), 0], [D(shift t)(y), 1]]` of `FastDynamo/Analysis/R3BlockComplexify.lean`, read
-  at the canonical `(0,1]³` representative of the torus point
-  (`FastDynamo/Analysis/LiteralTorusRepresentative.lean`), with
-  `hasFDerivAt_literalFlowLift`, which makes it the Fréchet derivative of the periodic lift at
-  *every* point of `ℝ³` (no Rademacher), the chain rule `flowFDeriv_add` (proof of
-  `cor:ideal-growth`), and the measurability the `L^∞` symbol needs;
 * `flowFDerivC` — the coordinatewise complexification `DΦ_t ⊗ ℂ`, the symbol of
   `eq:ideal-cauchy-formula`;
 * `symbol`, `symbolLInf` — that complexification read at the pre-image `Φ_{-t}(x)` and its class
@@ -27,12 +20,11 @@ completes the generic tower with everything the ideal induction equation needs:
   (proof of `cor:ideal-growth`) and the Cauchy identity in the coordinatewise shape
   `IsIdealInductionGroup` (`FastDynamo/Dynamics/ParticleFlow.lean`) uses.
 
-**No uniform bound is a field of the datum.**  The two instances of the development bound their
-differentials under a hypothesis on the parameters (`0 ≤ tau`), which the convention of
-`FastDynamo/Conventions.lean` forbids on a `def`.  So every bound here is a *lemma* with the
-constant `C` as a variable and the pointwise bound as a hypothesis, and the essential
-boundedness of the symbol enters as a `MemLp … ∞` hypothesis; `symbolLInf` itself branches on
-that membership.
+**No uniform bound is a field of the datum.**  The differentials are bounded under a hypothesis on
+the parameters (`0 ≤ tau`), which the convention of `FastDynamo/Conventions.lean` forbids on a
+`def`.  So every bound here is a *lemma* with the constant `C` as a variable and the pointwise bound
+as a hypothesis, and the essential boundedness of the symbol enters as a `MemLp … ∞` hypothesis;
+`symbolLInf` itself branches on that membership.
 -/
 
 @[expose] public section
@@ -44,163 +36,9 @@ noncomputable section
 open MeasureTheory
 open scoped ENNReal
 
-/-- Two lifts of the same point of the literal three-torus differ by an integer in every
-coordinate. -/
-theorem exists_intCast_add_of_literalTorusPoint_eq {a b : R3}
-    (hab : literalTorusPoint a = literalTorusPoint b) (j : Fin 3) : ∃ k : ℤ, a j = b j + k := by
-  have hj : ((a j : ℝ) : UnitAddCircle) = ((b j : ℝ) : UnitAddCircle) := congrFun hab j
-  exact LatticePeriodic.unitAddCircle_coe_eq_iff.1 hj
+namespace PeriodizedPlaneFlow
 
-namespace PeriodizedPlaneFlowData
-
-variable (D : PeriodizedPlaneFlowData)
-
-/-! ## `ℤ²`-invariance of the two differentials -/
-
-/-- The differential of the plane flow is `ℤ²`-periodic. -/
-theorem fderiv_flow_add_int (t : ℝ) (x : ℝ × ℝ) (m n : ℤ) :
-    fderiv ℝ (D.flow t) (x.1 + m, x.2 + n) = fderiv ℝ (D.flow t) x := by
-  have hxv : ((x.1 + (m : ℝ), x.2 + (n : ℝ)) : ℝ × ℝ) = x + ((m : ℝ), (n : ℝ)) := rfl
-  have hfun : (fun z : ℝ × ℝ ↦ D.flow t (z + ((m : ℝ), (n : ℝ)))) =
-      fun z : ℝ × ℝ ↦ D.flow t z + ((m : ℝ), (n : ℝ)) :=
-    funext fun z ↦ D.flow_add_int t z m n
-  rw [hxv, ← fderiv_comp_add_right, hfun, fderiv_add_const]
-
-/-- The differential of the axial shift is `ℤ²`-periodic. -/
-theorem fderiv_shift_add_int (t : ℝ) (x : ℝ × ℝ) (m n : ℤ) :
-    fderiv ℝ (D.shift t) (x.1 + m, x.2 + n) = fderiv ℝ (D.shift t) x := by
-  have hxv : ((x.1 + (m : ℝ), x.2 + (n : ℝ)) : ℝ × ℝ) = x + ((m : ℝ), (n : ℝ)) := rfl
-  have hfun : (fun z : ℝ × ℝ ↦ D.shift t (z + ((m : ℝ), (n : ℝ)))) = D.shift t :=
-    funext fun z ↦ D.isPeriodic_shift t z m n
-  rw [hxv, ← fderiv_comp_add_right, hfun]
-
-/-! ## The derivative flow -/
-
-/-- **The derivative flow read at a point of the plane**: the block matrix
-`[[D(flow t)(y), 0], [D(shift t)(y), 1]]`: the derivative `DΦ_t` of
-`eq:flow-variational-equation`, in closed form. -/
-def flowFDerivPlane (t : ℝ) (y : ℝ × ℝ) : R3 →L[ℝ] R3 :=
-  flowBlockCLM (fderiv ℝ (D.flow t) y) (fderiv ℝ (D.shift t) y)
-
-/-- **The derivative flow `DΦ_t`** (proof of `cor:ideal-growth`): the block matrix of the plane
-differentials, read at the canonical `(0,1]³` representative of the torus point.  By
-`flowFDeriv_literalTorusPoint` the representative is immaterial, and by
-`hasFDerivAt_literalFlowLift` this is the Fréchet derivative of the periodic lift at every
-point. -/
-def flowFDeriv (t : ℝ) (x : Torus 3) : R3 →L[ℝ] R3 :=
-  D.flowFDerivPlane t (literalIocPair x)
-
-/-- **The derivative flow is `ℤ²`-invariant on the plane**, so it descends to the torus. -/
-theorem flowFDerivPlane_add_int (t : ℝ) (x : ℝ × ℝ) (m n : ℤ) :
-    D.flowFDerivPlane t (x.1 + m, x.2 + n) = D.flowFDerivPlane t x := by
-  rw [flowFDerivPlane, flowFDerivPlane, D.fderiv_flow_add_int t x m n,
-    D.fderiv_shift_add_int t x m n]
-
-/-- **The derivative flow at the class of `a` is the block matrix at `a`**: the defining choice of
-representative is immaterial.  This is the identity a consumer uses to compute `flowFDeriv` from
-an explicit lift. -/
-theorem flowFDeriv_literalTorusPoint (t : ℝ) (a : R3) :
-    D.flowFDeriv t (literalTorusPoint a) = D.flowFDerivPlane t (a 0, a 1) := by
-  obtain ⟨k0, hk0⟩ := exists_intCast_add_of_literalTorusPoint_eq
-    (literalTorusPoint_literalIocRepresentative (literalTorusPoint a)) 0
-  obtain ⟨k1, hk1⟩ := exists_intCast_add_of_literalTorusPoint_eq
-    (literalTorusPoint_literalIocRepresentative (literalTorusPoint a)) 1
-  rw [flowFDeriv, literalIocPair, hk0, hk1]
-  exact D.flowFDerivPlane_add_int t (a 0, a 1) k0 k1
-
-/-- `flowFDeriv D t (π a)` is the Fréchet derivative at `a` of the periodic lift
-`literalFlowLift D t` of `Φ_t`, at *every* point of `ℝ³`, with no appeal to Rademacher's
-theorem (which the proof of `cor:ideal-growth` uses to define `DΦ_t` almost everywhere). -/
-theorem hasFDerivAt_literalFlowLift (t : ℝ) (a : R3) :
-    HasFDerivAt (D.literalFlowLift t) (D.flowFDeriv t (literalTorusPoint a)) a := by
-  have hpair : HasFDerivAt (fun x : R3 ↦ ((x 0, x 1) : ℝ × ℝ)) flowPairProjection a :=
-    flowPairProjection.hasFDerivAt
-  have hF := (D.differentiable_flow t ((a 0, a 1) : ℝ × ℝ)).hasFDerivAt
-  have hG := (D.differentiable_shift t ((a 0, a 1) : ℝ × ℝ)).hasFDerivAt
-  have hFc := hF.comp a hpair
-  have hGc := hG.comp a hpair
-  have hthird := ((EuclideanSpace.proj (2 : Fin 3) : R3 →L[ℝ] ℝ).hasFDerivAt (x := a)).add hGc
-  have hg : HasFDerivAt
-      (fun x : R3 ↦ (![(D.flow t (x 0, x 1)).1, (D.flow t (x 0, x 1)).2,
-        x 2 + D.shift t (x 0, x 1)] : Fin 3 → ℝ))
-      (ContinuousLinearMap.pi
-        ![(ContinuousLinearMap.fst ℝ ℝ ℝ).comp
-            ((fderiv ℝ (D.flow t) ((a 0, a 1) : ℝ × ℝ)).comp flowPairProjection),
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).comp
-            ((fderiv ℝ (D.flow t) ((a 0, a 1) : ℝ × ℝ)).comp flowPairProjection),
-          (EuclideanSpace.proj 2 : R3 →L[ℝ] ℝ) +
-            (fderiv ℝ (D.shift t) ((a 0, a 1) : ℝ × ℝ)).comp flowPairProjection]) a := by
-    rw [hasFDerivAt_pi']
-    intro i
-    rw [ContinuousLinearMap.proj_pi]
-    fin_cases i
-    · exact hFc.fst
-    · exact hFc.snd
-    · exact hthird
-  have hfinal := ((EuclideanSpace.equiv (Fin 3) ℝ).symm.hasFDerivAt (x := _)).comp a hg
-  rw [D.flowFDeriv_literalTorusPoint, flowFDerivPlane, flowBlockCLM]
-  exact hfinal
-
-/-! ## The uniform bound -/
-
-/-- **The block bound at every point of the plane.**  The constant is a variable: each instance of
-the development supplies its own pointwise bounds on the two blocks, under its own hypotheses. -/
-theorem norm_flowFDerivPlane_le {C t : ℝ}
-    (hA : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.flow t) y‖ ≤ C)
-    (hphi : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.shift t) y‖ + 1 ≤ C) (y : ℝ × ℝ) :
-    ‖D.flowFDerivPlane t y‖ ≤ 2 * C :=
-  norm_flowBlockCLM_le (hA y) (hphi y)
-
-/-- **The uniform bound on the derivative flow** at every point of the torus. -/
-theorem norm_flowFDeriv_le {C t : ℝ}
-    (hA : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.flow t) y‖ ≤ C)
-    (hphi : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.shift t) y‖ + 1 ≤ C) (x : Torus 3) :
-    ‖D.flowFDeriv t x‖ ≤ 2 * C :=
-  D.norm_flowFDerivPlane_le hA hphi _
-
-/-! ## The group law -/
-
-/-- `DΦ_0 = id`. -/
-theorem flowFDeriv_zero : D.flowFDeriv 0 = fun _ ↦ ContinuousLinearMap.id ℝ R3 := by
-  funext x
-  have hF : D.flow 0 = fun z : ℝ × ℝ ↦ z := funext D.flow_zero
-  have hG : D.shift 0 = fun _ : ℝ × ℝ ↦ (0 : ℝ) := funext D.shift_zero
-  rw [flowFDeriv, flowFDerivPlane, hF, hG, fderiv_fun_id, fderiv_fun_const]
-  exact flowBlockCLM_id
-
-/-- **The chain rule** `DΦ_{s+t}(a) = DΦ_s(Φ_t a) DΦ_t(a)` (proof of `cor:ideal-growth`, where it
-holds almost everywhere; here everywhere): both sides are the
-derivative at a lift of the composite lift, and the derivative is unique. -/
-theorem flowFDeriv_add (s t : ℝ) (x : Torus 3) :
-    D.flowFDeriv (s + t) x = (D.flowFDeriv s (D.literalFlow t x)).comp (D.flowFDeriv t x) := by
-  obtain ⟨a, rfl⟩ := literalTorusPoint_surjective x
-  have hinner := D.hasFDerivAt_literalFlowLift t a
-  have houter := D.hasFDerivAt_literalFlowLift s (D.literalFlowLift t a)
-  rw [D.literalTorusPoint_literalFlowLift t a] at houter
-  have hcomp := houter.comp a hinner
-  have hsum : HasFDerivAt (D.literalFlowLift (s + t))
-      (D.flowFDeriv (s + t) (literalTorusPoint a)) a :=
-    D.hasFDerivAt_literalFlowLift (s + t) a
-  have hfun : (D.literalFlowLift s ∘ D.literalFlowLift t) = D.literalFlowLift (s + t) :=
-    funext fun b ↦ D.literalFlowLift_comp s t b
-  rw [hfun] at hcomp
-  exact hsum.unique hcomp
-
-/-! ## Measurability in the space variable -/
-
-/-- The derivative flow is a measurable function of the plane point: both blocks are measurable
-differentials of everywhere-differentiable maps, and the block matrix is continuous in them. -/
-theorem measurable_flowFDerivPlane (t : ℝ) : Measurable (D.flowFDerivPlane t) := by
-  have hfun : D.flowFDerivPlane t = fun y : ℝ × ℝ ↦
-      flowBlockCLM (fderiv ℝ (D.flow t) y) (fderiv ℝ (D.shift t) y) := rfl
-  rw [hfun]
-  exact measurable_flowBlockCLM_comp (measurable_fderiv ℝ (D.flow t))
-    (measurable_fderiv ℝ (D.shift t))
-
-/-- **The derivative flow is measurable on the torus.**  It is the measurable block matrix read at
-the measurable canonical section of the quotient. -/
-theorem measurable_flowFDeriv (t : ℝ) : Measurable (D.flowFDeriv t) :=
-  (D.measurable_flowFDerivPlane t).comp measurable_literalIocPair
+variable (D : PeriodizedPlaneFlow)
 
 /-! ## The complexified derivative flow -/
 
@@ -336,6 +174,12 @@ theorem norm_symbolLInf_le {C t : ℝ} (hC : 0 ≤ C) (h : ∀ x : Torus 3, ‖D
     eLpNormEssSup_le_of_ae_bound (ae_of_all _ h)
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top htop).trans_eq (ENNReal.toReal_ofReal hC)
 
+end PeriodizedPlaneFlow
+
+namespace PeriodizedPlaneFlowData
+
+variable (D : PeriodizedPlaneFlowData)
+
 /-! ## The transport operator -/
 
 /-- **The Cauchy transport operator `𝒯₀(t)` on `L²(T³; ℂ³)`** (`eq:ideal-cauchy-formula`):
@@ -437,7 +281,7 @@ theorem transport_cauchy {t : ℝ} (hmem : MemLp (D.symbol t) ∞ (volume : Meas
   have hae := (D.quasiMeasurePreserving_literalFlow t).ae (D.transport_coe_ae hmem B)
   filter_upwards [hae] with a ha
   intro i
-  rw [ha, symbol, D.literalFlow_neg]
+  rw [ha, PeriodizedPlaneFlow.symbol, D.literalFlow_neg]
   exact D.flowFDerivC_apply t a _ i
 
 /-- `𝒯₀(-t)` inverts `𝒯₀(t)` (proof of `cor:ideal-growth`), the per-datum form. -/

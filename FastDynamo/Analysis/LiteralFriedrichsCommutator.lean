@@ -2,7 +2,7 @@ module
 
 public import FastDynamo.Analysis.LiteralTorusMollifier
 public import FastDynamo.Dynamics.IdealWeakForm
-public import FastDynamo.Dynamics.Flow.ParticleFlowUniqueness
+public import FastDynamo.Dynamics.Flow.CauchyLipschitz
 
 /-!
 # The Friedrichs commutator lemma on the literal three-torus

@@ -6,14 +6,17 @@ public import FastDynamo.Dynamics.Flow.CellProfiles
 /-!
 # The explicit particle flow inside one cell
 
-`prop:particle-flow` solves the transport equation of the ideal induction group by an explicit
-formula: inside the `n`th buffer disc the velocity is the rigid screw motion
-`(omega_n(r) (y - p_n)^perp, g_n(r))` of the first display of its proof, so the trajectory through
-`y` rotates around the cell centre `p_n` at the constant angular speed `omega_n(r)` and drifts
-axially at the constant speed `g_n(r)`.  In the chart coordinates this is
+Inside the `n`th buffer disc the velocity is the rigid screw motion
+`(omega_n(r) (y - p_n)^perp, g_n(r))` of the first display of the proof of `prop:particle-flow`, so
+the trajectory through `y` rotates around the cell centre `p_n` at the constant angular speed
+`omega_n(r)` and drifts axially at the constant speed `g_n(r)`.  In the chart coordinates this is
 `eq:explicit-particle-flow`,
 
 `Phi_t (y, x_3) = (p_n + R_{t omega_n(r)} (y - p_n), x_3 + t g_n(r))`.
+
+That the trajectories of the velocity are given by this formula is proved in
+`FastDynamo/Dynamics/Flow/Trajectory.lean`; here the formula is a definition, and its properties are
+derived from it.
 
 This module supplies the `n`th cell's two displacement fields and the transverse cell map
 
@@ -25,20 +28,13 @@ together with everything the global flow layer and the ideal induction group nee
 
 * both displacements vanish at `t = 0`, the transverse one outside the local core disc and the
   axial one outside the buffer disc, and the cell map maps a buffer disc into itself;
-* **radius invariance** (the display `d/dt |y - p_n|² = 0` in the proof of
-  `prop:particle-flow`): the cell map preserves the Euclidean radius
-  `‖pairToWholePlane (x - p_n)‖`, hence it preserves both profiles, which is exactly what turns
-  the ODE of the first paragraph of that proof into the closed formula;
+* **radius invariance**: the cell map preserves the Euclidean radius
+  `‖pairToWholePlane (x - p_n)‖`, hence it preserves both profiles;
 * the resulting **group law** `Phi_s ∘ Phi_t = Phi_{s+t}` on a single cell, with inverse `Phi_{-t}`;
 * smoothness of both displacements in `x`;
 * the **spatial differential** of the proof of `prop:particle-flow`,
   `D_y (R_{t omega_n(r)} z) = R_{t omega_n(r)} [id + t omega_n'(r) J z ⊗ e_r]`, its operator norm
-  bound from the shear bound `eq:omega-shear-bound`, and
-  `det D Phi_t = 1` (which the proof of `cor:ideal-growth` obtains almost everywhere from
-  Liouville's formula and `div u = 0`; here it is proved pointwise from the closed formula);
-* the **time derivative**, which verifies that the closed formula solves the ODE (the paper
-  instead derives the formula from the ODE in the first paragraph of the proof of
-  `prop:particle-flow`).
+  bound from the shear bound `eq:omega-shear-bound`, and its determinant `1`.
 
 **Metric warning.**  `ℝ × ℝ` carries the product (sup) metric, so the rotation is *not* an
 isometry of `‖·‖`; only the Euclidean radius `‖pairToWholePlane z‖` is preserved, and every
@@ -440,11 +436,8 @@ theorem norm_fderiv_cellAxialDisplacement_le (htau : 0 ≤ tau) (n : ℕ) (t : �
 
 /-! ## The Jacobian determinant
 
-`det D Phi_t = 1` holds pointwise and exactly, not merely almost everywhere: the rotation has
-determinant `1` and the rank-one perturbation is nilpotent because `∇omega_n` is radial while
-`J z` is tangential.  (The proof of `cor:ideal-growth` obtains `det D Phi_t = 1` almost
-everywhere from Liouville's formula and `div u = 0`; the closed formula makes that detour
-unnecessary.) -/
+The rotation has determinant `1`, and the rank-one perturbation is nilpotent because `∇omega_n` is
+radial while `J z` is tangential. -/
 
 /-- The gradient of a function of the Euclidean radius alone annihilates the tangential
 direction `J (x - p_n)`: the rotated curve `s ↦ p_n + R_s (x - p_n)` has velocity
@@ -481,48 +474,13 @@ theorem fderiv_cellAngularSpeed_apply_perp (n : ℕ) (x : ℝ × ℝ) :
     (differentiable_cellAngularSpeed h P angularSpeed n)
     (fun _ _ hyz ↦ cellAngularSpeed_congr_of_norm_eq h P angularSpeed n hyz) x
 
-/-- `det D Phi_t = 1` on a cell (cf. the proof of `cor:ideal-growth`): the transverse cell map is
-volume preserving,
-exactly and at every point. -/
+/-- The transverse cell map has Jacobian determinant `1` at every point. -/
 theorem det_fderiv_cellTransverseFlow (n : ℕ) (t : ℝ) (x : ℝ × ℝ) :
     LinearMap.det
         ((fderiv ℝ (cellTransverseFlow h P angularSpeed n t) x : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1 := by
   rw [fderiv_cellTransverseFlow]
   refine det_planeRotateCLM_comp_id_add_smulRight _ _ _ ?_
   simp [fderiv_cellAngularSpeed_apply_perp h P angularSpeed n x]
-
-/-! ## The time derivative
-
-This is the ODE verification behind `eq:explicit-particle-flow`: together with the cell
-velocity formula `parameterizedFullEuclideanCellRealSource_eq_cellProfiles`
-(`Flow/CellProfiles.lean`) and the invariance of the two profiles, it says that the closed
-formula solves `y' = u(y)`.  (The paper argues in the other direction: it substitutes the
-cell velocity into the ODE and reads off the formula from the invariance of `r`.) -/
-
-/-- The transverse cell map solves the transverse equation of motion: its time derivative is
-`omega_n(r)` times the tangential vector at the *current* point (the cell velocity displayed at
-the start of the proof of `prop:particle-flow`). -/
-theorem hasDerivAt_cellTransverseFlow (n : ℕ) (t : ℝ) (x : ℝ × ℝ) :
-    HasDerivAt (fun s : ℝ ↦ cellTransverseFlow h P angularSpeed n s x)
-      (cellAngularSpeed h P angularSpeed n x •
-        perp (cellTransverseFlow h P angularSpeed n t x - P.scaleFamily.cellCenter n)) t := by
-  have hr := hasDerivAt_planeRotate_mul (cellAngularSpeed h P angularSpeed n x)
-    (x - P.scaleFamily.cellCenter n) t
-  have hcurve := hr.const_add (P.scaleFamily.cellCenter n)
-  rw [cellTransverseFlow_sub_cellCenter]
-  refine hcurve.congr_of_eventuallyEq ?_
-  filter_upwards with s
-  rw [cellTransverseFlow_eq]
-
-/-- The axial displacement solves the axial equation of motion: its time derivative is the
-axial profile at the initial point, which by `cellAxialSpeed_cellTransverseFlow` is also the
-axial profile at the current point (the cell velocity displayed at the start of the proof of
-`prop:particle-flow`). -/
-theorem hasDerivAt_cellAxialDisplacement (n : ℕ) (t : ℝ) (x : ℝ × ℝ) :
-    HasDerivAt (fun s : ℝ ↦ cellAxialDisplacement h P axialSpeed tau n s x)
-      (cellAxialSpeed h P axialSpeed tau n x) t := by
-  simpa [cellAxialDisplacement] using
-    (hasDerivAt_id t).mul_const (cellAxialSpeed h P axialSpeed tau n x)
 
 end ScaleFamily.TorusCellPlacement
 

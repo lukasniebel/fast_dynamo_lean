@@ -13,7 +13,7 @@ preserving between the restricted Lebesgue measures, and composing with
 `TorusChartL2.measurePreserving_rawTorusPoint` shows that `transverseTorusPoint` carries Lebesgue
 measure restricted to `(0,1]²` to the normalised transverse volume.
 
-Consumed by `FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean`; nothing here refers to the
+Consumed by `FastDynamo/Global/TorusGlobalVelocityDerivativeBridge.lean`; nothing here refers to the
 velocity, to a flow or to a parameter.
 -/
 

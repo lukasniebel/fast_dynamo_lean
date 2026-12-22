@@ -61,8 +61,8 @@ paper symbol first:
   `FastDynamo.literalSolenoidalSubspace`, the *transported* Fourier subspace rather than an
   intrinsic `{Div B = 0}`; it is characterised on `Torus 3` by `Div B = 0` tested against the
   characters (see its docstring).
-* `Lip(F)` (§1.2) — `FastDynamo.lipConst`, an `sInf` that is not proved to be attained (and
-  does not need to be).
+* `Lip(F)` (§1.2) — `FastDynamo.lipConst`, the infimum of the admissible constants, which is
+  attained (`FastDynamo.isLeast_lipConst`).
 * `h_top(F)` (§1.2) — `Dynamics.coverEntropy F Set.univ`, through
   `FastDynamo.HasZeroTopologicalEntropy`.
 
@@ -174,7 +174,7 @@ and state the recovery lemma `f_eq` next to it; every downstream statement then 
 hypothesis exactly once, as a hypothesis, and the check surface shows a type with no proof
 argument in it.
 
-The definitions that follow this rule are `PeriodizedPlaneFlowData.symbolLInf`
+The definitions that follow this rule are `PeriodizedPlaneFlow.symbolLInf`
 (`FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`), on which the transports `idealTransport`
 and `idealTruncatedTransport` are built, and `idealGroup`
 (`FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean`), with recovery lemmas

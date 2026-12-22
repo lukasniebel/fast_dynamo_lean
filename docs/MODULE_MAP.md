@@ -260,19 +260,23 @@ The flow, `Dynamics/Flow/` and the analysis it needs, bottom up:
 | `Dynamics/Flow/CellFlowMap.lean` | the single-cell flow `(y,x₃) ↦ (p_n + R_{tω_n(r)}(y−p_n), x₃ + t g_n(r))`, invariance of the buffer disc, `det = 1`, `‖DΦ‖` |
 | `Dynamics/Flow/PlaneFlow.lean`, `Dynamics/Flow/PlaneFlowRegularity.lean` | the sum over the accumulating cells (`eq:explicit-particle-flow`), the single-cell reduction, the group law, the axial cocycle, differentiability, the `ℤ²`-periodisation |
 | `Dynamics/Flow/PlaneFlowLipschitz.lean` | `flowLipschitzSlope`, `flowLipschitzBound t = 2(1 + \|t\|·slope)`, `flowCL = 4(1 + slope)` |
-| `Dynamics/Flow/PeriodizedFlowData.lean` | the periodised plane-flow datum and the torus maps it generates (used for the flow and its truncations) |
-| `Dynamics/Flow/PeriodizedFlowSymbol.lean` | the derivative flow, the symbol and the Cauchy transport of such a datum |
+| `Dynamics/Flow/AreaFormula.lean` | the area formula on `ℝ³` and the fundamental domains of `ℤ³`: a bijection of `T³` with a differentiable injective lift of unit Jacobian preserves the volume |
+| `Dynamics/Flow/PeriodizedFlowData.lean` | a periodised plane flow, the torus maps it generates and their differential `flowFDeriv`; measure preservation when the Jacobian is `1` |
+| `Dynamics/Flow/PeriodizedFlowSymbol.lean` | the symbol and the Cauchy transport of such a flow |
 | `Analysis/LogLinearGrowth.lean` | `t⁻¹ log(C(1+t)) → 0` |
-| `Dynamics/Flow/LipschitzRate.lean` | `lipConst` (the optimal constant as an `sInf`) and `lim_{\|t\|→∞} \|t\|⁻¹ log lipConst(Φ_t) = 0` along `Filter.cocompact ℝ` |
+| `Dynamics/Flow/LipschitzRate.lean` | `lipConst` (the optimal constant, an infimum that is attained), `Lip(Φ_t) + Lip(Φ_t⁻¹) ≤ C_L(1 + \|t\|)`, and `lim_{\|t\|→∞} \|t\|⁻¹ log lipConst(Φ_t) = 0` along `Filter.cocompact ℝ` |
 | `Dynamics/Flow/TorusFlow.lean` | the descent to `Torus 3`: `literalFlow`, `literalFlowLift`, group and iterate laws, `LipschitzWith` |
+| `Dynamics/Flow/CauchyLipschitz.lean` | a Lipschitz velocity on `T³` has exactly one global particle flow (Picard–Lindelöf on the lift, Grönwall) |
+| `Dynamics/Flow/Trajectory.lean` | the trajectories of the velocity: constant distance to the cell axis, constant angular and axial speed, no exit from the cell |
+| `Dynamics/Flow/ParticleFlowProof.lean` | the particle flow is `literalFlow`: `literalFlow_unique`, `isParticleFlow_literalFlow` |
+| `Dynamics/Flow/ParticleFlowUniqueness.lean` | `existsUnique_isParticleFlow_mainLiteralVelocity` |
 | `Analysis/TorusNet.lean`, `Analysis/EntropyCriterion.lean` | the `N³`-point `1/(2N)`-net of `T³`; the power rule `coverEntropy_iterate` and the Lipschitz bound `coverEntropy_le_three_mul_log` |
 | `Dynamics/Flow/Entropy.lean` | `coverEntropy_literalFlow_eq_zero` |
 | `Dynamics/Flow/FlowDerivative.lean` | `flowFDeriv`, its complexification and the bound `24(1 + \|t\|·slope)` |
 | `Dynamics/Flow/VariationalEquation.lean` | `eq:flow-variational-equation`: `DΦ_t(a) = Id + ∫₀ᵗ (∇u)(Φ_s(a)) DΦ_s(a) ds` at every point and every time (`hasFDerivAt_literalFlowLift`, `flowDeriv_apply_eq_add_integral`) |
-| `Analysis/PlaneJacobian.lean` | measure preservation on the plane from a unit Jacobian |
-| `Dynamics/Flow/MeasurePreserving.lean` | measure preservation of `Φ_t` (`measurePreserving_literalFlow`), read off the generic datum |
-| `Dynamics/Flow/ParticleFlowProof.lean` | the ODE, `isParticleFlow_literalFlow` |
-| `Dynamics/Flow/ParticleFlowUniqueness.lean` | `IsParticleFlow.unique` (Grönwall), `existsUnique_isParticleFlow_mainLiteralVelocity` |
+| `Analysis/LiouvilleFormula.lean` | `d/dt det D = tr(A) det D` for `D' = A D` on a finite-dimensional space |
+| `Dynamics/Flow/Liouville.lean` | `det DΦ_t = 1` from Liouville's formula and `div u = 0`; the datum `fullFlowData` |
+| `Dynamics/Flow/MeasurePreserving.lean` | measure preservation of `Φ_t` (`measurePreserving_literalFlow`) |
 
 The ideal induction group, `Dynamics/Ideal/` and the analysis it needs:
 

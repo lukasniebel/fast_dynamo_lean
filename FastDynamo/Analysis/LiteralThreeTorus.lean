@@ -283,7 +283,7 @@ end LatticePeriodic
 `ℝ ⧸ AddSubgroup.zmultiples 1` with the quotient norm, so the class of a real is no longer than
 the real itself.  Consumed by `lipschitzWith_transverseTorusPoint`
 (`FastDynamo/Dynamics/Flow/TorusFlow.lean`) and by `lipschitzWith_literalTorusPoint`
-(`FastDynamo/Dynamics/Flow/ParticleFlowUniqueness.lean`). -/
+(`FastDynamo/Dynamics/Flow/CauchyLipschitz.lean`). -/
 theorem lipschitzWith_unitAddCircle_coe :
     LipschitzWith 1 (fun u : ℝ ↦ (u : UnitAddCircle)) := by
   refine LipschitzWith.of_dist_le_mul fun u v ↦ ?_

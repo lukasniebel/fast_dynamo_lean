@@ -341,10 +341,9 @@ theorem norm_fderiv_planePeriodizedAxialShift_le (htau : 0 ≤ tau) (t : ℝ) (x
 
 /-- **Periodised.**  The `ℤ²`-equivariant flow — the one that descends to the
 transverse two-torus — is Lipschitz with **the same** constant `flowLipschitzBound … t` that
-bounds the differential of the chart-side flow.  The generic
-periodisation factor `2` of `UnitBoxPeriodization.lipschitzWith_periodization` is not paid: the
-displacement vanishes near every translate boundary, so the periodisation is locally a single
-translate and its differential obeys the chart-side bound pointwise. -/
+bounds the differential of the chart-side flow: the displacement vanishes near every translate
+boundary, so the periodisation is locally a single translate and its differential obeys the
+chart-side bound pointwise. -/
 theorem lipschitzWith_planePeriodizedTransverseFlow (htau : 0 ≤ tau) (t : ℝ) :
     LipschitzWith (flowLipschitzBoundNN h P angularSpeed axialSpeed tau t)
       (planePeriodizedTransverseFlow h P angularSpeed t) := by

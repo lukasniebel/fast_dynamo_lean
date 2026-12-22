@@ -154,13 +154,8 @@ variable (angularSpeed axialSpeed tau : ℝ)
 
 /-- The periodic lift of the flow is the identity at time `0`. -/
 theorem literalFlowLift_zero (a : R3) :
-    literalFlowLift h P angularSpeed axialSpeed tau 0 a = a := by
-  have hpair := (fullFlowData h P angularSpeed axialSpeed tau).flow_zero (a 0, a 1)
-  refine r3_ext ?_ ?_ ?_
-  · rw [PeriodizedPlaneFlowData.literalFlowLift_apply_zero, hpair]
-  · rw [PeriodizedPlaneFlowData.literalFlowLift_apply_one, hpair]
-  · rw [PeriodizedPlaneFlowData.literalFlowLift_apply_two,
-      (fullFlowData h P angularSpeed axialSpeed tau).shift_zero, add_zero]
+    literalFlowLift h P angularSpeed axialSpeed tau 0 a = a :=
+  (fullFlow h P angularSpeed axialSpeed tau).literalFlowLift_zero a
 
 /-- The derivative flow is bounded on every time interval `[0, T]` (or `[T, 0]`) by the bound at
 the endpoint `T`. -/
@@ -170,7 +165,7 @@ theorem norm_flowFDeriv_le_of_mem_uIcc (htau : 0 ≤ tau) {T t : ℝ} (ht : t �
       flowDerivativeBound h P angularSpeed axialSpeed tau T := by
   have hle : ‖flowFDeriv h P angularSpeed axialSpeed tau t x‖ ≤
       flowDerivativeBound h P angularSpeed axialSpeed tau t :=
-    (fullFlowData h P angularSpeed axialSpeed tau).norm_flowFDeriv_le
+    (fullFlow h P angularSpeed axialSpeed tau).norm_flowFDeriv_le
       (norm_fderiv_planePeriodizedTransverseFlow_le h P angularSpeed axialSpeed tau htau t)
       (norm_fderiv_planePeriodizedAxialShift_add_one_le h P angularSpeed axialSpeed tau htau t) x
   have habs : |t| ≤ |T| := by
@@ -274,7 +269,7 @@ theorem flowFDeriv_apply_literalVelocity (t : ℝ) (x : Torus 3) :
     have hcomp : (fun s : ℝ ↦ literalFlowLift h P angularSpeed axialSpeed tau t
         (literalFlowLift h P angularSpeed axialSpeed tau s a)) =
         fun s : ℝ ↦ literalFlowLift h P angularSpeed axialSpeed tau (t + s) a :=
-      funext fun s ↦ (fullFlowData h P angularSpeed axialSpeed tau).literalFlowLift_comp t s a
+      funext fun s ↦ (fullFlow h P angularSpeed axialSpeed tau).literalFlowLift_comp t s a
     rw [hcomp]
     have := (hasDerivAt_literalFlowLift h P angularSpeed axialSpeed tau (t + 0) a).comp_const_add
       t 0
