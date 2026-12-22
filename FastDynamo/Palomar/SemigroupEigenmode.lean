@@ -18,8 +18,6 @@ Let `V ∈ H² ∩ L²_σ` with `inductionRHS u ε V = λ V̂`.
   every `t ≥ 0`.  The generator field gives `D ∈ L²_σ` with `D̂ = inductionRHS u ε V = λ V̂`, so
   `D = λ V`; the semigroup law turns this into the right derivative `λ S t V` of `t ↦ S t V` at
   every `t ≥ 0`, and `e^{-tλ} S t V` has right derivative `0`, hence is constant.
-* **Growth** (`exp_mul_le_norm_of_eigenmode`).  If `V ≠ 0` and `γ₀ ≤ Re λ`, then
-  `e^{γ₀ t} ≤ ‖S t‖` for every `t ≥ 0`.
 * **Conjugation** (`conjL2`).  Coordinatewise complex conjugation on `L2` is conjugate-linear,
   acts on Fourier coefficients by `(conj B)ᵢ^(m) = conj (B̂ᵢ(-m))`
   (`mFourierCoeff_conjL2`), preserves `L²_σ`, `H²` and the norm, and, since `u` is real, maps an
@@ -31,9 +29,8 @@ Let `V ∈ H² ∩ L²_σ` with `inductionRHS u ε V = λ V̂`.
   `m₃ = K ≠ 0`, the datum `B_in = Re V` is non-zero, lies in `H² ∩ L²_σ`, and its orbit under any
   `S` with `IsInductionSemigroup u ε S` is `Re (e^{tλ} V)`, of norm `e^{t Re λ} ‖B_in‖`.
 
-The growth clause (`forall_exp_mul_le_norm_of_eigenmode`) and the inner block of the eigenmode
-clause (`exists_realPart_eigenmode`) have exactly the shape of the corresponding parts of the
-Challenge statement; `eigenmode_clauses` combines them.
+`exists_realPart_eigenmode` has the shape of the inner block of the eigenmode clause of the
+Challenge statement.
 -/
 
 @[expose] public section
@@ -118,21 +115,6 @@ theorem isInductionSemigroup_apply_eigenmode (hS : IsInductionSemigroup u ε S)
   calc S t V = Complex.exp (t * lam) • (Complex.exp (-((t : ℂ) * lam)) • S t V) := by
         rw [smul_smul, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_smul]
     _ = Complex.exp (t * lam) • V := by rw [hconst]
-
-/-- **A1, growth.**  If an induction semigroup has a non-zero eigenmode `V ∈ H² ∩ L²_σ` with
-eigenvalue `λ` and `γ₀ ≤ Re λ`, then `e^{γ₀ t} ≤ ‖S t‖` for every `t ≥ 0`. -/
-theorem exp_mul_le_norm_of_eigenmode (hS : IsInductionSemigroup u ε S) {lam : ℂ} {V : L2σ}
-    (hV : V ≠ 0) (hH2 : MemH2 ⇑(V : L2))
-    (heig : ∀ m i, inductionRHS u ε ⇑(V : L2) m i =
-      lam * mFourierCoeff (fun x ↦ (V : L2) x i) m) {γ₀ : ℝ} (hγ : γ₀ ≤ lam.re) (t : ℝ≥0) :
-    Real.exp (γ₀ * t) ≤ ‖S t‖ := by
-  have hVpos : 0 < ‖V‖ := norm_pos_iff.2 hV
-  have h := (S t).le_opNorm V
-  rw [isInductionSemigroup_apply_eigenmode hS hH2 heig t, norm_smul, Complex.norm_exp,
-    Complex.re_ofReal_mul] at h
-  refine le_trans ?_ (le_of_mul_le_mul_right h hVpos)
-  rw [mul_comm (t : ℝ)]
-  exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hγ t.2)
 
 end Orbit
 
@@ -370,32 +352,6 @@ theorem exists_realPart_eigenmode {K : ℤ} {lam : ℂ} {V : L2σ} (hK : K ≠ 0
       norm_sq_re3L2 hK hsupp', mul_pow, hnorm, norm_smul, Complex.norm_exp,
       Complex.re_ofReal_mul, Submodule.norm_coe]
     ring
-
-/-- **A1, the growth clause.**  If `V ∈ H² ∩ L²_σ` is a non-zero eigenmode,
-`inductionRHS u ε V = λ V̂`, with `γ₀ ≤ Re λ`, then every induction semigroup satisfies
-`e^{γ₀ t} ≤ ‖S t‖` for all `t ≥ 0`.  This is the growth clause of the Challenge statement. -/
-theorem forall_exp_mul_le_norm_of_eigenmode {lam : ℂ} {V : L2σ} (hV : V ≠ 0)
-    (hH2 : MemH2 ⇑(V : L2))
-    (heig : ∀ m i, inductionRHS u ε ⇑(V : L2) m i =
-      lam * mFourierCoeff (fun x ↦ (V : L2) x i) m) {γ₀ : ℝ} (hγ : γ₀ ≤ lam.re) :
-    ∀ S, IsInductionSemigroup u ε S → ∀ t : ℝ≥0, Real.exp (γ₀ * t) ≤ ‖S t‖ :=
-  fun _ hS t ↦ exp_mul_le_norm_of_eigenmode hS hV hH2 heig hγ t
-
-/-- **A1 and A2 together.**  The growth clause and the inner block of the eigenmode clause of
-the Challenge statement, for an arbitrary velocity, diffusivity and eigenmode. -/
-theorem eigenmode_clauses {K : ℤ} {lam : ℂ} {V : L2σ} {γ₀ : ℝ} (hK : K ≠ 0)
-    (hγ : γ₀ ≤ lam.re) (hV : V ≠ 0) (hH2 : MemH2 ⇑(V : L2))
-    (hsupp : ∀ m i, m 2 ≠ K → mFourierCoeff (fun x ↦ (V : L2) x i) m = 0)
-    (heig : ∀ m i, inductionRHS u ε ⇑(V : L2) m i =
-      lam * mFourierCoeff (fun x ↦ (V : L2) x i) m) :
-    (∀ S, IsInductionSemigroup u ε S → ∀ t : ℝ≥0, Real.exp (γ₀ * t) ≤ ‖S t‖) ∧
-    ∃ Bin : L2σ, Bin ≠ 0 ∧ MemH2 ⇑(Bin : L2) ∧
-      ⇑(Bin : L2) =ᵐ[volume] (fun x ↦ re3 ((V : L2) x)) ∧
-      ∀ S, IsInductionSemigroup u ε S → ∀ t : ℝ≥0,
-        ⇑(S t Bin : L2) =ᵐ[volume] (fun x ↦ re3 (Complex.exp (t * lam) • (V : L2) x)) ∧
-        ‖S t Bin‖ = Real.exp (t * lam.re) * ‖Bin‖ :=
-  ⟨forall_exp_mul_le_norm_of_eigenmode hV hH2 heig hγ,
-    exists_realPart_eigenmode hK hV hH2 hsupp heig⟩
 
 end RealSolution
 

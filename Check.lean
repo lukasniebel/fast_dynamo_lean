@@ -513,11 +513,14 @@ conjunction each such statement abbreviates.
 -- The velocity is Lipschitz and divergence free in the Fourier sense.
 #check FastDynamo.exists_lipschitzWith_mainLiteralVelocity
 #check FastDynamo.isDivergenceFree_mainLiteralVelocity
--- For every ε > 0 an induction semigroup exists; for 0 < ε ≤ ε₀ there is an eigenmode ...
-#check FastDynamo.exists_isInductionSemigroup_mainLiteralVelocity
+-- For every ε > 0 there is exactly one induction semigroup, and for 0 < ε ≤ ε₀ its growth rate
+-- is a real number ≥ γ₀ ...
+#check FastDynamo.isInductionSemigroup_mainLiteralVelocity
+#check FastDynamo.isInductionSemigroup_mainLiteralVelocity_eq
+#check FastDynamo.exists_growthRate_mainLiteralVelocity
+-- ... for 0 < ε ≤ ε₀ there is an eigenmode, which gives the growing real solution.
 #check FastDynamo.exists_eigenmode_mainLiteralVelocity
--- ... which gives, for every induction semigroup, the growth clause and the real solution.
-#check FastDynamo.eigenmode_clauses
+#check FastDynamo.exists_realPart_eigenmode
 -- The flow exists, and every time map of every flow is continuous with zero entropy.
 #check FastDynamo.exists_isFlow_mainLiteralVelocity
 #check FastDynamo.forall_isFlow_mainLiteralVelocity_continuous_coverEntropy

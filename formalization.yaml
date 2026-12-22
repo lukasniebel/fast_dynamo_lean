@@ -21,9 +21,9 @@ project:
     compared theorem is Theorem 1.2 of the paper: there are an autonomous, divergence-free,
     Lipschitz velocity field u on the flat torus T^3 = R^3/Z^3 and constants eps0, gamma0 > 0 such
     that for every magnetic diffusivity 0 < eps <= eps0 the kinematic induction equation dB/dt =
-    curl(u x B) + eps Laplacian(B), div B = 0, has an induction semigroup on the divergence-free
-    fields L^2_sigma whose operator norm is at least exp(gamma0 t) for all t >= 0 (u is a fast
-    dynamo), with an eigenmode exp(2 pi i K x3) b(y) of eigenvalue of real part at least gamma0 and
+    curl(u x B) + eps Laplacian(B), div B = 0, has exactly one induction semigroup on the
+    divergence-free fields L^2_sigma, whose growth rate lim t^-1 log ||S(t)|| exists and is at
+    least gamma0 (u is a fast dynamo), with an eigenmode exp(2 pi i K x3) b(y) of eigenvalue of real part at least gamma0 and
     a real solution of exact growth exp(t Re lambda); while every time map of the particle flow of u
     is continuous and has topological entropy zero, and the ideal (eps = 0) induction equation has
     exactly one solution group, whose operator norm grows subexponentially. The statement in
@@ -149,10 +149,10 @@ status:
   scope: >-
     The compared theorem, FastDynamoChallenge.fast_dynamo_zero_entropy (Challenge.lean, proved in
     Solution.lean), is Theorem 1.2 of the paper in mathlib's terms: the velocity is Lipschitz and
-    divergence free on Fourier coefficients; for every 0 < eps <= eps0 an induction semigroup on
-    L^2_sigma exists and every strongly continuous semigroup whose generator agrees with
-    curl(u x .) + eps Laplacian on H^2 and L^2_sigma has operator norm at least exp(gamma0 t) for all
-    t >= 0; there is an eigenmode supported on the axial frequency K != 0 with eigenvalue of real
+    divergence free on Fourier coefficients; for every 0 < eps <= eps0 there is
+    exactly one strongly continuous semigroup S on L^2_sigma whose generator agrees with
+    curl(u x .) + eps Laplacian on H^2 and L^2_sigma, and its growth rate, the limit of
+    t^-1 log ||S(t)|| as t tends to infinity, exists and is at least gamma0; there is an eigenmode supported on the axial frequency K != 0 with eigenvalue of real
     part at least gamma0, and its real part is a non-zero datum whose orbit is
     Re(exp(t lambda) V) with norm exp(t Re lambda) times the initial norm; the particle flow
     exists and every time map of every flow is continuous with zero cover entropy; the ideal
@@ -203,17 +203,10 @@ fidelity:
     orthogonal complement of the gradients of the Fourier characters, and H^2 is defined by Fourier
     weights: equivalent. (3) The operator curl(u x B) + eps Laplacian(B) is given by its Fourier
     symbol, with the curl in the divergence form sum_j d_j(u_i B_j - u_j B_i): equivalent. (4) The
-    growth rate gamma(u, eps) is not defined. The clause asserts the existence of a strongly
-    continuous semigroup on L^2_sigma whose generator agrees with the operator on H^2 and L^2_sigma,
-    and bounds the operator norm of every such semigroup below by exp(gamma0 t) for all t >= 0. The
-    library proves Lemma A.1 of the paper for velocities independent of x3 (DEVIATIONS.md, CA.1),
-    which covers the velocity of the theorem, and the semigroup it gives is such a semigroup. That
-    it is the only one (a generator has no proper extension that is again a generator) is a standard
-    argument that is not formalised for this notion; the compared theorem asserts existence only,
-    does not use uniqueness, and its clauses hold for every such semigroup. For a strongly
-    continuous semigroup gamma(u, eps) = lim t^-1 log ||S(t)|| = inf_{t>0} t^-1 log ||S(t)||, so the
-    bound is equivalent to gamma(u, eps) >= gamma0 for every 0 < eps <= eps0, the interval on which
-    the paper states the growth clause, and it gives the liminf clause: equivalent. (5) The
+    semigroup exp(t L) is the unique strongly continuous semigroup on L^2_sigma whose generator
+    agrees with the operator on H^2 and L^2_sigma; existence and uniqueness are asserted. The growth
+    clause is the paper's: the limit of t^-1 log ||S(t)|| exists as a real number and is at least
+    gamma0 for every 0 < eps <= eps0; the liminf clause follows and is not stated: equivalent. (5) The
     eigenmode exp(2 pi i K x3) b(y) is expressed as Fourier support on m3 = K; b in H^2 and b != 0
     become V in H^2 and V != 0; the eigen-equation holds in the sense of distributions, on Fourier
     coefficients. (6) "Its solution" is the semigroup orbit for t >= 0; real fields are C^3-valued

@@ -474,24 +474,20 @@ library's results, proved in the product model `T² × T` (A2), are transported 
    `2πi ∑ⱼ mⱼ ((uᵢBⱼ)^(m) − (uⱼBᵢ)^(m)) − 4π²ε|m|² B̂ᵢ(m)` (`inductionRHS`), the divergence form
    `curl(u × B)ᵢ = ∑ⱼ ∂ⱼ(uᵢBⱼ − uⱼBᵢ)` of the curl, so that identities are identities of
    distributions. — equivalent.
-4. `γ(u,ε)` is not defined.  The clause quantifies over every strongly continuous semigroup `S`
-   on `L2σ` whose generator agrees with `L_{ε,u}` on `H² ∩ L²_σ` (`IsInductionSemigroup`: every
-   `B ∈ H² ∩ L²_σ` has a right derivative at `0` with the coefficients of `L_{ε,u}B`), asserts
-   that one exists, and states `e^{γ₀t} ≤ ‖S(t)‖` for every `t ≥ 0`.  The library proves Lemma
-   A.1 for velocities independent of `x₃` (CA.1), which covers the velocity of the theorem, and
-   the semigroup it gives, transported to `L2σ`, is such an `S`
-   (`isInductionSemigroup_mainLiteralVelocity`).  That it is the only one — `L_{ε,u}` with
-   domain `H² ∩ L²_σ` is a generator, and a generator has no proper extension that is again a
-   generator — is a standard argument that is not formalised for this notion; the compared
-   theorem does not use it, and its clauses hold for every such `S`.  For a `C₀`-semigroup,
-   `γ = lim_{t→∞} t⁻¹ log ‖S(t)‖ = inf_{t>0} t⁻¹ log ‖S(t)‖` (for the library's semigroups:
-   `growthBound_eq_iInf`), so `e^{γ₀t} ≤ ‖S(t)‖` for every `t ≥ 0` is equivalent to
-   `γ(u,ε) ≥ γ₀`, and it gives the `liminf`. — equivalent.
+4. `e^{tL_{ε,u}}` is a strongly continuous semigroup `S` on `L2σ` whose generator agrees with
+   `L_{ε,u}` on `H² ∩ L²_σ` (`IsInductionSemigroup`: every `B ∈ H² ∩ L²_σ` has a right derivative
+   at `0` with the coefficients of `L_{ε,u}B`).  The clause asserts that there is exactly one such
+   `S`.  Existence is Lemma A.1 transported to `L2σ` (`isInductionSemigroup_mainLiteralVelocity`);
+   uniqueness holds because `L_{ε,u}` with domain `H² ∩ L²_σ` is a generator, and a generator has
+   no proper extension that is again a generator (`isInductionSemigroup_mainLiteralVelocity_eq`,
+   `StronglyContinuousSemigroup.eq_of_generator_le`).  The growth rate is the paper's: the clause
+   asserts a real number `γ ≥ γ₀` with `t⁻¹ log ‖S(t)‖ → γ` as `t → ∞`.  The `liminf` form
+   follows and is not stated. — equivalent.
 5. The eigenmode `V^ε = e^{2πiK_εx₃} b^ε` with `0 ≠ b^ε ∈ H²(T²;ℂ³)` is a non-zero `V ∈ L2σ` with
    `MemH2 V` whose Fourier coefficients vanish off the plane `m₃ = K`; `L_{ε,u}V = λV` is the
    identity `inductionRHS u ε V = λ V̂` at every frequency, that is, in the sense of
    distributions. — equivalent.
-6. "Its solution" is the orbit `S(t)B_in` for `t ≥ 0`, for every `S` as in item 4 (B6): it is
+6. "Its solution" is the orbit `S(t)B_in` for `t ≥ 0`, with `S` as in item 4 (B6): it is
    `Re(e^{tλ}V)` almost everywhere and has norm `e^{t Re λ}‖B_in‖`.  Real fields are elements of
    `L²(T³;ℂ³)` with real entries: `B_in` is a field of `L2σ` equal almost everywhere to
    `x ↦ Re V(x)` (`re3`). — equivalent.
@@ -514,8 +510,7 @@ library's results, proved in the product model `T² × T` (A2), are transported 
     with `γ₀ ≥ 288` (B11), the independence of `u` of `x₃` and `u ≠ 0` (B1), Remark 1.5 (C1.4),
     Lemma A.1 (Appendix A), Remarks 1.6 and 1.7 (B10, C1.5), Corollary 8.3 (C8.2).
 
-**Effect:** **different form**.  The growth clause is equivalent to the paper's at each
-`0 < ε ≤ ε₀` (item 4); the other items are equivalent readings of the paper's notions.
+**Effect:** **different form**.  Every item is an equivalent reading of the paper's notions.
 
 ---
 

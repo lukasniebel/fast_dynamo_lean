@@ -1193,6 +1193,7 @@ release gate checks that the two agree.
 #print axioms FastDynamo.StronglyContinuousSemigroup.hasDerivWithinAt_apply
 #print axioms FastDynamo.StronglyContinuousSemigroup.dense_generator_domain
 #print axioms FastDynamo.StronglyContinuousSemigroup.apply_eq_cexp_smul_of_generator_eq_smul
+#print axioms FastDynamo.StronglyContinuousSemigroup.eq_of_generator_le
 #print axioms FastDynamo.StronglyContinuousSemigroup.ext_of_generator_eq
 #print axioms FastDynamo.StronglyContinuousSemigroup.mem_generator_restrict_domain_iff
 #print axioms FastDynamo.StronglyContinuousSemigroup.generator_restrict_apply
@@ -1419,14 +1420,14 @@ release gate checks that the two agree.
 #print axioms FastDynamo.inductionRHS_eq_of_productL2ToHMinus2_eq
 #print axioms FastDynamo.challengeInductionSemigroup
 #print axioms FastDynamo.isInductionSemigroup_mainLiteralVelocity
-#print axioms FastDynamo.exists_isInductionSemigroup_mainLiteralVelocity
+#print axioms FastDynamo.eq_challengeInductionSemigroup_of_isInductionSemigroup
+#print axioms FastDynamo.isInductionSemigroup_mainLiteralVelocity_eq
+#print axioms FastDynamo.exists_growthRate_mainLiteralVelocity
 #print axioms FastDynamo.mainLiteralEigenmode_clauses
 #print axioms FastDynamo.exists_eigenmode_mainLiteralVelocity
 -- Eigenmodes of an arbitrary induction semigroup: the orbit, growth, the real solution.
 #print axioms FastDynamo.isInductionSemigroup_apply_eigenmode
-#print axioms FastDynamo.forall_exp_mul_le_norm_of_eigenmode
 #print axioms FastDynamo.exists_realPart_eigenmode
-#print axioms FastDynamo.eigenmode_clauses
 -- The ideal solution group: the Fourier symbol, existence, uniqueness, the rate.
 #print axioms FastDynamo.mFourierCoeff_literalStretchL2_sub_eq_inductionRHS
 #print axioms FastDynamo.challengeIdealGroup

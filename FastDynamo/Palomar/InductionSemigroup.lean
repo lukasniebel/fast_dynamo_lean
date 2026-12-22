@@ -3,6 +3,7 @@ module
 public import FastDynamo.Palomar.InductionSymbol
 public import FastDynamo.Palomar.H2Dictionary
 public import FastDynamo.Palomar.Solenoidal
+public import FastDynamo.Dynamics.Assembly.MainGrowthRateLimit
 
 /-!
 # The induction semigroup of the Challenge statement
@@ -35,7 +36,13 @@ right difference quotient `h⁻¹ (S(h) Bₕ − Bₕ)` converges to `G Bₕ` as
 * `exists_hasDerivWithinAt_challengeInductionSemigroup` — the generator clause.
 * `isInductionSemigroup_challengeInductionSemigroup` — **G** for a divergence-free velocity of the
   library's class, read on `T3` through a pointwise representative.
-* `exists_isInductionSemigroup_mainLiteralVelocity` — **G** at the main theorem's velocity.
+* `eq_challengeInductionSemigroup_of_isInductionSemigroup` — it is the only one.  The domain of
+  the generator of `challengeInductionSemigroup` is `H² ∩ L²_σ`, so the generator of any other
+  induction semigroup extends it, and a generator has no proper extension that is again a
+  generator (`StronglyContinuousSemigroup.eq_of_generator_le`).
+* `isInductionSemigroup_mainLiteralVelocity`, `isInductionSemigroup_mainLiteralVelocity_eq`,
+  `exists_growthRate_mainLiteralVelocity` — existence, uniqueness and the growth rate at the main
+  theorem's velocity.
 -/
 
 @[expose] public section
@@ -123,6 +130,63 @@ theorem isInductionSemigroup_challengeInductionSemigroup {v : TransverseTorus �
   continuous B := (challengeInductionSemigroup u hu hε).strong_continuous' B
   generator B hB := exists_hasDerivWithinAt_challengeInductionSemigroup u hu hε hv B hB
 
+/-- The domain of the generator of `challengeInductionSemigroup` consists of `H²` fields. -/
+theorem memH2_of_mem_generator_challengeInductionSemigroup_domain {B : L2σ}
+    (hB : B ∈ (challengeInductionSemigroup u hu hε).generator.domain) : MemH2 ⇑(B : L2) := by
+  obtain ⟨D, hD⟩ := hB
+  have hmem : productSolenoidalEquivL2σ.symm B ∈
+      (solenoidalInductionSemigroup u hu hε).generator.domain := by
+    refine ⟨productSolenoidalEquivL2σ.symm D,
+      ((productSolenoidalEquivL2σ.symm.continuous.tendsto _).comp hD).congr fun h ↦ ?_⟩
+    simp only [Function.comp_apply, StronglyContinuousSemigroup.diffQuotient, map_smul, map_sub,
+      challengeInductionSemigroup_apply, LinearIsometryEquiv.symm_apply_apply]
+  obtain ⟨Bh, hBh⟩ := (mem_generator_solenoidalInductionSemigroup_domain_iff u hu hε _).1 hmem
+  refine (memH2_iff_exists_productH2 (B : L2)).2 ⟨Bh, ?_⟩
+  rw [hBh, ← coe_productSolenoidalEquivL2σ, LinearIsometryEquiv.apply_symm_apply]
+
+/-- **The induction semigroup is unique.**  Every induction semigroup of the Challenge statement
+for `literalVelocity v` and `ε > 0` is `challengeInductionSemigroup u hu hε`: its generator
+extends the generator of the latter, whose domain is `H² ∩ L²_σ`. -/
+theorem eq_challengeInductionSemigroup_of_isInductionSemigroup {v : TransverseTorus → R3}
+    (hv : (transverseW1InfValue u : TransverseTorus → R3) =ᵐ[transverseMeasure] v)
+    {S : ℝ≥0 → L2σ →L[ℂ] L2σ} (hS : IsInductionSemigroup (literalVelocity v) ε S) :
+    S = (challengeInductionSemigroup u hu hε).operator := by
+  let T : StronglyContinuousSemigroup L2σ :=
+    { operator := S
+      operator_zero' := hS.map_zero
+      operator_add' := hS.map_add
+      strong_continuous' := hS.continuous }
+  -- the right derivative at `0` of an orbit, read in `L2`, is the limit of the quotient in `L2σ`
+  have hquot : ∀ (R : StronglyContinuousSemigroup L2σ) (B D : L2σ),
+      HasDerivWithinAt (fun t : ℝ ↦ (R t.toNNReal B : L2)) (D : L2) (Set.Ici 0) 0 →
+        Tendsto (R.diffQuotient B) (𝓝[>] (0 : ℝ)) (𝓝 D) := by
+    intro R B D h
+    rw [← hasDerivWithinAt_Ioi_iff_Ici, hasDerivWithinAt_iff_tendsto_slope' (by simp)] at h
+    rw [tendsto_subtype_rng]
+    refine h.congr fun r ↦ ?_
+    simp only [slope_def_module, StronglyContinuousSemigroup.diffQuotient, Submodule.coe_smul,
+      Submodule.coe_sub, Real.toNNReal_zero, StronglyContinuousSemigroup.apply_zero, sub_zero,
+      RCLike.real_smul_eq_coe_smul (K := ℂ), map_inv₀, Complex.coe_algebraMap]
+  have hle : (challengeInductionSemigroup u hu hε).generator ≤ T.generator := by
+    have key : ∀ x : (challengeInductionSemigroup u hu hε).generator.domain,
+        Tendsto (T.diffQuotient (x : L2σ)) (𝓝[>] (0 : ℝ))
+          (𝓝 ((challengeInductionSemigroup u hu hε).generator x)) := by
+      intro x
+      have hH2 := memH2_of_mem_generator_challengeInductionSemigroup_domain u hu hε x.2
+      obtain ⟨D, hD, hDc⟩ := hS.generator x hH2
+      obtain ⟨D', hD', hDc'⟩ :=
+        exists_hasDerivWithinAt_challengeInductionSemigroup u hu hε hv x hH2
+      have hDD' : D = D' := Subtype.ext (l2_ext_mFourierCoeff fun m i ↦ by
+        rw [hDc m i, hDc' m i])
+      rw [((challengeInductionSemigroup u hu hε).generator_eq_iff x D').2 (hquot _ _ _ hD'),
+        ← hDD']
+      exact hquot T _ _ hD
+    refine ⟨fun x hx ↦ ⟨_, key ⟨x, hx⟩⟩, fun x y hxy ↦ ?_⟩
+    refine ((T.generator_eq_iff y _).2 ?_).symm
+    rw [← hxy]
+    exact key x
+  rw [StronglyContinuousSemigroup.eq_of_generator_le hle]
+
 end General
 
 /-- **G at the main theorem's velocity.**  The library's induction semigroup at `mainVelocity`,
@@ -135,11 +199,28 @@ theorem isInductionSemigroup_mainLiteralVelocity {ε : ℝ} (hε : 0 < ε) :
   isInductionSemigroup_challengeInductionSemigroup mainVelocity
     mainVelocity_isTransverseDivergenceFree hε transverseW1InfValue_mainVelocity_ae
 
-/-- **G.**  For every diffusivity `ε > 0` the induction semigroup of the main theorem's velocity
-exists on the Challenge's `L²_σ`. -/
-theorem exists_isInductionSemigroup_mainLiteralVelocity {ε : ℝ} (hε : 0 < ε) :
-    ∃ S, IsInductionSemigroup mainLiteralVelocity ε S :=
-  ⟨_, isInductionSemigroup_mainLiteralVelocity hε⟩
+/-- **Uniqueness at the main theorem's velocity.**  For every `ε > 0` the semigroup of
+`isInductionSemigroup_mainLiteralVelocity` is the only induction semigroup of the Challenge
+statement for `mainLiteralVelocity`. -/
+theorem isInductionSemigroup_mainLiteralVelocity_eq {ε : ℝ} (hε : 0 < ε)
+    {S : ℝ≥0 → L2σ →L[ℂ] L2σ} (hS : IsInductionSemigroup mainLiteralVelocity ε S) :
+    S = (challengeInductionSemigroup mainVelocity mainVelocity_isTransverseDivergenceFree
+      hε).operator :=
+  eq_challengeInductionSemigroup_of_isInductionSemigroup mainVelocity
+    mainVelocity_isTransverseDivergenceFree hε transverseW1InfValue_mainVelocity_ae hS
+
+/-- **The growth rate at the main theorem's velocity.**  For `0 < ε ≤ mainEps0` the limit
+`lim_{t→∞} t⁻¹ log ‖e^{t L_{ε,u}}‖` on the Challenge's `L²_σ` exists as a real number and is at
+least `mainGrowthFloor`: it is `mainGrowthFloor_le_gamma_lim`, the operator norms being those of
+`literalInductionSemigroup`. -/
+theorem exists_growthRate_mainLiteralVelocity {ε : ℝ} (hε : 0 < ε) (hε₀ : ε ≤ mainEps0) :
+    ∃ γ : ℝ, mainGrowthFloor ≤ γ ∧
+      Tendsto (fun t : ℝ≥0 ↦ (t : ℝ)⁻¹ * Real.log ‖(challengeInductionSemigroup mainVelocity
+        mainVelocity_isTransverseDivergenceFree hε).operator t‖) atTop (𝓝 γ) := by
+  obtain ⟨γ, hγ, -, -, hlim⟩ := mainGrowthFloor_le_gamma_lim hε hε₀
+  refine ⟨γ, hγ, (hlim.comp (NNReal.tendsto_coe_atTop.2 tendsto_id)).congr fun t ↦ ?_⟩
+  simp only [Function.comp_apply, id_eq, Real.toNNReal_coe]
+  rw [norm_challengeInductionSemigroup]
 
 end
 

@@ -191,12 +191,13 @@ classification, production process, review and the differences from the paper in
 `u : T³ → ℝ³` on `T³ = ℝ³/ℤ³` and constants `ε₀, γ₀ > 0` such that, for every diffusivity
 `0 < ε ≤ ε₀`:
 
-- a strongly continuous semigroup `S` on `L²_σ` whose generator agrees with
-  `L_{ε,u} = curl(u × ·) + εΔ` on `H² ∩ L²_σ` exists, and every such semigroup satisfies
-  `‖S(t)‖ ≥ e^{γ₀t}` for all `t ≥ 0` (so `u` is a fast dynamo);
+- there is exactly one strongly continuous semigroup `S` on `L²_σ` whose generator agrees with
+  `L_{ε,u} = curl(u × ·) + εΔ` on `H² ∩ L²_σ`, and its growth rate
+  `γ(u,ε) = lim_{t→∞} t⁻¹ log ‖S(t)‖` exists and satisfies `γ(u,ε) ≥ γ₀` (so `u` is a fast
+  dynamo);
 - there are `K ≠ 0`, `λ` with `Re λ ≥ γ₀` and a non-zero `V ∈ H² ∩ L²_σ` whose Fourier
   coefficients vanish off `m₃ = K` (that is, `V = e^{2πiKx₃} b(y)`), with `L_{ε,u}V = λV`;
-- the real datum `B_in = Re V` lies in `H² ∩ L²_σ` and is non-zero, and for every such semigroup
+- the real datum `B_in = Re V` lies in `H² ∩ L²_σ` and is non-zero, and
   `S(t)B_in = Re(e^{tλ}V)` and `‖S(t)B_in‖ = e^{t Re λ}‖B_in‖` for `t ≥ 0`;
 
 and moreover the particle flow `Φ` of `u` exists, and every time map of every particle flow is
@@ -212,15 +213,9 @@ one solution group `𝒯₀` on `L²_σ`, and `t⁻¹ log ‖𝒯₀(t)‖ → 0
    defined by Fourier weights — equivalent.
 3. `L_{ε,u}` is given by its Fourier symbol, with the curl in the divergence form
    `curl(u × B)ᵢ = ∑ⱼ ∂ⱼ(uᵢBⱼ − uⱼBᵢ)` — equivalent.
-4. `γ(u,ε)` is not defined: the clause asserts a semigroup whose generator agrees with `L_{ε,u}`
-   on `H² ∩ L²_σ` and bounds `‖S(t)‖ ≥ e^{γ₀t}` for every such semigroup and every `t ≥ 0`. The
-   library proves Lemma A.1 for velocities independent of `x₃` (DEVIATIONS.md, CA.1), which
-   covers the velocity of the theorem, and the semigroup `e^{tL_{ε,u}}` it gives is such a
-   semigroup. That it is the only one (a generator has no proper extension that is again a
-   generator) is a standard argument that is not formalised for this notion; the compared
-   theorem does not use it, and its clauses hold for every such semigroup. Since
-   `γ(u,ε) = inf_{t>0} t⁻¹ log ‖e^{tL_{ε,u}}‖` for a `C₀`-semigroup, the bound is equivalent to
-   `γ(u,ε) ≥ γ₀`, and it gives the `liminf` clause — equivalent.
+4. `e^{tL_{ε,u}}` is the unique strongly continuous semigroup on `L²_σ` whose generator agrees with
+   `L_{ε,u}` on `H² ∩ L²_σ`; existence and uniqueness are asserted, and the growth clause is the
+   paper's, `lim_{t→∞} t⁻¹ log ‖e^{tL_{ε,u}}‖ ≥ γ₀` — equivalent.
 5. The eigenmode is given by its Fourier support on `m₃ = K`; `b ≠ 0`, `b ∈ H²` become `V ≠ 0`,
    `V ∈ H²`; the eigen-equation holds in the sense of distributions.
 6. "Its solution" is the semigroup orbit for `t ≥ 0`; real fields are `ℂ³`-valued with real
