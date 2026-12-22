@@ -20,11 +20,24 @@ the $\Hs^2$ norm, so the resolvent is compact; analyticity makes the semigroup i
 compact, which gives the spectral mapping theorem and the equality of the growth bound with
 the spectral bound; and $0\in\sigma(L_{\eps,u})$, together with the finiteness of the
 spectrum in any right half-plane, makes the spectral supremum a maximum.  The formalisation
-proves every one of these statements (Lemma~\ref{lem:semigroup-spectral-growth},
-\texttt{SemigroupSpectralGrowth}), along a different route.  Mathlib has no
-$\C_0$-semigroup theory, so the development builds what it needs from scratch.
+proves every one of these statements along this route (Lemma~\ref{lem:semigroup-spectral-growth},
+\texttt{InductionSpectralGrowth}).  Mathlib has no $\C_0$-semigroup theory, so the cited
+theorems are proved here as well, in the cases that occur.
 \begin{itemize}
-  \item \emph{Generation} (Sections~\ref{sec:dynamics:hille-yosida}
+  \item \emph{Lemma~A.1} (Section~\ref{sec:dynamics:analytic}).  A densely defined sectorial
+    operator generates an analytic semigroup, and stays sectorial under an infinitesimally bounded
+    perturbation (Theorem~\ref{thm:dynamics:analytic-generation}, [Engel--Nagel, Theorems II.4.6
+    and III.2.10]); $\eps\Delta$ is sectorial on $\Lp^2_\sigma$ and $\curl(u\times\cdot)$ is
+    infinitesimally $\eps\Delta$-bounded for every $u\in\W^{1,\infty}(\T^3;\R^3)$
+    (Lemma~\ref{lem:dynamics:relative-bound}), so $L_{\eps,u}$ generates an analytic semigroup
+    (Theorem~\ref{thm:dynamics:perturbation-generation}); its resolvent is compact because
+    $\Hs^2\hookrightarrow\Lp^2$ is (Lemma~\ref{lem:dynamics:compact-embedding}); an analytic
+    semigroup with compact resolvent is immediately compact
+    (Lemma~\ref{lem:dynamics:immediate-compactness}), satisfies the spectral mapping theorem, has
+    the spectral bound as growth bound (Theorem~\ref{thm:dynamics:spectral-mapping}), and its
+    generator has finitely many spectral points in every right half-plane
+    (Lemma~\ref{lem:dynamics:finite-half-plane}).
+  \item \emph{The semigroup of $\gamma(u,\eps)$} (Sections~\ref{sec:dynamics:hille-yosida}
     to~\ref{sec:dynamics:solenoidal}).  A resolvent estimate $\norm{R(r)}\leq(r-M)^{-1}$ on a
     real ray (Definition~\ref{def:dynamics:hille-yosida-ray}) drives a Yosida approximation
     scheme whose limit is a strongly continuous semigroup
@@ -50,23 +63,10 @@ $\C_0$-semigroup theory, so the development builds what it needs from scratch.
     $\Hs^2\cap\Lp^2_\sigma$, which determines the semigroup
     (Theorem~\ref{thm:dynamics:solenoidal-generator}).  So the semigroup whose growth bound is
     the Lean value of $\gamma(u,\eps)$ (Definition~\ref{def:main:growth-rate},
-    \texttt{FastDynamo.gamma}) is the paper's $\e^{tL_{\eps,u}}$.
-  \item \emph{Analyticity, compactness, spectral mapping} (Section~\ref{sec:dynamics:analytic}).
-    A sector condition on the numerical range of $\mathcal A_\eps$
-    (Lemma~\ref{lem:dynamics:sectorial}) passes to the Yosida approximants in complex time and
-    makes the semigroup analytic of angle $\pi/4$
-    (Theorem~\ref{thm:dynamics:analytic-generation}); the resolvent factors through the compact
-    embedding $\Hs^2\hookrightarrow\Lp^2$ (Lemma~\ref{lem:dynamics:compact-embedding}); an
-    analytic semigroup with compact resolvent is immediately compact
-    (Lemma~\ref{lem:dynamics:immediate-compactness}); and for such semigroups a direct
-    point-spectrum argument gives the spectral mapping theorem and the equality of the growth
-    bound with the spectral bound, attained at an eigenvalue
-    (Theorem~\ref{thm:dynamics:spectral-mapping}).  Mean conservation gives
-    $0\in\sigma(L_{\eps,u})$ and $\norm{\e^{tL_{\eps,u}}}\geq1$
-    (Lemma~\ref{lem:dynamics:mean-conservation}), and the growth bound of every
-    $\C_0$-semigroup is a limit (Lemma~\ref{lem:dynamics:growth-bound-limit}).
-    Theorem~\ref{thm:dynamics:induction-spectrum} collects the instances at the induction
-    semigroup.
+    \texttt{FastDynamo.gamma}) is the semigroup $\e^{tL_{\eps,u}}$ of Lemma~A.1
+    (Theorem~\ref{thm:dynamics:induction-spectrum}).  Mean conservation gives
+    $\norm{\e^{tL_{\eps,u}}}\geq1$ (Lemma~\ref{lem:dynamics:mean-conservation}), and the growth
+    bound of every $\C_0$-semigroup is a limit (Lemma~\ref{lem:dynamics:growth-bound-limit}).
   \item \emph{Solutions} (Section~\ref{sec:dynamics:solutions}).  The energy identity
     \texttt{eq:energy-competition} (Lemma~\ref{lem:dynamics:energy-identity}), and uniqueness
     of strong solutions of the curl-form induction equation, which identifies every solution
@@ -103,7 +103,8 @@ the same accounting on the Lean side.
 
 \begin{lemma}[Semigroup generation and spectral growth]
   \label{lem:semigroup-spectral-growth}
-  \lean{FastDynamo.SemigroupSpectralGrowth, FastDynamo.semigroupSpectralGrowth_holds}
+  \lean{FastDynamo.InductionSpectralGrowth, FastDynamo.inductionSpectralGrowth_holds,
+    FastDynamo.SemigroupSpectralGrowth, FastDynamo.semigroupSpectralGrowth_holds}
   \leanok
   \uses{def:main:induction-operator, def:main:growth-rate, def:dynamics:generator,
     def:dynamics:analytic-semigroup}
@@ -131,53 +132,50 @@ the same accounting on the Lean side.
 
 The paper states the lemma in two paragraphs, the second with the two displays; the
 enumeration into items (1)--(3) is the blueprint's, for reference.  The Lean statement is the
-structure \texttt{SemigroupSpectralGrowth u hu h$\eps$}, proved for every divergence-free
-transverse velocity and every $\eps>0$ by \texttt{semigroupSpectralGrowth\_holds}
-(\texttt{FastDynamo/Dynamics/Assembly/SemigroupSpectralGrowth.lean}).  Its fields, in order:
-\texttt{generator\_eq}, \texttt{generator\_curlForm}, \texttt{generator\_unique} and
+structure \texttt{InductionSpectralGrowth u h$\eps$}, proved for every velocity
+$u\in\W^{1,\infty}(\T^3;\R^3)$ (\texttt{ProductRealW1Inf}) and every $\eps>0$ by
+\texttt{inductionSpectralGrowth\_holds}
+(\texttt{FastDynamo/Dynamics/Assembly/InductionSpectralGrowth.lean}).  Its fields, in order:
+\texttt{generator\_eq}, \texttt{operator\_curlForm}, \texttt{generator\_unique} and
 \texttt{analytic} (item~(1)); \texttt{resolventSet\_nonempty},
 \texttt{isCompactOperator\_resolvent}, \texttt{isCompactOperator\_semigroup} and
-\texttt{spectralMapping} (item~(2)); \texttt{gamma\_tendsto} (the limit
+\texttt{spectralMapping} (item~(2)); \texttt{growthBound\_tendsto} (the limit
 \texttt{eq:semigroup-growth-rate} exists and is a real number, as §1.1 of the paper states);
-\texttt{gamma\_eq\_iSup} ($\gamma(u,\eps)$ is the supremum);
-\texttt{zero\_mem\_spectrum}; and \texttt{exists\_eigenvalue\_re\_eq\_gamma} (the supremum is
-attained, at an eigenvalue with an eigenvector, as §1.1 of the paper states);
-\texttt{gamma\_eq\_iSup} and \texttt{exists\_eigenvalue\_re\_eq\_gamma} together are
-\eqref{eq:dynamics:growth-rate-spectral-bound}.  It differs from the paper's
-statement as follows.
+\texttt{growthBound\_eq\_iSup} (the growth bound is the supremum);
+\texttt{zero\_mem\_spectrum}; \texttt{finite\_spectrum\_re\_ge} (finitely many spectral points in
+every right half-plane); and \texttt{exists\_eigenvalue\_re\_eq\_growthBound} (the supremum is
+attained, at an eigenvalue with an eigenvector, as §1.1 of the paper states).  For the axially
+independent velocities, for which \texttt{gamma} is defined, the structure
+\texttt{SemigroupSpectralGrowth} (\texttt{semigroupSpectralGrowth\_holds}) states the same
+clauses with $\gamma(u,\eps)$ in place of the growth bound: it is the special case
+\texttt{ProductRealW1Inf.ofTransverse u} (Theorem~\ref{thm:dynamics:induction-spectrum}).  The
+Lean statement differs from the paper's as follows.
 \begin{itemize}
-  \item \emph{Model.}  The torus is the product $\T^2\times\T$, the state space is the
-    Fourier-defined $\Lp^2_\sigma$ of that model (\texttt{productSolenoidalSubspace}), and the
-    velocity is axially independent (\texttt{TransverseRealW1Inf}), as everywhere in this
-    blueprint.  The clauses are stated for the semigroup \texttt{solenoidalInductionSemigroup}
-    on the product model; \texttt{gamma} is the growth bound of its isometric transport to the
-    literal three-torus, which has the same operator norms and the same growth bound
-    (\texttt{growthBound\_literalInductionSemigroup}).
-  \item \emph{The operator.}  The generator is \texttt{solenoidalInductionOperator}: domain
-    the divergence-free $\Hs^2$ fields, values the auxiliary action $\mathcal A_\eps B$ of
-    Definition~\ref{def:main:induction-operator}, which lies in $\Lp^2_\sigma$.  On that
-    domain the action is the curl form: its image in the Fourier model of $\Hs^{-2}$ is
-    $\curl(u\times B)+\eps\Delta B$ (\texttt{generator\_curlForm}), and the embedding of
-    $\Lp^2$ into that model is injective.  This is an equivalent formulation of the paper's
-    operator.
-  \item \emph{Analyticity} is \texttt{IsAnalyticSemigroup} with the explicit angle $\pi/4$
-    (Definition~\ref{def:dynamics:analytic-semigroup}); the paper names no angle.  The
-    spectrum is \texttt{LinearPMap.spectrum}, the complement of the set of $z$ at which
-    $z-L$ has a bounded two-sided inverse (Definition~\ref{def:dynamics:generator}).
-  \item \emph{Additional clauses.}  \texttt{generator\_unique} (every $\C_0$-semigroup on
-    $\Lp^2_\sigma$ with this generator is this one), \texttt{resolventSet\_nonempty} and
-    \texttt{zero\_mem\_spectrum} are not in the paper's statement; the last is a step of the
-    paper's proof.  Attainment is stated with an eigenvector.
+  \item \emph{Model.}  The torus is the product $\T^2\times\T$ and the state space is the
+    Fourier-defined $\Lp^2_\sigma$ of that model (\texttt{productSolenoidalSubspace}); the
+    clauses are stated for the semigroup on the product model.  \texttt{gamma} is the growth bound
+    of its isometric transport to the literal three-torus, which has the same operator norms and
+    the same growth bound (\texttt{growthBound\_literalInductionSemigroup}).
+  \item \emph{Velocities.}  The clauses do not assume $\Div u=0$.
+  \item \emph{Analyticity} is \texttt{IsAnalyticSemigroup}
+    (Definition~\ref{def:dynamics:analytic-semigroup}), of every angle $\delta<\pi/2$; the paper
+    names no angle.  The spectrum is \texttt{LinearPMap.spectrum}, the complement of the set of $z$
+    at which $z-L$ has a bounded two-sided inverse (Definition~\ref{def:dynamics:generator}).
+  \item \emph{Additional clauses.}  \texttt{operator\_curlForm} (in the Fourier model of
+    $\Hs^{-2}$ the operator is $\eps\Delta B+\curl(u\times B)$), \texttt{generator\_unique} (every
+    $\C_0$-semigroup on $\Lp^2_\sigma$ with this generator is this one),
+    \texttt{resolventSet\_nonempty}, \texttt{zero\_mem\_spectrum} and
+    \texttt{finite\_spectrum\_re\_ge} are not in the paper's statement; the last two are steps of
+    the paper's proof.  Attainment is stated with an eigenvector.
 \end{itemize}
-The route differs from the paper's at every step; the proof below gives both.
 
 \begin{proof}
   \leanok
-  \uses{def:main:induction-operator, def:main:growth-rate,
-    thm:dynamics:product-semigroup, thm:dynamics:solenoidal-semigroup,
-    thm:dynamics:solenoidal-generator, thm:dynamics:induction-spectrum,
-    lem:dynamics:growth-bound-limit, lem:dynamics:mean-conservation}
-  \emph{The paper's proof.}  Work on $\Lp^2_\sigma $ throughout.  The operator $\eps\Delta $
+  \uses{lem:dynamics:relative-bound, thm:dynamics:perturbation-generation,
+    lem:dynamics:compact-embedding, lem:dynamics:immediate-compactness,
+    thm:dynamics:spectral-mapping, lem:dynamics:finite-half-plane,
+    lem:dynamics:growth-bound-limit, thm:dynamics:induction-spectrum}
+  Work on $\Lp^2_\sigma $ throughout.  The operator $\eps\Delta $
   with domain $\Hs^2\cap\Lp^2_\sigma $ generates an analytic semigroup there by its Fourier
   representation, and $C_uB=\curl(u\times B) $ belongs to $\Lp^2_\sigma $ for every
   $B\in\Hs^2\cap\Lp^2_\sigma $.  For every $\eta>0 $, interpolation gives
@@ -197,30 +195,14 @@ The route differs from the paper's at every step; the proof below gives both.
   non-zero constant fields, so $L_{\eps,u} $ is not surjective and $0\in\sigma(L_{\eps,u}) $.
   By [Engel--Nagel, Corollary V.3.2] only finitely many spectral points lie in any fixed
   right half-plane; applied to $\{\re z\geq0\} $, this makes the spectral supremum a maximum.
-  The paper's proof notes in addition that the limit in \texttt{eq:semigroup-growth-rate} is
-  this growth bound.
+  The limit in \texttt{eq:semigroup-growth-rate} is this growth bound.
 
-  \emph{The Lean proof.}  Item~(1): the semigroup is generated on all of
-  $\Lp^2(\T^3;\CC^3)$ by the auxiliary operator through the Hille--Yosida theorem
-  (Theorem~\ref{thm:dynamics:product-semigroup}) and restricted to the invariant closed
-  subspace $\Lp^2_\sigma$ (Theorem~\ref{thm:dynamics:solenoidal-semigroup}); its generator is
-  identified with $L_{\eps,u}$ on $\Hs^2\cap\Lp^2_\sigma$ and determines it
-  (Theorem~\ref{thm:dynamics:solenoidal-generator}); analyticity comes from a sector condition
-  on the numerical range through the Yosida approximants in complex time, not from
-  [Engel--Nagel, Theorem III.2.10] (Theorem~\ref{thm:dynamics:analytic-generation}).
-  Item~(2): the resolvent factors through the compact embedding, as in the paper;
-  compactness of $\e^{tL_{\eps,u}}$ for $t>0$ is proved from analyticity directly
-  (Lemma~\ref{lem:dynamics:immediate-compactness}), where the paper cites
-  [Engel--Nagel, Theorem II.4.29]; and the spectral mapping theorem is proved by a direct
-  point-spectrum argument (Theorem~\ref{thm:dynamics:spectral-mapping}), where the paper cites
-  [Engel--Nagel, Corollaries IV.3.11 and IV.3.12].  Item~(3): the same point-spectrum argument,
-  with Gelfand's formula for $\e^{L_{\eps,u}}$ in place of [Engel--Nagel, Corollary V.3.2],
-  gives the growth bound as the spectral bound, attained at an eigenvalue; the spectrum is
-  non-empty because $0\in\sigma(L_{\eps,u})$, which is the paper's mean argument
-  (Lemma~\ref{lem:dynamics:mean-conservation}).  The limit is
-  Lemma~\ref{lem:dynamics:growth-bound-limit}, and it is a real number because
-  $\norm{\e^{tL_{\eps,u}}}\geq1$ (Lemma~\ref{lem:dynamics:mean-conservation}).  The instances
-  at the induction semigroup are Theorem~\ref{thm:dynamics:induction-spectrum}.
+  In Lean these steps are Lemma~\ref{lem:dynamics:relative-bound},
+  Theorem~\ref{thm:dynamics:perturbation-generation}, Lemma~\ref{lem:dynamics:compact-embedding},
+  Lemma~\ref{lem:dynamics:immediate-compactness}, Theorem~\ref{thm:dynamics:spectral-mapping},
+  Lemma~\ref{lem:dynamics:finite-half-plane} and Lemma~\ref{lem:dynamics:growth-bound-limit}; the
+  identification with the semigroup that defines $\gamma(u,\eps)$ is
+  Theorem~\ref{thm:dynamics:induction-spectrum}.
 \end{proof}
 
 \begin{definition}[The Lean $\C_0$-semigroup interface]
@@ -645,15 +627,14 @@ it needs the whole generation chain of the next three sections, not this lemma.
 \section{The Hille--Yosida generation theorem}
 \label{sec:dynamics:hille-yosida}
 
-Mathlib has no $\C_0 $-semigroup theory, so the generation theorem that item~(1) of
-Lemma~\ref{lem:semigroup-spectral-growth} needs is built here from scratch, in
-\texttt{FastDynamo/Dynamics/HilleYosida/}.  The paper generates an \emph{analytic}
-semigroup by an infinitesimal perturbation of $\eps\Delta $; the formalisation instead uses
-the dissipative route, whose only analytic input is a resolvent estimate on a real ray and
-whose conclusion is a $\C_0 $-semigroup with an exponential norm bound.  Its generator is
-identified in Lemma~\ref{lem:dynamics:hille-yosida-generator}, and analyticity is proved from a
-sector condition in Theorem~\ref{thm:dynamics:analytic-generation}, on the same Yosida
-approximants.
+Mathlib has no $\C_0 $-semigroup theory, so the generation theorems are built here from
+scratch, in \texttt{FastDynamo/Dynamics/HilleYosida/}.  This section is the dissipative one,
+whose only analytic input is a resolvent estimate on a real ray and whose conclusion is a
+$\C_0 $-semigroup with an exponential norm bound; it generates the semigroup of the auxiliary
+operator on all of $\Lp^2$, whose restriction to $\Lp^2_\sigma$ defines $\gamma(u,\eps)$.  Its
+generator is identified in Lemma~\ref{lem:dynamics:hille-yosida-generator}.  The generation of
+\emph{analytic} semigroups and their perturbation, which the paper's proof of Lemma~A.1 uses, is
+Theorem~\ref{thm:dynamics:analytic-generation}.
 
 \begin{definition}[Hille--Yosida ray]
   \label{def:dynamics:hille-yosida-ray}
@@ -717,8 +698,8 @@ objects \texttt{HilleYosidaRay.semigroup} and \texttt{HilleYosidaRay.realization
 \texttt{HilleYosidaRay.semigroup\_spec} (\texttt{FastDynamo/Dynamics/HilleYosida/Generation.lean}).
 This is the analogue of the classical generation theorem for contraction-type semigroups
 [Engel--Nagel, Theorem II.3.5] in this development's \texttt{DomainOperator} formulation.
-Analyticity is not part of this theorem: it needs the additional sector condition of
-Theorem~\ref{thm:dynamics:analytic-generation}.
+Analyticity is not part of this theorem; it needs a resolvent bound in a sector
+(Theorem~\ref{thm:dynamics:analytic-generation}).
 
 \begin{proof}
   \leanok
@@ -1488,8 +1469,7 @@ This is [Engel--Nagel, Theorem~II.3.5] in the generator direction.  Modules
     FastDynamo.coe_generator_solenoidalInductionSemigroup,
     FastDynamo.productL2ToHMinus2_generator_solenoidalInductionSemigroup,
     FastDynamo.eq_solenoidalInductionSemigroup_of_generator_eq,
-    FastDynamo.gamma_eq_growthBound_of_generator_eq,
-    FastDynamo.exists_isResolvent_generator_solenoidalInductionSemigroup_eq}
+    FastDynamo.gamma_eq_growthBound_of_generator_eq}
   \leanok
   \uses{thm:dynamics:solenoidal-semigroup, lem:dynamics:hille-yosida-generator,
     lem:dynamics:generator-basic, lem:finish:physical-compatibility}
@@ -1501,18 +1481,18 @@ This is [Engel--Nagel, Theorem~II.3.5] in the generator direction.  Modules
   generator is $T$, and its growth bound is $\gamma(u,\eps)$.
 \end{theorem}
 
-This is the generation statement of item~(1) of Lemma~\ref{lem:semigroup-spectral-growth},
-without analyticity.  The Lean operator \texttt{solenoidalInductionOperator} has domain the
+This identifies the semigroup that defines $\gamma(u,\eps)$.  The Lean operator \texttt{solenoidalInductionOperator} has domain the
 divergence-free $\Hs^2$ fields (\texttt{solenoidalH2}) and values the auxiliary action
 $\mathcal A_\eps B$; the identification with the curl form is
 \texttt{productL2ToHMinus2\_generator\_solenoidalInductionSemigroup}, an identity in the Fourier
 model of $\Hs^{-2}$, into which $\Lp^2$ embeds injectively.  So the curl form of the paper's
 \texttt{eq:physical-generator}, computed distributionally, is the $\Lp^2$ field
-$\mathcal A_\eps B$: an equivalent formulation.  The route differs from the paper's: the
-semigroup is generated on all of $\Lp^2$ by Hille--Yosida, its generator identified
-(Lemma~\ref{lem:dynamics:hille-yosida-generator}), and restricted to $\Lp^2_\sigma$
-(Lemma~\ref{lem:dynamics:generator-basic}, [Engel--Nagel, Proposition~II.2.3]), not generated
-on $\Lp^2_\sigma$ by perturbation of $\eps\Delta$.  Module
+$\mathcal A_\eps B$: an equivalent formulation.  The semigroup is generated on all of $\Lp^2$ by
+Hille--Yosida, its generator identified (Lemma~\ref{lem:dynamics:hille-yosida-generator}), and
+restricted to $\Lp^2_\sigma$ (Lemma~\ref{lem:dynamics:generator-basic}, [Engel--Nagel,
+Proposition~II.2.3]); by uniqueness it is the semigroup that
+Theorem~\ref{thm:dynamics:perturbation-generation} generates on $\Lp^2_\sigma$ by perturbation of
+$\eps\Delta$ (Theorem~\ref{thm:dynamics:induction-spectrum}).  Module
 \texttt{FastDynamo/Dynamics/Assembly/SolenoidalGenerator.lean}.
 
 \begin{proof}
@@ -1549,81 +1529,127 @@ This is [Engel--Nagel, Definition~II.4.5], the notion of the paper's
 Lemma~\ref{lem:semigroup-spectral-growth}, with the angle explicit.  Module
 \texttt{FastDynamo/Dynamics/AnalyticSemigroup.lean}.
 
-\begin{lemma}[The sector condition]
-  \label{lem:dynamics:sectorial}
-  \lean{FastDynamo.productInductionTransport, FastDynamo.productInductionAction_eq_transport,
-    FastDynamo.re_inner_productInductionAction_le_sub,
-    FastDynamo.exists_norm_productInductionTransport_le,
-    FastDynamo.re_inner_productInductionTransport_skew,
-    FastDynamo.exists_norm_productInductionStretching_le,
-    FastDynamo.exists_productInduction_sectorial}
-  \leanok
-  \uses{def:main:induction-operator, lem:dynamics:energy-identity}
-  Let $u$ be transverse divergence-free and $\eps>0$.  There is $\omega\in\R$ with
-  \[
-    \abs{\im\inner{B}{\mathcal A_\eps B}}\leq\omega\norm B_2^2-\re\inner{B}{\mathcal A_\eps B}
-    \qquad(B\in\Hs^2(\T^3;\CC^3)).
-  \]
-\end{lemma}
-
-The paper states no such estimate; it is the numerical-range condition from which the Lean
-proof derives analyticity, in place of the paper's relative bound for $\curl(u\times B)$.  The
-constant is $\omega=M_u+d+c^2/(4\eps)$, with $c$ a bound of the transport term by the $\Hs^1$
-seminorm and $d$ a bound of the stretching term in $\Lp^2$.  Module
-\texttt{FastDynamo/Dynamics/Assembly/ProductInductionEnergy.lean}.
-
-\begin{proof}
-  \leanok
-  \uses{lem:dynamics:energy-identity}
-  The diffusion contributes the real number $-\eps\norm{\nabla B}_2^2$, transport is skew and
-  contributes only to the imaginary part, bounded by $c\norm{\nabla B}_2\norm B_2$, and
-  stretching contributes at most $d\norm B_2^2$ to either part.  Young's inequality absorbs
-  $c\norm{\nabla B}_2\norm B_2$ into $\eps\norm{\nabla B}_2^2+\tfrac{c^2}{4\eps}\norm B_2^2$,
-  and the energy identity bounds $\re\inner{B}{\mathcal A_\eps B}$ by
-  $M_u\norm B_2^2-\eps\norm{\nabla B}_2^2$.
-\end{proof}
-
-\begin{theorem}[Analytic generation from the sector condition]
+\begin{theorem}[Sectorial operators and their perturbations]
   \label{thm:dynamics:analytic-generation}
-  \lean{FastDynamo.HilleYosidaRay.sectorial_yosida,
-    FastDynamo.HilleYosidaRay.sectorExtension,
-    FastDynamo.HilleYosidaRay.isAnalyticSemigroup_of_sectorial,
-    FastDynamo.IsAnalyticSemigroup.restrict,
+  \lean{FastDynamo.SectorialResolvent,
+    FastDynamo.HilleYosida.norm_exp_le_of_resolvent_bound,
+    FastDynamo.SectorialResolvent.norm_exp_smul_yosida_le,
+    FastDynamo.SectorialResolvent.semigroup,
+    FastDynamo.SectorialResolvent.generator_semigroup,
+    FastDynamo.SectorialResolvent.isAnalyticSemigroup_semigroup,
+    FastDynamo.DomainOperator.InfinitesimallyBounded,
+    FastDynamo.SectorialResolvent.exists_addOp_of_infinitesimallyBounded,
+    FastDynamo.SectorialResolvent.exists_analyticSemigroup_addOp,
     FastDynamo.differentiableOn_of_forall_apply}
   \leanok
-  \uses{thm:dynamics:hille-yosida, def:dynamics:analytic-semigroup,
-    lem:dynamics:invariant-restriction}
-  Let $X$ be a complex Hilbert space and let $A$ carry a Hille--Yosida ray with densely
-  embedded domain.  If there is $\omega\in\R$ with
-  $\abs{\im\inner{\iota d}{Ad}}\leq\omega\norm{\iota d}^2-\re\inner{\iota d}{Ad}$ for every
-  $d$ in the domain, then the semigroup of Theorem~\ref{thm:dynamics:hille-yosida} is analytic
-  of angle $\pi/4$.  The restriction of an analytic semigroup of angle $\delta$ to a closed
-  invariant subspace is analytic of angle $\delta$.  A family of bounded operators on an open
-  set of $\CC$ that is locally bounded and holomorphic at every vector is holomorphic in the
-  operator norm.
+  \uses{def:dynamics:analytic-semigroup, def:dynamics:generator}
+  Let $X$ be a complex Banach space and let $A$ be a densely defined operator in $X$ that is
+  \emph{sectorial of angle $\delta\in(0,\pi/2)$}: for some $\omega\in\R$ and $M$, every $z$ with
+  $z-\omega\in\Sigma_{\pi/2+\delta}$ lies in the resolvent set and
+  $\abs{z-\omega}\norm{R(z,A)}\leq M$.  Then $A$ generates a strongly continuous semigroup that is
+  analytic of angle $\delta$.  If $P$ is defined on $D(A)$ and is infinitesimally $A$-bounded, that
+  is, for every $a>0$ there is $b$ with $\norm{Px}\leq a\norm{Ax}+b\norm x$ for $x\in D(A)$, then
+  $A+P$ with domain $D(A)$ is sectorial of angle $\delta$, and so generates a strongly continuous
+  semigroup analytic of angle $\delta$.
 \end{theorem}
 
-The paper obtains analyticity from [Engel--Nagel, Theorem~III.2.10] (relative boundedness with
-respect to $\eps\Delta$); this theorem replaces that step, and exhibits the angle.  Modules
-\texttt{FastDynamo/Dynamics/HilleYosida/AnalyticGeneration.lean},
-\texttt{FastDynamo/Dynamics/AnalyticSemigroup.lean} and
+These are [Engel--Nagel, Theorem~II.4.6] and, for infinitesimally bounded perturbations,
+[Engel--Nagel, Theorem~III.2.10], which the paper cites.  Modules
+\texttt{ResolventExponential.lean}, \texttt{ExponentialLimit.lean},
+\texttt{SectorialOperator.lean}, \texttt{SectorialGeneration.lean} and
+\texttt{SectorialPerturbation.lean} of \texttt{FastDynamo/Dynamics/HilleYosida/}, and
 \texttt{FastDynamo/Operator/StrongHolomorphy.lean}.
 
 \begin{proof}
   \leanok
-  \uses{thm:dynamics:hille-yosida, lem:dynamics:invariant-restriction}
-  The sector condition passes to the Yosida approximants $A_s=s^2R(s)-s$ of the proof of
-  Theorem~\ref{thm:dynamics:hille-yosida}, with $\abs\omega+1$ in place of $\omega$, for all
-  large $s$; for a bounded operator with numerical range in that sector,
-  $\norm{\e^{wA_s}}\leq\e^{(\abs\omega+1)\abs w}$ on $\{\abs{\im w}\leq\re w\}$.  The
-  exponentials $\e^{wA_s}$ are then Cauchy uniformly on bounded parts of that closed sector, by
-  the complex form of the telescoping estimate of Theorem~\ref{thm:dynamics:hille-yosida}; the
-  strong limit is the extension, holomorphic in $w$ at every vector as a locally uniform limit
-  of holomorphic maps, and locally bounded, hence holomorphic in the operator norm by the
-  last statement (Cauchy estimates for the first two derivatives and the mean value
-  inequality).  The open sector $\Sigma_{\pi/4}$ lies in $\{\abs{\im w}\leq\re w\}$.  For the
-  restriction, the map $z\mapsto(\id-P_W)T(z)x$, $x\in W$, vanishes on $[0,\infty)$ and is
-  holomorphic on the connected open sector, so it vanishes there by the identity theorem.
+  \uses{lem:dynamics:generator-basic}
+  \emph{Generation.}  A bounded operator $B$ with $\abs w\norm{R(w,B)}\leq M$ on $\{\re w>0\}$ has
+  $\norm{\e^B}\leq\frac{\e}2M^2$, because
+  $2\pi\e^B=\int_\R\e^{1+i s}R(1+i s,B)^2\dd s$.  The Yosida approximants
+  $A_s=s^2R(\omega+s,A)-s$ of $A-\omega$ are sectorial with a constant independent of $s>0$, by an
+  explicit formula for their resolvent, so $\norm{\e^{wA_s}}$ is bounded uniformly in $s>0$ and in
+  $\abs{\arg w}\leq\delta$.  They commute and converge to $A-\omega$ on $D(A)$, so $\e^{wA_s}$
+  converges strongly, uniformly on bounded parts of the closed sector; $\e^{\omega w}$ times the
+  limit is the semigroup and its holomorphic extension.  It is holomorphic at every vector and
+  locally bounded, hence holomorphic in the operator norm.  Its generator extends $A$, and the two
+  have a common point in their resolvent sets, so they are equal.
+
+  \emph{Perturbation.}  The operator $AR(z,A)$ is bounded on the part $\abs{z-\omega}\geq r$ of the
+  sector, so $\norm{PR(z,A)}\leq\frac12$ there for $r$ large, and
+  $R(z,A+P)=R(z,A)(\id-PR(z,A))^{-1}$ by the Neumann series.  This region contains a translated
+  sector with a vertex further to the right.
+\end{proof}
+
+\begin{lemma}[$\eps\Delta$ is sectorial and $\curl(u\times\cdot)$ is infinitesimally bounded]
+  \label{lem:dynamics:relative-bound}
+  \lean{FastDynamo.ProductRealW1Inf, FastDynamo.IsProductDivergenceFree,
+    FastDynamo.ProductRealW1Inf.ofTransverse,
+    FastDynamo.isProductDivergenceFree_ofTransverse_iff,
+    FastDynamo.productVelocityCurl,
+    FastDynamo.productL2ToHMinus2_productVelocityCurl,
+    FastDynamo.solenoidalLaplacianOperator,
+    FastDynamo.exists_sectorialResolvent_solenoidalLaplacian,
+    FastDynamo.denseRange_solenoidalH2Embedding,
+    FastDynamo.norm_productDerivFromH2_le,
+    FastDynamo.infinitesimallyBounded_solenoidalVelocityCurl}
+  \leanok
+  \uses{thm:dynamics:analytic-generation, lem:dynamics:solenoidal-subspace}
+  Let $\eps>0$ and $u\in\W^{1,\infty}(\T^3;\R^3)$.  The operator $\eps\Delta$ with domain
+  $\Hs^2\cap\Lp^2_\sigma$ is densely defined and sectorial of every angle $\delta<\pi/2$ in
+  $\Lp^2_\sigma$.  For $B\in\Hs^2\cap\Lp^2_\sigma$ the field $\curl(u\times B)$ lies in
+  $\Lp^2_\sigma$, and $B\mapsto\curl(u\times B)$ is infinitesimally $\eps\Delta$-bounded.
+\end{lemma}
+
+This is the first step of the paper's proof of Lemma~A.1.  A velocity
+\texttt{u : ProductRealW1Inf} is a real field in $\Lp^\infty$ on the product torus with three
+$\Lp^\infty$ fields that are its weak derivatives, the relation being imposed on the Fourier
+coefficients.  Modules \texttt{FastDynamo/Analysis/ProductW1Inf.lean},
+\texttt{FastDynamo/Analysis/InductionCurl.lean}, \texttt{FastDynamo/Analysis/ProductH2Multiplier.lean}
+and \texttt{FastDynamo/Dynamics/Assembly/SolenoidalLaplacian.lean}.
+
+\begin{proof}
+  \leanok
+  $\eps\Delta$ is the Fourier multiplier $-4\pi^2\eps\abs\xi^2$, so $z-\eps\Delta$ is
+  invertible for $z\in\Sigma_{\pi/2+\delta}$ with
+  $\abs z\norm{R(z,\eps\Delta)}\leq(\cos\delta)^{-1}$, and it preserves $\Div B=0$.  By the
+  Leibniz rule for a $\W^{1,\infty}$ function times an $\Hs^2$ function, $\curl(u\times B)$ is a
+  combination of products of $u$, $\nabla u$ with $\nabla B$, $B$, so
+  $\norm{\curl(u\times B)}_2\leq C(\norm{\nabla B}_2+\norm B_2)$, and
+  $\norm{\nabla B}_2\leq C(\eta\norm{\Delta B}_2+\eta^{-1}\norm B_2)$ for every $\eta>0$ in
+  Fourier variables.  A curl is divergence-free.
+\end{proof}
+
+\begin{theorem}[$L_{\eps,u}$ generates an analytic semigroup]
+  \label{thm:dynamics:perturbation-generation}
+  \lean{FastDynamo.velocityInductionOperator,
+    FastDynamo.productL2ToHMinus2_velocityInductionOperator_op,
+    FastDynamo.exists_analyticSemigroup_velocityInductionOperator,
+    FastDynamo.velocityInductionSemigroup,
+    FastDynamo.generator_velocityInductionSemigroup,
+    FastDynamo.eq_velocityInductionSemigroup_of_generator_eq,
+    FastDynamo.isAnalyticSemigroup_velocityInductionSemigroup,
+    FastDynamo.exists_isResolvent_generator_velocityInductionSemigroup,
+    FastDynamo.zero_mem_spectrum_generator_velocityInductionSemigroup}
+  \leanok
+  \uses{thm:dynamics:analytic-generation, lem:dynamics:relative-bound,
+    lem:dynamics:compact-embedding}
+  Let $\eps>0$ and $u\in\W^{1,\infty}(\T^3;\R^3)$.  The operator
+  $L_{\eps,u}B=\eps\Delta B+\curl(u\times B)$ with domain $\Hs^2\cap\Lp^2_\sigma$ generates a
+  strongly continuous semigroup on $\Lp^2_\sigma$, unique with this generator and analytic of every
+  angle $\delta<\pi/2$.  Its resolvent is compact at some point, and $0\in\sigma(L_{\eps,u})$.
+\end{theorem}
+
+Module \texttt{FastDynamo/Dynamics/Assembly/InductionGeneration.lean}.
+
+\begin{proof}
+  \leanok
+  \uses{thm:dynamics:analytic-generation, lem:dynamics:relative-bound,
+    lem:dynamics:compact-embedding, lem:dynamics:generator-basic}
+  Theorem~\ref{thm:dynamics:analytic-generation} with $A=\eps\Delta$ and
+  $P=\curl(u\times\cdot)$, whose hypotheses are Lemma~\ref{lem:dynamics:relative-bound}.  The
+  resolvent is bounded from $\Lp^2_\sigma$ to $\Hs^2\cap\Lp^2_\sigma$, followed by the compact
+  embedding of Lemma~\ref{lem:dynamics:compact-embedding}.  The mean of $L_{\eps,u}B$ vanishes and
+  $\Lp^2_\sigma$ contains the constant fields, so $L_{\eps,u}$ is not surjective.
 \end{proof}
 
 \begin{lemma}[The compact embedding]
@@ -1693,8 +1719,8 @@ the direct factorisation below.  Module
 \end{theorem}
 
 The paper cites [Engel--Nagel, Corollaries~IV.3.11 and~IV.3.12] for the spectral mapping and
-the spectral bound, and [Engel--Nagel, Corollary~V.3.2] for the attainment.  The Lean proof is a
-direct point-spectrum argument.  Module \texttt{FastDynamo/Dynamics/SemigroupSpectralMapping.lean}.
+the spectral bound; the Lean proof of these two results, for analytic semigroups with compact
+resolvent, is the point-spectrum argument below.  Module \texttt{FastDynamo/Dynamics/SemigroupSpectralMapping.lean}.
 
 \begin{proof}
   \leanok
@@ -1711,6 +1737,32 @@ direct point-spectrum argument.  Module \texttt{FastDynamo/Dynamics/SemigroupSpe
   Gelfand's formula $\e^{\omega_0(S)}$ is the spectral radius of the compact operator $S(1)$,
   which is attained at a non-zero spectral point $\e^\lambda$, $\lambda\in\sigma(G)$, with
   $\re\lambda=\omega_0(S)$.
+\end{proof}
+
+\begin{lemma}[Finitely many spectral points in a right half-plane]
+  \label{lem:dynamics:finite-half-plane}
+  \lean{FastDynamo.not_linearIndependent_of_isCompactOperator,
+    FastDynamo.IsAnalyticSemigroup.finite_spectrum_re_ge,
+    FastDynamo.IsAnalyticSemigroup.exists_mem_spectrum_isMax_re}
+  \leanok
+  \uses{lem:dynamics:immediate-compactness, lem:dynamics:generator-basic}
+  Let $S$ be an analytic semigroup on a complex Banach space whose generator $G$ has a compact
+  resolvent.  For every $a\in\R$ the set $\sigma(G)\cap\{\re z\geq a\}$ is finite.  If
+  $\sigma(G)\neq\emptyset$, then $\max\{\re\lambda:\lambda\in\sigma(G)\}$ exists.
+\end{lemma}
+
+This is [Engel--Nagel, Corollary~V.3.2], which the paper cites for the attainment, for analytic
+semigroups with compact resolvent.  Module
+\texttt{FastDynamo/Dynamics/SemigroupSpectrumHalfPlane.lean}.
+
+\begin{proof}
+  \leanok
+  \uses{lem:dynamics:immediate-compactness, lem:dynamics:generator-basic}
+  Eigenvectors of $G$ with distinct eigenvalues $\lambda_n$, $\re\lambda_n\geq a$, are linearly
+  independent eigenvectors of the compact operator $S(1)$ with eigenvalues of modulus
+  $\e^{\re\lambda_n}\geq\e^a$.  By Riesz's lemma a compact operator has no infinite linearly
+  independent sequence of eigenvectors with eigenvalues bounded away from zero.  For the maximum,
+  take $a=\re\lambda_0$ for some $\lambda_0\in\sigma(G)$.
 \end{proof}
 
 \begin{lemma}[Mean conservation]
@@ -1752,7 +1804,10 @@ measure on $\T^3$ (\texttt{HasZeroMean}, \texttt{FastDynamo/Finish/ZeroMean.lean
 
 \begin{theorem}[The spectral theory of the induction semigroup]
   \label{thm:dynamics:induction-spectrum}
-  \lean{FastDynamo.isAnalyticSemigroup_solenoidalInductionSemigroup,
+  \lean{FastDynamo.solenoidalInductionOperator_eq_velocityInductionOperator,
+    FastDynamo.solenoidalInductionSemigroup_eq_velocityInductionSemigroup,
+    FastDynamo.gamma_eq_growthBound_velocityInductionSemigroup,
+    FastDynamo.isAnalyticSemigroup_solenoidalInductionSemigroup,
     FastDynamo.exists_isResolvent_generator_solenoidalInductionSemigroup,
     FastDynamo.isCompactOperator_of_isResolvent_generator_solenoidalInductionSemigroup,
     FastDynamo.isCompactOperator_solenoidalInductionSemigroup,
@@ -1760,38 +1815,34 @@ measure on $\T^3$ (\texttt{HasZeroMean}, \texttt{FastDynamo/Finish/ZeroMean.lean
     FastDynamo.gamma_eq_iSup_re_spectrum,
     FastDynamo.exists_eigenvalue_re_eq_gamma}
   \leanok
-  \uses{thm:dynamics:solenoidal-generator, lem:dynamics:sectorial,
-    thm:dynamics:analytic-generation, lem:dynamics:compact-embedding,
+  \uses{thm:dynamics:solenoidal-generator, thm:dynamics:perturbation-generation,
     lem:dynamics:immediate-compactness, thm:dynamics:spectral-mapping,
-    lem:dynamics:mean-conservation, prop:dynamics:product-resolvent}
-  Let $u$ be transverse divergence-free and $\eps>0$.  The semigroup $\e^{tL_{\eps,u}}$ on
-  $\Lp^2_\sigma$ is analytic of angle $\pi/4$; its generator $L_{\eps,u}$ has a non-empty
+    lem:dynamics:finite-half-plane}
+  Let $u$ be transverse divergence-free and $\eps>0$.  The semigroup whose growth bound is
+  $\gamma(u,\eps)$ is the semigroup $\e^{tL_{\eps,u}}$ on $\Lp^2_\sigma$ of
+  Theorem~\ref{thm:dynamics:perturbation-generation}, for $u$ read as a velocity on $\T^3$.  It
+  is analytic of angle $\pi/4$; its generator $L_{\eps,u}$ has a non-empty
   resolvent set and a compact resolvent at every point of it; $\e^{tL_{\eps,u}}$ is compact
   for $t>0$; \eqref{eq:dynamics:compact-semigroup-spectral-mapping} holds; and
   $\gamma(u,\eps)=\sup\{\re\lambda:\lambda\in\sigma(L_{\eps,u})\}$, attained at an
   eigenvalue.
 \end{theorem}
 
-These are the instances, at the induction semigroup, of the abstract statements of this
-section; Lemma~\ref{lem:semigroup-spectral-growth} collects them with the generator and the
-limit.  Module \texttt{FastDynamo/Dynamics/Assembly/InductionSemigroupSpectrum.lean}.
+The clauses are those of Lemma~\ref{lem:semigroup-spectral-growth}, for the semigroup that
+defines $\gamma(u,\eps)$.  Module
+\texttt{FastDynamo/Dynamics/Assembly/InductionSemigroupSpectrum.lean}.
 
 \begin{proof}
   \leanok
-  \uses{lem:dynamics:sectorial, thm:dynamics:analytic-generation,
-    lem:dynamics:compact-embedding, lem:dynamics:immediate-compactness,
-    thm:dynamics:spectral-mapping, lem:dynamics:mean-conservation}
-  Analyticity: Theorem~\ref{thm:dynamics:analytic-generation} at the product Hille--Yosida ray
-  with the sector condition of Lemma~\ref{lem:dynamics:sectorial}, then restriction to
-  $\Lp^2_\sigma$.  Compact resolvent: at a real $r$ beyond the ray constant the resolvent of
-  the generator is the restricted product resolvent
-  (\texttt{exists\_isResolvent\_generator\_solenoidalInductionSemigroup\_eq}), which maps into
-  $\Hs^2$ and is compact by Lemma~\ref{lem:dynamics:compact-embedding}; the resolvent identity
-  transfers compactness to every point of the resolvent set.  The rest is
-  Lemma~\ref{lem:dynamics:immediate-compactness} and
-  Theorem~\ref{thm:dynamics:spectral-mapping}, the spectrum being non-empty by
-  Lemma~\ref{lem:dynamics:mean-conservation}, and the growth bound of the product semigroup
-  being that of its transport to the literal torus.
+  \uses{thm:dynamics:solenoidal-generator, thm:dynamics:perturbation-generation,
+    lem:dynamics:immediate-compactness, thm:dynamics:spectral-mapping,
+    lem:dynamics:finite-half-plane, lem:finish:physical-compatibility}
+  On $\Hs^2\cap\Lp^2_\sigma$ the auxiliary action is $\eps\Delta B+\curl(u\times B)$, so the
+  two semigroups have the same generator (Theorem~\ref{thm:dynamics:solenoidal-generator}) and are
+  equal.  The remaining statements are Theorem~\ref{thm:dynamics:perturbation-generation},
+  Lemma~\ref{lem:dynamics:immediate-compactness}, Theorem~\ref{thm:dynamics:spectral-mapping} and
+  Lemma~\ref{lem:dynamics:finite-half-plane}, the growth bound of the product semigroup being that
+  of its transport to the literal torus.
 \end{proof}
 
 \section{Solutions of the induction equation}

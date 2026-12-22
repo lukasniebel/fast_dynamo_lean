@@ -112,7 +112,7 @@ non-zero element of `productSolenoidalSubspace` by
 `mainEps0_pos` and `le_rfl` discharge the two hypotheses on the spot.
 -/
 theorem exists_ne_zero_literalSolenoidalSubspace : ∃ B : literalSolenoidalSubspace, B ≠ 0 := by
-  obtain ⟨-, -, -, Bin, -, -, -, -, -, hBin, -⟩ :=
+  obtain ⟨-, -, -, Bin, -, -, -, -, -, -, hBin, -⟩ :=
     mainSemigroupOrbitClauses_of_mainReducedClauses mainVelocity
       mainVelocity_isTransverseDivergenceFree mainGrowthFloor_pos mainReducedClauses_holds
       mainEps0 mainEps0_pos le_rfl
@@ -258,7 +258,7 @@ whose orbit obeys `‖e^{t L_{ε,u}} B_in^ε‖ = e^{t Re λ_ε} ‖B_in^ε‖`
 theorem gamma_ge_gamma0 {ε : ℝ} (hpos : 0 < ε) (hle : ε ≤ mainEps0) :
     ((mainGrowthFloor : ℝ) : EReal) ≤
       gamma mainVelocity mainVelocity_isTransverseDivergenceFree hpos := by
-  obtain ⟨K, lam, b, Bin, -, hfloor, -, -, -, hBin, -, hlaw, -, -⟩ :=
+  obtain ⟨K, lam, b, Bin, -, hfloor, -, -, -, -, hBin, -, hlaw, -, -⟩ :=
     mainSemigroupOrbitClauses_of_mainReducedClauses mainVelocity
       mainVelocity_isTransverseDivergenceFree mainGrowthFloor_pos mainReducedClauses_holds
       ε hpos hle

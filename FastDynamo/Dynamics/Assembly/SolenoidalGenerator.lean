@@ -14,13 +14,8 @@ proves that `solenoidalInductionSemigroup`, the semigroup whose growth bound is 
 semigroup: its generator is the operator `L_{ε,u}` on `L²_σ` with domain `H² ∩ L²_σ`, and it is
 the only `C₀`-semigroup on `L²_σ` with that generator.
 
-* `solenoidalH2`: the divergence-free `H²` fields, the domain `H² ∩ L²_σ`.
-* `solenoidalInductionOperator`: the operator `B ↦ A B` on `L²_σ` with domain `solenoidalH2`,
-  where `A = productInductionAction u ε` is the auxiliary (transport–stretching) form of the
-  induction operator; `productInductionAction_mem_productSolenoidalSubspace` shows that it takes
-  values in `L²_σ`.
 * `generator_solenoidalInductionSemigroup`: the generator of `solenoidalInductionSemigroup` is
-  `solenoidalInductionOperator`.  It combines `HilleYosidaRay.generator_semigroup` (the
+  `solenoidalInductionOperator` (`SolenoidalSubspace.lean`).  It combines `HilleYosidaRay.generator_semigroup` (the
   generator of the Hille–Yosida semigroup on `L²` is `A` with domain `H²`) and the restriction
   lemmas `StronglyContinuousSemigroup.mem_generator_restrict_domain_iff`,
   `StronglyContinuousSemigroup.generator_restrict_apply` (the generator of the restriction to the
@@ -32,9 +27,6 @@ the only `C₀`-semigroup on `L²_σ` with that generator.
 * `eq_solenoidalInductionSemigroup_of_generator_eq`, `gamma_eq_growthBound_of_generator_eq`:
   every `C₀`-semigroup on `L²_σ` with this generator is `solenoidalInductionSemigroup`, so
   `gamma` is its growth bound.
-* `exists_isResolvent_generator_solenoidalInductionSemigroup_eq`: on the real ray `r > M_u` the
-  generator has a bounded resolvent, the restriction to `L²_σ` of the resolvent of the
-  Hille–Yosida ray.
 
 The statements are about the product model `T² × T` and an axially independent velocity, as all
 of the development's semigroup statements; the operator is written in the auxiliary form and
@@ -47,57 +39,6 @@ the paper's operator on `H² ∩ L²_σ` (`productInductionAction_toHMinus2_eq_p
 namespace FastDynamo
 
 noncomputable section
-
-/-! ## The domain `H² ∩ L²_σ` and the operator -/
-
-/-- The divergence-free `H²` fields, `H² ∩ L²_σ`: the kernel of the divergence on
-`ProductC3H2`.  This is the domain of the paper's `L_{ε,u}` (§1.1). -/
-def solenoidalH2 : Submodule ℂ ProductC3H2 := LinearMap.ker productDivergenceFromH2.toLinearMap
-
-/-- Membership in `solenoidalH2` is the vanishing of the divergence. -/
-theorem mem_solenoidalH2_iff (B : ProductC3H2) :
-    B ∈ solenoidalH2 ↔ productDivergenceFromH2 B = 0 :=
-  LinearMap.mem_ker
-
-/-- An `H²` field lies in `L²_σ` exactly when its divergence vanishes. -/
-theorem productH2Embedding_mem_productSolenoidalSubspace_iff (B : ProductC3H2) :
-    productH2Embedding B ∈ productSolenoidalSubspace ↔ productDivergenceFromH2 B = 0 :=
-  (mem_productSolenoidalSubspace_iff _).trans (productDivergenceFromH2_eq_zero_iff B).symm
-
-/-- The auxiliary induction action maps divergence-free `H²` fields into `L²_σ`.  It is
-`ε ΔB` plus the lower-order field, which for `div B = 0` is the weak curl `curl (u × B)`; both
-terms are divergence-free. -/
-theorem productInductionAction_mem_productSolenoidalSubspace (u : TransverseRealW1Inf)
-    (hu : IsTransverseDivergenceFree u) (ε : ℝ) (B : ProductC3H2)
-    (hB : productDivergenceFromH2 B = 0) :
-    productInductionAction u ε B ∈ productSolenoidalSubspace := by
-  have hlower : productInductionLowerField u B = productVelocityCrossWeakCurl u B := by
-    have h := productInductionLowerField_add_velocityDiv_eq_weakCurl u hu B
-    rwa [hB, map_zero, add_zero] at h
-  have hlap : productLaplacianFromH2 B ∈ productSolenoidalSubspace := by
-    rw [mem_productSolenoidalSubspace_iff]
-    intro n k
-    have h := (productDivergenceFromH2_eq_zero_iff B).1 hB n k
-    simp only [Fin.sum_univ_two, productCoeffCLM_productLaplacianFromH2] at h ⊢
-    linear_combination (-(productFrequencyEnergy n k : ℂ)) * h
-  rw [productInductionAction_eq_diffusion_add_lower, hlower]
-  exact productSolenoidalSubspace.add_mem (productSolenoidalSubspace.smul_mem _ hlap)
-    ((mem_productSolenoidalSubspace_iff _).2 (productVelocityCrossWeakCurl_solenoidal u B))
-
-/-- **The induction operator on `L²_σ` with domain `H² ∩ L²_σ`.**  The domain is
-`solenoidalH2`, embedded into `L²_σ` by the `H² → L²` embedding, and the operator is the
-auxiliary induction action `productInductionAction u ε`, which on `solenoidalH2` takes values in
-`L²_σ` (`productInductionAction_mem_productSolenoidalSubspace`) and agrees there, in `H⁻²`, with
-the paper's curl form `L_{ε,u} B = curl (u × B) + ε Δ B` (`eq:physical-generator`,
-`productInductionAction_toHMinus2_eq_physical`). -/
-def solenoidalInductionOperator (u : TransverseRealW1Inf) (hu : IsTransverseDivergenceFree u)
-    (ε : ℝ) : DomainOperator productSolenoidalSubspace solenoidalH2 where
-  embedding := (productH2Embedding.comp solenoidalH2.subtypeL).codRestrict _ fun B ↦
-    (productH2Embedding_mem_productSolenoidalSubspace_iff _).2 ((mem_solenoidalH2_iff _).1 B.2)
-  embedding_injective := fun _ _ h ↦
-    Subtype.ext (productH2Embedding_injective (congrArg Subtype.val h))
-  op := ((productInductionAction u ε).comp solenoidalH2.subtypeL).codRestrict _
-    (fun B ↦ productInductionAction_mem_productSolenoidalSubspace u hu ε B B.2)
 
 variable (u : TransverseRealW1Inf) (hu : IsTransverseDivergenceFree u) {ε : ℝ} (hε : 0 < ε)
 
@@ -143,10 +84,11 @@ theorem coe_generator_solenoidalInductionSemigroup
 The generator of `solenoidalInductionSemigroup` — the semigroup whose growth bound is `gamma`
 (`eq:semigroup-growth-rate`) — is `solenoidalInductionOperator u hu ε`, the operator of
 `eq:physical-generator` on `L²_σ` with domain `H² ∩ L²_σ` (§1.1, Lemma A.1,
-`lem:semigroup-spectral-growth`), written in its auxiliary form.  The paper obtains the semigroup
-by perturbation of `εΔ` (Engel–Nagel III.2.10); here it is the restriction to `L²_σ` of the
-Hille–Yosida semigroup of the auxiliary operator on `L²`, whose generator is identified by
-`HilleYosidaRay.generator_semigroup` and the restriction theorem Engel–Nagel II.2.3. -/
+`lem:semigroup-spectral-growth`), written in its auxiliary form.  The semigroup is the restriction
+to `L²_σ` of the Hille–Yosida semigroup of the auxiliary operator on `L²`, whose generator is
+identified by `HilleYosidaRay.generator_semigroup` and the restriction theorem Engel–Nagel II.2.3;
+by uniqueness it is the semigroup that the paper obtains by perturbation of `εΔ` (Engel–Nagel
+III.2.10, `solenoidalInductionSemigroup_eq_velocityInductionSemigroup`). -/
 theorem generator_solenoidalInductionSemigroup :
     (solenoidalInductionSemigroup u hu hε).generator =
       (solenoidalInductionOperator u hu ε).toLinearPMap := by
@@ -206,42 +148,6 @@ theorem gamma_eq_growthBound_of_generator_eq
     gamma u hu hε = S.growthBound := by
   rw [eq_solenoidalInductionSemigroup_of_generator_eq u hu hε hS]
   exact growthBound_literalInductionSemigroup u hu hε
-
-/-! ## The resolvent on the real ray -/
-
-/-- **The resolvent of the generator on `L²_σ`.**  At every real `r > M_u`, with
-`M_u = ‖transverseStretchingCoefficient u‖`, the generator of `solenoidalInductionSemigroup` has a
-bounded resolvent, and it is the restriction to `L²_σ` of the resolvent of the Hille–Yosida ray
-`productHilleYosidaRay` of the auxiliary operator on `L²`. -/
-theorem exists_isResolvent_generator_solenoidalInductionSemigroup_eq (r : ℝ)
-    (hr : ‖transverseStretchingCoefficient u‖ < r) :
-    ∃ R : productSolenoidalSubspace →L[ℂ] productSolenoidalSubspace,
-      LinearPMap.IsResolvent (solenoidalInductionSemigroup u hu hε).generator r R ∧
-      ∀ x : productSolenoidalSubspace,
-        (R x : ProductC3L2) =
-          (productHilleYosidaRay u hu hε).resolvent.stateResolvent (r : ℂ) x := by
-  set hy := productHilleYosidaRay u hu hε
-  have hmem : ∀ x : productSolenoidalSubspace,
-      hy.resolvent.inv (r : ℂ) (x : ProductC3L2) ∈ solenoidalH2 := fun x ↦
-    (mem_solenoidalH2_iff _).2 ((productH2Embedding_mem_productSolenoidalSubspace_iff _).1
-      (stateResolvent_productHilleYosidaRay_mem_productSolenoidalSubspace u hu hε r hr x x.2))
-  set inv : productSolenoidalSubspace →L[ℂ] solenoidalH2 :=
-    ((hy.resolvent.inv (r : ℂ)).comp productSolenoidalSubspace.subtypeL).codRestrict _ hmem
-  let hres : HasResolventOn (solenoidalInductionOperator u hu ε) {(r : ℂ)} :=
-    { inv := fun _ ↦ inv
-      left_inv := by
-        rintro z rfl
-        refine ContinuousLinearMap.ext fun B ↦ Subtype.ext ?_
-        exact HilleYosidaRay.inv_pencil hy hr (B : ProductC3H2)
-      right_inv := by
-        rintro z rfl
-        refine ContinuousLinearMap.ext fun x ↦ Subtype.ext ?_
-        exact DFunLike.congr_fun (hy.resolvent.right_inv (r : ℂ) (hy.mem_ofReal r hr))
-          (x : ProductC3L2)
-      continuousOn := continuousOn_const }
-  refine ⟨hres.stateResolvent (r : ℂ), ?_, fun x ↦ rfl⟩
-  rw [generator_solenoidalInductionSemigroup]
-  exact DomainOperator.isResolvent_stateResolvent hres rfl
 
 end
 

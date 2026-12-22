@@ -381,7 +381,6 @@ public import FastDynamo.Dynamics.AnalyticSemigroup
 public import FastDynamo.Dynamics.Assembly.InductionMeanConservation
 public import FastDynamo.Dynamics.Assembly.SolenoidalGenerator
 public import FastDynamo.Dynamics.Flow.VariationalEquation
-public import FastDynamo.Dynamics.HilleYosida.AnalyticGeneration
 public import FastDynamo.Dynamics.HilleYosida.GeneratorIdentification
 public import FastDynamo.Operator.ProductH2Compact
 public import FastDynamo.Dynamics.AnalyticSemigroupGenerator
@@ -391,6 +390,18 @@ public import FastDynamo.Dynamics.Ideal.LipschitzTestFields
 public import FastDynamo.Dynamics.Ideal.WeakSolution
 public import FastDynamo.Analysis.LiteralFriedrichsCommutator
 public import FastDynamo.Dynamics.SemigroupSpectralMapping
+public import FastDynamo.Dynamics.SemigroupSpectrumHalfPlane
+public import FastDynamo.Dynamics.HilleYosida.ResolventExponential
+public import FastDynamo.Dynamics.HilleYosida.ExponentialLimit
+public import FastDynamo.Dynamics.HilleYosida.SectorialOperator
+public import FastDynamo.Dynamics.HilleYosida.SectorialGeneration
+public import FastDynamo.Dynamics.HilleYosida.SectorialPerturbation
+public import FastDynamo.Analysis.ProductW1Inf
+public import FastDynamo.Analysis.InductionCurl
+public import FastDynamo.Analysis.ProductH2Multiplier
+public import FastDynamo.Dynamics.Assembly.SolenoidalLaplacian
+public import FastDynamo.Dynamics.Assembly.InductionGeneration
+public import FastDynamo.Dynamics.Assembly.InductionSpectralGrowth
 public import FastDynamo.Dynamics.Assembly.InductionSemigroupSpectrum
 public import FastDynamo.Dynamics.Ideal.CharacteristicIdentity
 public import FastDynamo.Dynamics.Ideal.WeakSolutionUniqueness
@@ -441,7 +452,10 @@ the assertions of Remarks 1.4–1.7.  The release surface is:
   `main_theorem_magnetic_scale`.
 * `FastDynamo.Dynamics.Assembly.FastDynamo`: the definitions of dynamo, fast dynamo and slow
   dynamo of §1.1, and `isFastDynamo_mainVelocity`.
-* `FastDynamo.Dynamics.Assembly.SemigroupSpectralGrowth`: Lemma A.1 as one statement,
+* `FastDynamo.Dynamics.Assembly.InductionSpectralGrowth`: Lemma A.1 for every velocity
+  `u ∈ W^{1,∞}(T³; ℝ³)`, `inductionSpectralGrowth_holds`.
+* `FastDynamo.Dynamics.Assembly.SemigroupSpectralGrowth`: Lemma A.1 together with the facts of
+  §1.1 on `γ(u, ε)`, for the axially independent velocities for which `gamma` is defined,
   `semigroupSpectralGrowth_holds`.
 * `FastDynamo.Dynamics.MainLagrangianClauses`: the dynamical half at the same
   velocity — `mainTheoremDynamical_holds` for the theorem's own two clauses

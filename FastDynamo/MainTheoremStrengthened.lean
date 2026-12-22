@@ -346,7 +346,7 @@ identity is the product-model one read through the transport, with
 `toLiteralC3L2_complexifyProductR3L2` exchanging transport and complexification. -/
 theorem mainLiteralTorusClauses_holds : MainLiteralTorusClauses := by
   intro eps hpos hle
-  obtain ⟨K, lambda, b, Bin, hK, hfloor, hb, hpair, -, -, horbit, -, -, hphys⟩ :=
+  obtain ⟨K, lambda, b, Bin, hK, hfloor, hb, hpair, -, -, -, horbit, -, -, hphys⟩ :=
     mainSemigroupOrbitClauses_holds eps hpos hle
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hemb, -⟩ := hphys
   have hbL2 : transverseH2Embedding b ≠ 0 := by

@@ -469,9 +469,18 @@ conjunction each such statement abbreviates.
 -- γ(u, ε) = sup Re σ(L_{ε,u}), and the supremum is attained at an eigenvalue.
 #check FastDynamo.gamma_eq_iSup_re_spectrum
 #check FastDynamo.exists_eigenvalue_re_eq_gamma
--- Lemma A.1 (`lem:semigroup-spectral-growth`) as one statement, for every divergence-free u
--- and every ε > 0: generation by L_{ε,u} on H² ∩ L²_σ, analyticity, compact resolvent,
--- compact semigroup, spectral mapping, γ(u, ε) = lim = sup Re σ(L_{ε,u}), attained.
+-- Lemma A.1 (`lem:semigroup-spectral-growth`) as one statement, for every velocity
+-- u ∈ W^{1,∞}(T³; ℝ³) and every ε > 0: generation by εΔ + curl(u × ·) on H² ∩ L²_σ, analyticity,
+-- compact resolvent, compact semigroup, spectral mapping, growth bound = lim = sup Re σ, attained.
+#check FastDynamo.ProductRealW1Inf
+#check FastDynamo.velocityInductionSemigroup
+#check FastDynamo.InductionSpectralGrowth
+#print FastDynamo.InductionSpectralGrowth
+#check FastDynamo.inductionSpectralGrowth_holds
+-- The semigroup that defines γ(u, ε) is the one of the lemma ...
+#check FastDynamo.solenoidalInductionSemigroup_eq_velocityInductionSemigroup
+-- ... so the clauses hold with γ(u, ε) as the growth bound, for every divergence-free axially
+-- independent u: γ(u, ε) = lim = sup Re σ(L_{ε,u}), attained.
 #check FastDynamo.SemigroupSpectralGrowth
 #print FastDynamo.SemigroupSpectralGrowth
 #check FastDynamo.semigroupSpectralGrowth_holds

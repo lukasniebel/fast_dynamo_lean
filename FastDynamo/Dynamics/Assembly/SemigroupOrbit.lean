@@ -183,8 +183,10 @@ theorem productH2Embedding_eq_solenoidalInductionSemigroup_of_isForwardStrongSol
 velocity `u`, threshold `eps0` and growth floor `gamma0`.
 
 For every `0 < ε ≤ ε₀` there are an axial sector `K_ε ≠ 0`, an eigenvalue `λ_ε` with
-`Re λ_ε ≥ γ₀` and a non-zero amplitude `b^ε` such that the real datum
-`B_in^ε = Re V^ε` of the mode `V^ε = e^{2πiK_εx₃}b^ε`
+`Re λ_ε ≥ γ₀` and a non-zero amplitude `b^ε` such that the mode `V^ε = e^{2πiK_εx₃}b^ε` lies in
+`H² ∩ L²_σ` and satisfies `L_{ε,u}V^ε = λ_εV^ε` for the operator `L_{ε,u}` on `L²_σ` with domain
+`H² ∩ L²_σ` (`eq:main-spectral-conclusion`; `solenoidalInductionOperator`), and the real datum
+`B_in^ε = Re V^ε`
 
 * lies in `L²_σ(T³)`, the paper's state space, as the element `Bin` of the existential,
 * is non-zero,
@@ -222,6 +224,8 @@ def MainSemigroupOrbitClauses (u : TransverseRealW1Inf)
     ∃ (K : ℤ) (lambda : ℂ) (b : TransverseC3H2) (Bin : productSolenoidalSubspace),
       K ≠ 0 ∧ gamma0 ≤ lambda.re ∧ b ≠ 0 ∧
       (reducedInductionOperator u eps K).IsEigenpair lambda b ∧
+      (∃ V : solenoidalH2, (V : ProductC3H2) = axialLiftH2 K b ∧
+        (solenoidalInductionOperator u hu eps).IsEigenpair lambda V) ∧
       (Bin : ProductC3L2) =
         productH2Embedding (productRealPartH2 (axialLiftH2 K b)) ∧
       Bin ≠ 0 ∧
@@ -267,8 +271,15 @@ theorem mainSemigroupOrbitClauses_of_mainReducedClauses {eps0 gamma0 : ℝ}
     rw [mem_productSolenoidalSubspace_iff]
     rw [← cert.initial_state]
     exact (productDivergenceFromH2_eq_zero_iff _).1 hdiv
-  refine ⟨K, lambda, b, ⟨_, hmem⟩, hK, hgrowth, hb, hpair, rfl, ?_, ?_, ?_, ?_,
-    mainPhysicalClausesAt_of_reducedEigenpair hu hgamma0 heps hK hgrowth hpair⟩
+  have hphys := mainPhysicalClausesAt_of_reducedEigenpair hu hgamma0 heps hK hgrowth hpair
+  have hV : axialLiftH2 K b ∈ solenoidalH2 := by
+    obtain ⟨-, -, -, -, -, hdivV, -⟩ := hphys
+    exact (mem_solenoidalH2_iff _).2 hdivV
+  have hmode : (solenoidalInductionOperator u hu eps).IsEigenpair lambda ⟨_, hV⟩ :=
+    ⟨fun h ↦ cert.conditional.auxiliaryEigenpair.1 (congrArg Subtype.val h),
+      Subtype.ext cert.conditional.auxiliaryEigenpair.2⟩
+  refine ⟨K, lambda, b, ⟨_, hmem⟩, hK, hgrowth, hb, hpair, ⟨⟨_, hV⟩, rfl, hmode⟩, rfl,
+    ?_, ?_, ?_, ?_, hphys⟩
   · have hne : realAxialInitialField K (transverseH2Embedding b) ≠ 0 :=
       cert.conditional.realInitial_ne_zero
     intro hzero
