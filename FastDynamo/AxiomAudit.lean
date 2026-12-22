@@ -840,11 +840,13 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.gradSupNormSq_backgroundMultiplier_le
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.exists_backgroundShiftedGlobalTorus_sub_one_eq
 -- `lem:axial-recovery`: the finish bridge from two to three components (§8)
-#print axioms FastDynamo.fixedSectorDivergenceCoeff_reducedInductionAction
-#print axioms FastDynamo.transverseCoordL2_reducedInductionAction
-#print axioms FastDynamo.transverseSnocH2
-#print axioms FastDynamo.axialRecoveredComponent_coeff_equation
-#print axioms FastDynamo.axialRecoveredCertificate_eq
+#print axioms FastDynamo.productDivergenceFromH1_axialRecoveredField
+#print axioms FastDynamo.productVelocityCrossCurl_eq_of_divergenceFree
+#print axioms FastDynamo.axialRecoveryResidual_horizontal
+#print axioms FastDynamo.axialRecoveryResidual_eq_zero
+#print axioms FastDynamo.exists_productH2ToH1_eq_of_laplacian_eq
+#print axioms FastDynamo.exists_productH2ToH1_eq_axialRecoveredField
+#print axioms FastDynamo.exists_physicalInductionEigenpair_of_horizontalEigenpair
 #print axioms FastDynamo.exists_reducedInductionEigenpair_of_horizontalEigenpair
 -- `prop:global-spectral-transfer`, the eigenvalue extraction (§7)
 #print axioms FastDynamo.ParametrixNeumannCorrection.ne_zero_of_inner_contour_test

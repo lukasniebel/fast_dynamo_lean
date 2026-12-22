@@ -1170,17 +1170,6 @@ term `−(u⊥·∇χ)h` and specialised to the paper's case `u⊥·∇χ = 0`
 
 #### Statements
 
-**C8.1. Lemma 8.1 in sector form.**  (`lem:axial-recovery`) \
-**Paper:** concludes on `T³`: `0 ≠ V ∈ H²(T³;ℂ³) ∩ L²_σ`, `L_{ε,u}V = λV`. \
-**Lean:** `exists_reducedInductionEigenpair_of_horizontalEigenpair`
-(`FastDynamo/Finish/AxialRecovery.lean`) concludes that `b = (h, b₃)` is an eigenvector of
-`reducedInductionOperator u ε K` with `fixedSectorDivergence K b = 0` and `productDivergenceFromH2
-(axialLiftH2 K b) = 0`; the curl-form identity on the product torus is derived downstream
-(`productInductionEigenpair_to_physical`, `FastDynamo/Operator/Compatibility.lean`;
-`realStrongModeCertificate_of_reducedEigenpair`, `FastDynamo/Finish/RealSolution.lean`), in `H⁻²`
-(A6). \
-**Effect:** **different form**.
-
 **C8.2. Corollary 8.3 at the witnesses, with explicit constants.**  (`cor:magnetic-scale`) \
 **Paper:** for the eigenmode `V^ε` of Theorem 1.2 there are `c, C > 0` independent of `ε`
 with `cε^{−1/2} ≤ |K_ε| ≤ Cε^{−1/2}` and `c√ε ≤ L_B^ε ≤ C√ε` for `0 < ε ≤ ε₀`, and `B_in^ε`
@@ -1215,19 +1204,6 @@ the clause "its solution" of B6(c) is not part of it. \
 **Effect:** **different form**, **stronger** (explicit constants).
 
 #### Arguments
-
-**C8.3. Route of Lemma 8.1: the scalar equation for `b₃`.**  (proof of `lem:axial-recovery`) \
-**Paper:** `V ∈ H¹` is divergence-free by construction; `F = λV − εΔV − curl(u×V) ∈ H⁻¹`;
-`curl(u×V) = (V·∇)u − (u·∇)V`, `F⊥ = 0`, `Div F = 0 = ∂_{x₃}F₃ = 2πiKF₃` in distributions,
-so `F = 0`; elliptic regularity gives `V ∈ H²`. \
-**Lean:** takes the sector divergence of `A_{ε,K}h = λh` through the transport–stretching
-divergence identity `Div[−(w·∇)F + (F·∇)w] = −w·∇ Div F`, obtaining the scalar equation
-`(λ − S)b₃ = (h·∇⊥)u₃` with right-hand side in `L²`; `b₃ ∈ H²` follows from the Fourier multiplier
-bound `ε(1+4π²|n|²) ≤ ε(4π²|n|² + (2πK)²)` for `K ≠ 0`
-(`FastDynamo/Finish/AxialRecoveryDivergence.lean`, `FastDynamo/Finish/AxialRecoveryRegularity.lean`).  No `H⁻¹`
-object and no elliptic-regularity theorem is used; the curl form of A6 lives in `H⁻²` against
-`H²`, one derivative below the paper's `H⁻¹`–`H¹` pairing. \
-**Effect:** **different route**.
 
 **C8.4. The real solution and its identification.**  (proof of `thm:main`) \
 **Paper:** writes `B^ε(t) = e^{α_εt}Re(e^{iω_εt}V^ε)` as "its solution", since the coefficients

@@ -2,8 +2,8 @@ The previous chapters produce, for every small diffusivity $\eps$, an eigenpair
 $(\lambda^\eps,h^\eps)$ of the \emph{horizontal} operator $A_{\eps,K}$ on
 $\Lp^2(\T^2;\CC^2)$, with $\re\lambda^\eps\geq g_*>0$.  Two components are not a magnetic
 field.  This chapter recovers the third one: the divergence constraint determines it
-algebraically, $b_3=-\Div_\perp h/(2\pi iK)$, and its own equation supplies the regularity
-needed for membership in the operator domain (Lemma~\ref{lem:axial-recovery}).  The
+algebraically, $b_3=-\Div_\perp h/(2\pi iK)$, and elliptic regularity for the resulting field
+gives membership in the operator domain (Lemma~\ref{lem:axial-recovery}).  The
 resulting $V^\eps=\e^{2\pi iK_\eps x_3}b^\eps$ is divergence-free \emph{by construction},
 which is why the paper's proof never needs a separate solenoidality lemma.  The remaining
 two sections are independent of that: the non-zero axial Fourier index lets one
@@ -39,14 +39,15 @@ derivatives, divergences and curls are their Fourier realisations.
 \begin{lemma}[Recovery of the axial magnetic component]
   \label{lem:axial-recovery}
   \lean{FastDynamo.axialRecoveredComponent,
-    FastDynamo.horizontalEmbedH2, FastDynamo.transverseSnocH2,
-    FastDynamo.transverseCoordL2_reducedInductionAction,
-    FastDynamo.fixedSectorDivergenceCoeff_reducedInductionAction,
-    FastDynamo.axialRecoveredSymbol,
-    FastDynamo.transverseH2Weight_le_axialRecoveredSymbol,
-    FastDynamo.axialRecoveredCertificateMap,
-    FastDynamo.axialRecoveredComponent_coeff_equation,
-    FastDynamo.axialRecoveredCertificate_eq,
+    FastDynamo.axialRecoveredField,
+    FastDynamo.productDivergenceFromH1_axialRecoveredField,
+    FastDynamo.productVelocityCrossCurl_eq_of_divergenceFree,
+    FastDynamo.axialRecoveryResidual,
+    FastDynamo.axialRecoveryResidual_horizontal,
+    FastDynamo.axialRecoveryResidual_eq_zero,
+    FastDynamo.exists_productH2ToH1_eq_of_laplacian_eq,
+    FastDynamo.exists_productH2ToH1_eq_axialRecoveredField,
+    FastDynamo.exists_physicalInductionEigenpair_of_horizontalEigenpair,
     FastDynamo.exists_reducedInductionEigenpair_of_horizontalEigenpair}
   \leanok
   \uses{def:operator:horizontal-induction, def:main:induction-operator}
@@ -63,74 +64,34 @@ derivatives, divergences and curls are their Fourier realisations.
   \]
 \end{lemma}
 
-Three points of the Lean form.  (a) The conclusion is packaged as an eigenpair of the
-\emph{three}-component reduced operator $A^{(3)}_{\eps,K}$ of
-Definition~\ref{def:main:induction-operator} together with
-$\pi_\perp b=h$, the formula for the third coordinate, and \emph{both} divergence clauses
-$\Div_\perp h+2\pi iKb_3=0$ and $\Div V=0$; the passage to the physical curl form is then
-Lemma~\ref{lem:finish:physical-compatibility}.  (b) The identity
-\eqref{eq:finish:transport-stretching-divergence} is not re-proved in two dimensions: the
-product-torus identity
-$\Div[-(w\cdot\nabla)F+(F\cdot\nabla)w]=-w\cdot\nabla\Div F$ is transported into the sector
-$K$ along the axial lift, which avoids a second derivative of $w$.  The paper does not
-use that identity (see the deviation below).  (c) The elliptic upgrade $b_3\in\Hs^1\Rightarrow b_3\in\Hs^2$ is
-\emph{free} at every frequency, with no elliptic-regularity theorem: the multiplier
-$(1+4\pi^2\abs n^2)/\bigl(\eps(4\pi^2\abs n^2+(2\pi K)^2)\bigr)$ has modulus at most
-$1/\eps$ as soon as $(2\pi K)^2\geq1$, which holds for every $K\neq0$, so the $\Hs^2$
-certificate is a bounded Fourier multiplier.
-
-\textbf{Deviation: the scalar route to $b_3$, not the three-component distributional
-route.}  The statement above is the paper's (Lemma~8.1, \texttt{lem:axial-recovery}), word for
-word.  The proof below is not.  The paper proves the lemma without writing an equation for
-$b_3$: for the $\Hs^1$ field $V$, which is divergence-free by construction, it forms
-$F=\lambda V-\eps\Delta V-\curl(u\times V)\in\Hs^{-1}(\T^3;\CC^3)$, uses the identity
-$\curl(u\times V)=(V\cdot\nabla)u-(u\cdot\nabla)V$ in distributions, observes that $F_\perp=0$ is
-the horizontal eigenvalue equation and that $\Div F=0$, so that, every term having axial
-Fourier index $K$, $0=\Div F=\partial_{x_3}F_3=2\pi iKF_3$ in distributions forces $F=0$; only
-then does it upgrade $V$ to $\Hs^2$ by elliptic regularity from
-$\eps\Delta V=\lambda V-\curl(u\times V)\in\Lp^2$.  Lean takes a scalar route instead: the
-transport--stretching divergence identity
-$\Div[-(w\cdot\nabla)F+(F\cdot\nabla)w]=-w\cdot\nabla\Div F$, transported into the sector
-$K$ along the axial lift, turns $A_{\eps,K}h=\lambda h$ into the scalar equation
-$(\lambda-S)b_3=(h\cdot\nabla_\perp)u_3$, whose right-hand side is an $\Lp^2$ field;
-the $\Hs^2$ certificate for $b_3$ is then a bounded Fourier multiple of it, with no
-elliptic-regularity theorem.  The paper's route is not available as stated because Lean's
-curl form is realised in $\Hs^{-2}$ against $\Hs^2$ test fields, not in $\Hs^{-1}$ against
-$\Hs^1$: forming $F$ at the regularity the paper uses would require a further antidual layer
-and the distributional identity $\curl(u\times V)=(V\cdot\nabla)u-(u\cdot\nabla)V$ one
-derivative lower.  The two cheap steps of the paper's route -- $\Div F=0\Rightarrow
-2\pi iKF_3=0\Rightarrow F=0$ in a single non-zero axial mode, and $\eps\Delta V\in\Lp^2
-\Rightarrow V\in\Hs^2$ -- are free in the Fourier model, and are how point (c) above is
-proved.  The statement proved is the paper's, including both divergence clauses; only the
-route differs.  The paper has no counterpart of the two displays
-\eqref{eq:finish:transport-stretching-divergence} and
-\eqref{eq:finish:recovered-axial-equation}; their labels are blueprint-local.
+Faithful, modulo the standing conventions: the Lean conclusion is that $V$ is a divergence-free
+$\Hs^2$ field and an eigenvector of the curl-form operator
+(\texttt{exists\_physicalInductionEigenpair\_of\_horizontalEigenpair}), together with
+$b_\perp=h$ and the formula for $b_3$.  The equivalent statement for the sector amplitude, that $b$
+is an eigenvector of the three-component reduced operator $A^{(3)}_{\eps,K}$ of
+Definition~\ref{def:main:induction-operator}, is
+\texttt{exists\_reducedInductionEigenpair\_of\_horizontalEigenpair}; it is derived from the first
+one and is the form used in the spectral transfer.  The space $\Hs^{-1}(\T^3;\CC^3)$ of the proof
+is a Fourier model (\texttt{FastDynamo/Operator/CurlFormHMinus1.lean}).
 
 \begin{proof}
   \leanok
   \uses{def:operator:horizontal-induction, def:main:induction-operator}
-  This is the argument Lean states, not the paper's; see the deviation
-  above.  Write $d=\Div_\perp h$ and
-  $S=\eps\bigl(\Delta_\perp-(2\pi K)^2\bigr)-u_\perp\cdot\nabla_\perp-2\pi iKu_3$.  For a divergence-free
-  $w\in\W^{1,\infty}$ and $F\in\Hs^2$,
-  \begin{equation}
-    \Div\bigl[-(w\cdot\nabla)F+(F\cdot\nabla)w\bigr]=-w\cdot\nabla\Div F
-    \label{eq:finish:transport-stretching-divergence}
-  \end{equation}
-  in distributions, because the bracket is $\curl(w\times F)-w\Div F$; this needs no second
-  derivative of $w$.  Applying it to the horizontal fields and using
-  $\Div_\perp(u_3h)=u_3d+h\cdot\nabla_\perp u_3$ turns $A_{\eps,K}h=\lambda h$ into
-  $(\lambda-S)d=-2\pi iK(h\cdot\nabla_\perp)u_3$ in $\Hs^{-1}(\T^2)$, that is
-  \begin{equation}
-    (\lambda-S)b_3=(h\cdot\nabla_\perp)u_3 .
-    \label{eq:finish:recovered-axial-equation}
-  \end{equation}
-  Initially $b_3\in\Hs^1$; rearranging \eqref{eq:finish:recovered-axial-equation} gives
-  $\eps\Delta_\perp b_3\in\Lp^2$ and hence $b_3\in\Hs^2$.  The horizontal equation together
-  with \eqref{eq:finish:recovered-axial-equation} is exactly
-  $\eps\Delta V-(u\cdot\nabla)V+(V\cdot\nabla)u=\lambda V$, and
-  $\Div V=\e^{2\pi iKx_3}(d+2\pi iKb_3)=0$, so the left-hand side is $L_{\eps,u}V$.  Finally $h\neq0$
-  gives $V\neq0$.
+  Since $h\in\Hs^2$, the field $V$ lies in $\Hs^1(\T^3;\CC^3)$, and
+  $\Div V=\e^{2\pi iKx_3}(\Div_\perp h+2\pi iKb_3)=0$ by the definition of $b_3$.  Put
+  \[
+    F=\lambda V-\eps\Delta V-\curl(u\times V)\in\Hs^{-1}(\T^3;\CC^3).
+  \]
+  As $u$ and $V$ are divergence-free,
+  $\curl(u\times V)=(V\cdot\nabla)u-(u\cdot\nabla)V$ in distributions, by the weak Leibniz rule for a
+  $\W^{1,\infty}$ and an $\Hs^1$ factor.  The horizontal part of $F$ is therefore
+  $\e^{2\pi iKx_3}(\lambda h-A_{\eps,K}h)=0$.  Moreover $\Div F=0$, because $\Div V=0$ and
+  $\Div\curl=0$.  Every term of $F$ has axial Fourier index $K$, so
+  $0=\Div F=\partial_{x_3}F_3=2\pi iKF_3$ and, since $K\neq0$, $F=0$.  Now $u\times V\in\Hs^1$, hence
+  $\eps\Delta V=\lambda V-\curl(u\times V)\in\Lp^2$, and elliptic regularity on the torus,
+  $(1+4\pi^2\abs m^2)\widehat V(m)=\widehat V(m)-\widehat{\Delta V}(m)\in\ell^2$, gives
+  $V\in\Hs^2(\T^3;\CC^3)$; the $K$-th axial Fourier coefficient of $V$ is $b$, so
+  $b\in\Hs^2(\T^2;\CC^3)$.  Finally $h\neq0$ gives $V\neq0$.
 \end{proof}
 
 \section{The eigenfunction is divergence-free}

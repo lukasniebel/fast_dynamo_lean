@@ -383,10 +383,13 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 
 | module | content |
 |---|---|
-| `Finish/AxialRecoveryDivergence.lean`, `Finish/AxialRecoveryRegularity.lean`, `Finish/AxialRecovery.lean` | `lem:axial-recovery`: `b₃ = −div⊥h/(2πiK)`, the `H²` upgrade, `Div V = 0` by construction — a scalar route; the paper forms `F = λV − εΔV − curl(u×V) ∈ H⁻¹`, one derivative below the `H⁻²` realisation of the curl form in Lean |
+| `Finish/AxialRecoveredField.lean` | the field of `lem:axial-recovery`: `b₃ = −div⊥h/(2πiK)`, `b = (h, b₃)`, `V = e^{2πiKx₃}b ∈ H¹`, and `Div V = 0` |
+| `Finish/AxialRecovery.lean` | `lem:axial-recovery`: `F = λV − εΔV − curl(u×V) ∈ H⁻¹`, `F⊥ = 0`, `Div F = 0`, hence `F = 0`; `V ∈ H²` by elliptic regularity |
+| `Operator/CurlFormHMinus1.lean` | the Fourier model of `H⁻¹(T³;ℂ³)`: Laplacian and curl into it, its divergence, elliptic regularity, comparison with the `H⁻²` model |
+| `Analysis/ProductVectorH1.lean` | `H¹(T³;ℂ³)` in the Fourier model, its three partial derivatives, its divergence and the inclusion of `H²` |
 | `Operator/Product.lean` | the auxiliary all-frequency operator on the product torus |
 | `Operator/Compatibility.lean` | the curl-form operator `L_{ε,u}` into `H⁻²` and its agreement with the auxiliary one on divergence-free fields |
-| `Analysis/InductionDivergence.lean` | `Div[−(u·∇)B + (B·∇)u] = −u·∇ Div B` (for the solenoidality lemma) |
+| `Analysis/InductionDivergence.lean` | `curl(u×V) = (V·∇)u − (u·∇)V + u Div V` for `V ∈ H¹`; the divergence of the auxiliary action (for the solenoidality lemma) |
 | `Fourier/AxialL2.lean` | `lem:real-axial-mode` |
 | `Finish/RealSolution.lean`, `Operator/Evolution.lean`, `Analysis/Realification.lean`, `Operator/RealCompatibility.lean` | `RealStrongModeCertificate`: the real datum, the norm law `eq:main-thm-growth`, the strong solution |
 | `Finish/GrowingModeEvolution.lean` | the norm of an eigentrajectory (`norm_embedding_eigenTrajectory`) |

@@ -30,6 +30,7 @@ public import FastDynamo.Analysis.WeakLeibnizVelocity
 public import FastDynamo.Analysis.TransverseWeightedLeibniz
 public import FastDynamo.Analysis.TransverseVecCutoffMultiplier
 public import FastDynamo.Analysis.ProductTransportEnergy
+public import FastDynamo.Analysis.ProductVectorH1
 public import FastDynamo.Analysis.InductionDivergence
 public import FastDynamo.Analysis.TransverseW1Inf
 public import FastDynamo.Analysis.TransverseChart
@@ -127,6 +128,7 @@ public import FastDynamo.Operator.AnalyticFredholm
 public import FastDynamo.Operator.DomainPencilFredholm
 public import FastDynamo.Operator.Product
 public import FastDynamo.Operator.Compatibility
+public import FastDynamo.Operator.CurlFormHMinus1
 public import FastDynamo.Operator.Evolution
 public import FastDynamo.Operator.RealCompatibility
 public import FastDynamo.Finish.NegativeDiffusivity
@@ -292,8 +294,7 @@ public import FastDynamo.Operator.CompactBaseFredholm
 public import FastDynamo.Operator.DiagonalCompact
 public import FastDynamo.Operator.HorizontalSectorCoercivity
 public import FastDynamo.Operator.HorizontalSectorBasic
-public import FastDynamo.Finish.AxialRecoveryDivergence
-public import FastDynamo.Finish.AxialRecoveryRegularity
+public import FastDynamo.Finish.AxialRecoveredField
 public import FastDynamo.Finish.AxialRecovery
 public import FastDynamo.Global.HorizontalTransportSkewness
 public import FastDynamo.Global.TorusBackgroundWeightedEnergy

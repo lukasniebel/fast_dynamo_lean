@@ -1,68 +1,36 @@
 module
 
-public import FastDynamo.Analysis.TransverseWeightedDiffusion
-public import FastDynamo.Finish.AxialRecoveryRegularity
-public import Mathlib.Analysis.Real.Pi.Bounds
+public import FastDynamo.Analysis.TransverseVecMultipliers
+public import FastDynamo.Dynamics.Assembly.AxialSectorDomain
+public import FastDynamo.Finish.AxialRecoveredField
+public import FastDynamo.Operator.CurlFormHMinus1
 
 /-!
 # `lem:axial-recovery`: recovery of the axial magnetic component
 
-Third of the three modules proving `lem:axial-recovery` (Lemma 8.1).
-
 Let `ε > 0`, `K ∈ ℤ \ {0}`, let `u` be a divergence-free `x₃`-independent `W^{1,∞}` velocity and
-let `0 ≠ h ∈ H²(T²;ℂ²)` satisfy `A_{ε,K} h = λ h` (`eq:torus-sector`).  Setting
+let `0 ≠ h ∈ H²(T²; ℂ²)` satisfy `A_{ε,K} h = λ h` (`eq:torus-sector`).  With
 
-`b₃ = -Div⊥h/(2πiK)`,  `b = (h, b₃)`,  `V(y, x₃) = e^{2πiKx₃} b(y)`   (statement of
-`lem:axial-recovery`)
+`b₃ = -Div⊥h/(2πiK)`,  `b = (h, b₃)`,  `V(y, x₃) = e^{2πiKx₃} b(y)`,
 
-the paper proves `b ∈ H²(T²;ℂ³)`, `0 ≠ V ∈ H²(T³;ℂ³) ∩ L²_σ(T³)` and `L_{ε,u}V = λV`.
+`lem:axial-recovery` (Lemma 8.1) states `b ∈ H²(T²; ℂ³)`, `0 ≠ V ∈ H²(T³; ℂ³) ∩ L²_σ(T³)` and
+`L_{ε,u} V = λV`.  The proof is the one of the paper:
 
-**Statement and proof route.**  The statement is the paper's, read through the axial-sector
-reduction: the Lean conclusion (`exists_reducedInductionEigenpair_of_horizontalEigenpair`) is
-that `b` is an eigenvector of the three-component reduced operator on `T²` and that
-`V = e^{2πiKx₃}b` is solenoidal; the passage to `L_{ε,u}V = λV` on `T³` is made downstream.
-The *proof* is not the paper's: the paper argues on `V` itself (proof of `lem:axial-recovery`).
-It puts `F := λV − εΔV − curl(u×V) ∈ H⁻¹(T³;ℂ³)`, gets `F⊥ = 0` from the horizontal eigenvalue
-equation, notes `Div F = 0` and that every term of `F` has axial index `K`, so that
-`0 = Div F = ∂_{x₃}F₃ = 2πiK F₃` in distributions and hence `F = 0`; then
-`εΔV = λV − curl(u×V) ∈ L²` and elliptic regularity give `V ∈ H²` in one step.
+1. `V ∈ H¹` and `Div V = 0` (`FastDynamo/Finish/AxialRecoveredField.lean`), so
+   `F = λV - ε ΔV - curl (u × V)` is defined in `H⁻¹` (`axialRecoveryResidual`);
+2. `curl (u × V) = (V·∇)u - (u·∇)V`, whose coordinates are the axial lifts of
+   `(h·∇⊥)u_i - (u⊥·∇⊥)b_i - 2πiK u₃ b_i` (`productVelocityCrossCurl_axialRecoveredField`);
+3. `F⊥ = 0` by the horizontal eigenvalue equation (`axialRecoveryResidual_horizontal`);
+4. `Div F = 0` and every term of `F` has axial index `K`, so `0 = ∂₃F₃ = 2πiK F₃` and `F = 0`
+   (`axialRecoveryResidual_eq_zero`);
+5. `ε ΔV = λV - curl (u × V) ∈ L²`, so `V ∈ H²` by elliptic regularity, and the `K`-th axial
+   Fourier coefficient of `V` gives `b ∈ H²(T²; ℂ³)`
+   (`exists_productH2ToH1_eq_axialRecoveredField`).
 
-This development follows a different route: a scalar equation for `b₃` alone, then elliptic
-regularity for `b₃`.  The conclusion is the same; the two displays this route uses are not
-labels of the paper, so the names below carry them:
-
-* *the recovered axial equation* `(λ − S)b₃ = (h·∇⊥)u₃` with
-  `S = ε(Δ⊥ − (2πK)²) − u⊥·∇⊥ − 2πiK u₃` (the paper has no such display);
-* *the transport–stretching divergence identity*
-  `Div[-(w·∇)F + (F·∇)w] = -w·∇ Div F`.  The paper states only the underlying
-  distributional curl identity `curl(u×V) = (V·∇)u − (u·∇)V` (proof of `lem:axial-recovery`).
-
-With that reading the three steps are:
-
-1. The recovered axial equation is obtained by taking the sector divergence of
-   `A_{ε,K}h = λh`.  The transport and stretching terms are handled together through the curl
-   identity, in the sector form proved in
-   `FastDynamo/Finish/AxialRecoveryDivergence.lean`; the extra term
-   `Div⊥(u₃h) = u₃ Div⊥h + h·∇⊥u₃` is the weak Leibniz rule, and
-   `Div⊥u⊥ = 0` removes the diagonal velocity-gradient term.  Frequency by frequency this is
-   `axialRecoveredComponent_coeff_equation`.
-2. The regularity upgrade of `b₃` from `H¹` to `H²` by periodic elliptic regularity
-   is, in the Fourier-graph model, the observation that the right-hand side of the
-   recovered axial equation is an `L²` field while the symbol
-   `ε(4π²|n|² + (2πK)²)` is bounded below by `ε(1 + 4π²|n|²)` when `K ≠ 0`.  The weighted
-   order-two certificate of `b₃` is therefore a bounded Fourier multiple of the coefficients
-   of that right-hand side, which is `axialRecoveredCertificate`.  The paper runs the same
-   ellipticity on `V` instead (last paragraph of the proof of `lem:axial-recovery`).
-3. The assembly and the eigenvalue equation (end of the proof of `lem:axial-recovery`) are read
-   off row by row from `transverseCoordL2_reducedInductionAction`, and solenoidality
-   `Div V = e^{2πiKx₃}(Div⊥h + 2πiK b₃) = 0` holds by the definition of `b₃`.
-
-The output is an eigenpair of the three-component `reducedInductionOperator`, so the rest of
-the finish (`FastDynamo/Finish/RealSolution.lean`,
-`FastDynamo/Operator/Compatibility.lean`, the exact real-part norm law of
-`FastDynamo/Fourier/AxialL2.lean` and `axialLiftH2 K` of `FastDynamo/Fourier/ProductH2.lean`)
-applies to it directly, and `MainReducedClauses` (`FastDynamo/Main.lean`) is inhabited
-through it.
+The conclusion for the curl-form operator is
+`exists_physicalInductionEigenpair_of_horizontalEigenpair`.  The equivalent statement for the
+sector amplitude `b` and the three-component operator `reducedInductionOperator` on `T²`,
+`exists_reducedInductionEigenpair_of_horizontalEigenpair`, is derived from it.
 -/
 
 @[expose] public section
@@ -71,384 +39,311 @@ namespace FastDynamo
 
 noncomputable section
 
-open MeasureTheory
+/-! ## The curl of `u × V` -/
 
-/-! ## The transverse divergence of the velocity in the Leibniz rule -/
-
-/--
-For a divergence-free `x₃`-independent velocity the diagonal velocity-gradient contribution of
-the weak Leibniz rule vanishes: `∑_{j<2} (∂_j u_j) d = (Div⊥u⊥) d = 0`.  This is the transverse
-counterpart of `productVelocityDiagonalDerivMul_add_eq_zero`.
--/
-theorem transverseVelocityDiagonalDerivMul_eq_zero (u : TransverseRealW1Inf)
-    (hdiv : IsTransverseDivergenceFree u) (d : TransverseScalarL2) :
-    ∑ j : Fin 2,
-      scalarMulTransverse (transverseW1InfComplexDerivCoordLInf j j.castSucc u) d = 0 := by
-  have hc0 : Fin.castSucc (0 : Fin 2) = (0 : Fin 3) := by decide
-  have hc1 : Fin.castSucc (1 : Fin 2) = (1 : Fin 3) := by decide
-  rw [Fin.sum_univ_two, hc0, hc1, ← add_apply, ← map_add, hdiv]
-  simp
-
-/--
-**The sector divergence of the transport term** (curl identity in the proof of
-`lem:axial-recovery`).  For divergence-free `u⊥` and
-a scalar field `d` with `L²` periodic weak derivatives `dd j`, the transverse divergence of
-`u⊥ d` is `u⊥·∇⊥ d`, frequency by frequency.
--/
-theorem transverseDivergence_velocityTimesScalar_coeff (u : TransverseRealW1Inf)
-    (hdiv : IsTransverseDivergenceFree u) {d : TransverseScalarL2}
-    {dd : Fin 2 → TransverseScalarL2}
-    (hd : ∀ j : Fin 2, HasTransverseScalarFourierDerivative j d (dd j))
-    (n : TransverseFrequency) :
-    (∑ j : Fin 2, (2 * Real.pi * Complex.I * (n j : ℂ)) *
-        transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u) d)) =
-      ∑ j : Fin 2, transverseScalarCoeffCLM n
-        (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u) (dd j)) := by
-  have hleib : ∀ j : Fin 2,
-      (2 * Real.pi * Complex.I * (n j : ℂ)) *
-          transverseScalarCoeffCLM n
-            (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u) d) =
-        transverseScalarCoeffCLM n
-            (scalarMulTransverse (transverseW1InfComplexDerivCoordLInf j j.castSucc u) d) +
-          transverseScalarCoeffCLM n
-            (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-              (dd j)) := by
-    intro j
-    have hl := hasTransverseScalarDeriv_scalarMulTransverse
-      (transverseW1InfCoord_hasScalarFourierDerivative u j j.castSucc) (hd j) n
-    rw [map_add] at hl
-    exact hl.symm
-  rw [Finset.sum_congr rfl fun j _ => hleib j, Finset.sum_add_distrib, ← map_sum,
-    transverseVelocityDiagonalDerivMul_eq_zero u hdiv d, map_zero, zero_add]
-
-/-! ## The diffusion symbol of the recovered axial equation -/
-
-/-- The elliptic symbol `ε(4π²|n|² + (2πK)²)` of the recovered axial equation. -/
-def axialRecoveredSymbol (ε : ℝ) (K : ℤ) (n : TransverseFrequency) : ℝ :=
-  ε * (transverseFrequencyEnergy n + (2 * Real.pi * K) ^ 2)
-
-/--
-For `K ≠ 0` the elliptic symbol dominates `ε` times the order-two weight: this is the
-quantitative form of the elliptic regularity step in the proof of `lem:axial-recovery`, applied
-to `b₃` instead of `V`.  The point is
-`(2πK)² ≥ 4π² > 1`, so `1 + 4π²|n|² ≤ 4π²|n|² + (2πK)²`.
--/
-theorem transverseH2Weight_le_axialRecoveredSymbol {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (n : TransverseFrequency) :
-    ε * transverseH2Weight n ≤ axialRecoveredSymbol ε K n := by
-  have hK1 : (1 : ℝ) ≤ (K : ℝ) ^ 2 := by
-    have : (1 : ℤ) ≤ K ^ 2 := by
-      rcases lt_or_gt_of_ne hK with hneg | hpos
-      · nlinarith
-      · nlinarith
-    exact_mod_cast this
-  have hpi : (1 : ℝ) < (2 * Real.pi) ^ 2 := by
-    nlinarith [Real.pi_gt_three]
-  have hkey : (1 : ℝ) ≤ (2 * Real.pi * K) ^ 2 := by
-    have : (2 * Real.pi * (K : ℝ)) ^ 2 = (2 * Real.pi) ^ 2 * (K : ℝ) ^ 2 := by ring
-    nlinarith
-  unfold axialRecoveredSymbol transverseH2Weight
-  nlinarith
-
-/-- The elliptic symbol is strictly positive, hence invertible. -/
-theorem axialRecoveredSymbol_pos {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (n : TransverseFrequency) : 0 < axialRecoveredSymbol ε K n := by
-  have h1 := transverseH2Weight_le_axialRecoveredSymbol hε hK n
-  have h2 : 0 < ε * transverseH2Weight n := mul_pos hε (transverseH2Weight_pos n)
-  linarith
-
-/-- The complexified elliptic symbol is nonzero. -/
-theorem axialRecoveredSymbol_ne_zero {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (n : TransverseFrequency) : ((axialRecoveredSymbol ε K n : ℝ) : ℂ) ≠ 0 := by
-  exact_mod_cast (axialRecoveredSymbol_pos hε hK n).ne'
-
-/-! ## The elliptic Fourier multiplier producing the order-two certificate -/
-
-/-- The Fourier multiplier `(1 + 4π²|n|²) / (ε(4π²|n|² + (2πK)²))` of the elliptic upgrade. -/
-def axialRecoveredWeightMultiplier (ε : ℝ) (K : ℤ) (n : TransverseFrequency) : ℂ :=
-  (transverseH2Weight n : ℂ) / ((axialRecoveredSymbol ε K n : ℝ) : ℂ)
-
-/-- The elliptic multiplier is bounded by `1/ε`, uniformly in the frequency. -/
-theorem norm_axialRecoveredWeightMultiplier_le {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (n : TransverseFrequency) :
-    ‖axialRecoveredWeightMultiplier ε K n‖ ≤ 1 / ε := by
-  rw [axialRecoveredWeightMultiplier, norm_div, Complex.norm_real, Complex.norm_real,
-    Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (transverseH2Weight_pos n),
-    abs_of_pos (axialRecoveredSymbol_pos hε hK n),
-    div_le_div_iff₀ (axialRecoveredSymbol_pos hε hK n) hε]
-  have h := transverseH2Weight_le_axialRecoveredSymbol hε hK n
-  nlinarith
-
-/-- The bounded coefficient map of the elliptic upgrade. -/
-def axialRecoveredCertificateMap {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0) :
-    TransverseScalarFourierL2 →L[ℂ] TransverseScalarFourierL2 :=
-  lp.mapCLM 2
-    (fun n => (ContinuousLinearMap.lsmul ℂ ℂ) (axialRecoveredWeightMultiplier ε K n))
-    (div_nonneg zero_le_one hε.le)
-    (fun n => (ContinuousLinearMap.opNorm_lsmul_apply_le
-      (E := ℂ) (axialRecoveredWeightMultiplier ε K n)).trans
-        (norm_axialRecoveredWeightMultiplier_le hε hK n))
-
-/-- The elliptic coefficient map acts diagonally. -/
-@[simp] theorem axialRecoveredCertificateMap_apply {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (a : TransverseScalarFourierL2) (n : TransverseFrequency) :
-    axialRecoveredCertificateMap hε hK a n = axialRecoveredWeightMultiplier ε K n * a n :=
-  rfl
-
-/-! ## The right-hand side of the recovered axial equation -/
-
-/--
-The `L²` right-hand side of the recovered axial equation rewritten for the elliptic upgrade
-(the paper upgrades `V` instead, in the proof of `lem:axial-recovery`):
-
-`-λb₃ + (h·∇⊥)u₃ - u⊥·∇⊥b₃ - 2πiK u₃ b₃`.
-
-Every summand is an `L²` field, because `b₃` carries `L²` weak derivatives
-(`axialRecoveredComponentDeriv`) and `u ∈ W^{1,∞}`.
--/
-def axialRecoveredSource (u : TransverseRealW1Inf) (K : ℤ) (lam : ℂ) (h : TransverseC2H2) :
+/-- The amplitude of `(V·∇)u_i - (u·∇)V_i` for `V = e^{2πiKx₃} b`:
+`∑_{l<2} b_l ∂_l u_i - ∑_{l<2} u_l ∂_l b_i - 2πiK u₃ b_i`. -/
+def axialRecoveredLowerCoord (u : TransverseRealW1Inf) (K : ℤ) (h : TransverseC2H2) (i : Fin 3) :
     TransverseScalarL2 :=
-  -lam • axialRecoveredComponent K h + axialStretchingSource u h -
-      (∑ j : Fin 2, scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-        (axialRecoveredComponentDeriv K j h)) -
-    axialMultiplier K • scalarMulTransverse (transverseW1InfComplexValueCoordLInf 2 u)
-      (axialRecoveredComponent K h)
+  scalarMulTransverse (transverseW1InfComplexDerivCoordLInf 0 i u)
+        (transverseCoordL2 0 (axialRecoveredAmplitude K h)) +
+      scalarMulTransverse (transverseW1InfComplexDerivCoordLInf 1 i u)
+        (transverseCoordL2 1 (axialRecoveredAmplitude K h)) -
+    (scalarMulTransverse (transverseW1InfComplexValueCoordLInf 0 u)
+          (transverseCoordL2 i (axialRecoveredAmplitudeDeriv K h 0)) +
+        scalarMulTransverse (transverseW1InfComplexValueCoordLInf 1 u)
+          (transverseCoordL2 i (axialRecoveredAmplitudeDeriv K h 1)) +
+      scalarMulTransverse (transverseW1InfComplexValueCoordLInf 2 u)
+        (axialMultiplier K • transverseCoordL2 i (axialRecoveredAmplitude K h)))
 
-/-- Fourier coefficients of the right-hand side of the recovered axial equation. -/
-theorem transverseScalarCoeffCLM_axialRecoveredSource (u : TransverseRealW1Inf) (K : ℤ)
-    (lam : ℂ) (h : TransverseC2H2) (n : TransverseFrequency) :
-    transverseScalarCoeffCLM n (axialRecoveredSource u K lam h) =
-      -lam * transverseScalarCoeffCLM n (axialRecoveredComponent K h) +
-          transverseScalarCoeffCLM n (axialStretchingSource u h) -
-        (∑ j : Fin 2, transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-            (axialRecoveredComponentDeriv K j h))) -
-      axialMultiplier K * transverseScalarCoeffCLM n
-        (scalarMulTransverse (transverseW1InfComplexValueCoordLInf 2 u)
-          (axialRecoveredComponent K h)) := by
-  rw [axialRecoveredSource, map_sub, map_sub, map_add, map_smul, map_smul, map_sum]
-  simp [smul_eq_mul]
-
-/-! ## Taking the sector divergence of the horizontal eigenvalue equation -/
-
-/--
-The sector divergence symbol of `A₃(h, 0)`: the horizontal rows contribute `λ Div⊥h` by the
-horizontal eigenvalue equation, and the axial row contributes `2πiK (h·∇⊥)u₃`.
--/
-theorem fixedSectorDivergenceCoeff_reducedInductionAction_horizontalEmbedH2
-    (u : TransverseRealW1Inf) (ε : ℝ) (K : ℤ) (lam : ℂ) (h : TransverseC2H2)
-    (heigen : horizontalInductionAction u ε K h = lam • transverseH2Embedding h)
-    (n : TransverseFrequency) :
-    fixedSectorDivergenceCoeff K n (reducedInductionAction u ε K (horizontalEmbedH2 h)) =
-      lam * transverseScalarCoeffCLM n (horizontalDivergenceFromH2 h) +
-        axialMultiplier K * transverseScalarCoeffCLM n (axialStretchingSource u h) := by
-  have hcast : ∀ j : Fin 2,
-      transverseCoeffCLM n j.castSucc (reducedInductionAction u ε K (horizontalEmbedH2 h)) =
-        lam * transverseCoeffCLM n j (transverseH2Embedding h) := by
-    intro j
-    rw [← transverseCoeffCLM_horizontalProjL2,
-      horizontalProjL2_reducedInductionAction_horizontalEmbedH2, heigen, map_smul, smul_eq_mul]
-  have hlast : transverseCoeffCLM n (2 : Fin 3)
-      (reducedInductionAction u ε K (horizontalEmbedH2 h)) =
-      transverseScalarCoeffCLM n (axialStretchingSource u h) := by
-    change transverseScalarCoeffCLM n
-      (transverseCoordL2 (2 : Fin 3)
-        (reducedInductionAction u ε K (horizontalEmbedH2 h))) = _
-    rw [transverseCoordL2_reducedInductionAction_horizontalEmbedH2]
-  rw [fixedSectorDivergenceCoeff_apply, hlast,
-    transverseScalarCoeffCLM_horizontalDivergenceFromH2, Finset.mul_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [hcast j]
-  ring
-
-/-- The sector divergence symbol of the physical field of `(h, 0)` is `Div⊥h`. -/
-theorem fixedSectorDivergenceCoeff_transverseH2Embedding_horizontalEmbedH2
-    (K : ℤ) (h : TransverseC2H2) (n : TransverseFrequency) :
-    fixedSectorDivergenceCoeff K n (transverseH2Embedding (horizontalEmbedH2 h)) =
-      transverseScalarCoeffCLM n (horizontalDivergenceFromH2 h) := by
-  rw [← transverseScalarCoeffCLM_fixedSectorDivergence, fixedSectorDivergence_horizontalEmbedH2]
-
-/--
-The sector divergence symbol of `u (Div⊥h)`, after the weak Leibniz rule and `Div⊥u⊥ = 0`:
-the transverse part becomes `u⊥·∇⊥ Div⊥h`, and the axial part keeps the
-multiplier `2πiK`.
--/
-theorem fixedSectorDivergenceCoeff_velocityTimesScalar_horizontalEmbedH2
-    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u) (K : ℤ)
-    (h : TransverseC2H2) (n : TransverseFrequency) :
-    fixedSectorDivergenceCoeff K n
-        (transverseVelocityTimesScalar u (fixedSectorDivergence K (horizontalEmbedH2 h))) =
-      (∑ j : Fin 2, transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-            (horizontalDivergenceDerivFromH2 j h))) +
-        axialMultiplier K * transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf 2 u)
-            (horizontalDivergenceFromH2 h)) := by
-  have hco : ∀ i : Fin 3,
-      transverseCoeffCLM n i
-          (transverseVelocityTimesScalar u (horizontalDivergenceFromH2 h)) =
-        transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf i u)
-            (horizontalDivergenceFromH2 h)) := by
-    intro i
-    change transverseScalarCoeffCLM n
-      (transverseCoordL2 i
-        (transverseVelocityTimesScalar u (horizontalDivergenceFromH2 h))) = _
-    rw [transverseCoordL2_transverseVelocityTimesScalar]
-  have hsum : (∑ j : Fin 2, (2 * Real.pi * Complex.I * (n j : ℂ)) *
-      transverseCoeffCLM n j.castSucc
-        (transverseVelocityTimesScalar u (horizontalDivergenceFromH2 h))) =
-      ∑ j : Fin 2, (2 * Real.pi * Complex.I * (n j : ℂ)) *
-        transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-            (horizontalDivergenceFromH2 h)) :=
-    Finset.sum_congr rfl fun j _ => by rw [hco j.castSucc]
-  rw [fixedSectorDivergence_horizontalEmbedH2, fixedSectorDivergenceCoeff_apply, hsum,
-    hco (2 : Fin 3),
-    transverseDivergence_velocityTimesScalar_coeff u hdiv
-      (fun j => horizontalDivergenceFromH2_hasScalarFourierDerivative j h) n]
-
-/-! ## The recovered axial equation -/
-
-/-- `Div⊥h = -(2πiK) b₃`, the defining relation of the recovered axial component. -/
-theorem horizontalDivergenceFromH2_eq_neg_smul {K : ℤ} (hK : K ≠ 0) (h : TransverseC2H2) :
-    horizontalDivergenceFromH2 h = -(axialMultiplier K • axialRecoveredComponent K h) := by
-  rw [axialMultiplier_smul_axialRecoveredComponent hK, neg_neg]
-
-/-- `∂_j Div⊥h = -(2πiK) ∂_j b₃`, the derivative of the defining relation. -/
-theorem horizontalDivergenceDerivFromH2_eq_neg_smul {K : ℤ} (hK : K ≠ 0) (j : Fin 2)
-    (h : TransverseC2H2) :
-    horizontalDivergenceDerivFromH2 j h =
-      -(axialMultiplier K • axialRecoveredComponentDeriv K j h) := by
-  rw [axialRecoveredComponentDeriv, smul_smul, mul_neg,
-    mul_inv_cancel₀ (axialMultiplier_ne_zero hK)]
-  simp
-
-/--
-**The recovered axial equation** (a display the paper does not have), at each transverse
-Fourier frequency:
-
-`ε(4π²|n|² + (2πK)²) b̂₃(n) = ĝ(n)`,  `g = -λb₃ + (h·∇⊥)u₃ - u⊥·∇⊥b₃ - 2πiK u₃ b₃`,
-
-which is `(λ - S)b₃ = (h·∇⊥)u₃` with `S = ε(Δ⊥ - (2πK)²) - u⊥·∇⊥ - 2πiK u₃`.  It is obtained
-by taking the sector divergence of the horizontal eigenvalue equation `A_{ε,K}h = λh` and
-dividing by the nonzero multiplier `2πiK`.
--/
-theorem axialRecoveredComponent_coeff_equation
-    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u) (ε : ℝ) {K : ℤ}
-    (hK : K ≠ 0) (lam : ℂ) (h : TransverseC2H2)
-    (heigen : horizontalInductionAction u ε K h = lam • transverseH2Embedding h)
-    (n : TransverseFrequency) :
-    ((axialRecoveredSymbol ε K n : ℝ) : ℂ) *
-        transverseScalarCoeffCLM n (axialRecoveredComponent K h) =
-      transverseScalarCoeffCLM n (axialRecoveredSource u K lam h) := by
-  have hA : axialMultiplier K ≠ 0 := axialMultiplier_ne_zero hK
-  have hsym : -(ε : ℂ) * ((transverseFrequencyEnergy n + (2 * Real.pi * K) ^ 2 : ℝ) : ℂ) =
-      -((axialRecoveredSymbol ε K n : ℝ) : ℂ) := by
-    rw [axialRecoveredSymbol]
-    push_cast
-    ring
-  have hmaster := fixedSectorDivergenceCoeff_reducedInductionAction u hdiv ε K
-    (horizontalEmbedH2 h) n
-  rw [fixedSectorDivergenceCoeff_reducedInductionAction_horizontalEmbedH2 u ε K lam h heigen n,
-    fixedSectorDivergenceCoeff_transverseH2Embedding_horizontalEmbedH2,
-    fixedSectorDivergenceCoeff_velocityTimesScalar_horizontalEmbedH2 u hdiv K h n] at hmaster
-  have hD : transverseScalarCoeffCLM n (horizontalDivergenceFromH2 h) =
-      -(axialMultiplier K *
-        transverseScalarCoeffCLM n (axialRecoveredComponent K h)) := by
-    rw [horizontalDivergenceFromH2_eq_neg_smul hK]
-    simp
-  have hU : transverseScalarCoeffCLM n
-        (scalarMulTransverse (transverseW1InfComplexValueCoordLInf 2 u)
-          (horizontalDivergenceFromH2 h)) =
-      -(axialMultiplier K * transverseScalarCoeffCLM n
-        (scalarMulTransverse (transverseW1InfComplexValueCoordLInf 2 u)
-          (axialRecoveredComponent K h))) := by
-    rw [horizontalDivergenceFromH2_eq_neg_smul hK]
-    simp
-  have hTterm : ∀ j : Fin 2,
-      transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-            (horizontalDivergenceDerivFromH2 j h)) =
-        -(axialMultiplier K * transverseScalarCoeffCLM n
-          (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-            (axialRecoveredComponentDeriv K j h))) := by
-    intro j
-    rw [horizontalDivergenceDerivFromH2_eq_neg_smul hK]
-    simp
-  have hT : (∑ j : Fin 2, transverseScalarCoeffCLM n
-        (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-          (horizontalDivergenceDerivFromH2 j h))) =
-      -(axialMultiplier K * ∑ j : Fin 2, transverseScalarCoeffCLM n
-        (scalarMulTransverse (transverseW1InfComplexValueCoordLInf j.castSucc u)
-          (axialRecoveredComponentDeriv K j h))) := by
-    rw [Finset.sum_congr rfl fun j _ => hTterm j]
-    simp only [Fin.sum_univ_two]
-    ring
-  rw [hsym, hD, hU, hT] at hmaster
-  rw [transverseScalarCoeffCLM_axialRecoveredSource]
-  refine mul_left_cancel₀ hA ?_
-  linear_combination -hmaster
-
-/-! ## The order-two certificate of the recovered axial component -/
-
-/-- The weighted order-two Fourier certificate of `b₃`: the elliptic upgrade, applied to `b₃`. -/
-def axialRecoveredCertificate {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (u : TransverseRealW1Inf) (lam : ℂ) (h : TransverseC2H2) : TransverseScalarFourierL2 :=
-  axialRecoveredCertificateMap hε hK
-    (transverseScalarFourierAnalysis (axialRecoveredSource u K lam h))
-
-/-- The certificate is the elliptic multiplier applied to the coefficients of the source. -/
-theorem axialRecoveredCertificate_apply {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (u : TransverseRealW1Inf) (lam : ℂ) (h : TransverseC2H2) (n : TransverseFrequency) :
-    axialRecoveredCertificate hε hK u lam h n =
-      axialRecoveredWeightMultiplier ε K n *
-        transverseScalarCoeffCLM n (axialRecoveredSource u K lam h) :=
+/-- The coordinates of `(V·∇)u - (u·∇)V` have axial index `K`. -/
+theorem productTransportStretchingCoord_axialRecoveredField (u : TransverseRealW1Inf) (K : ℤ)
+    (h : TransverseC2H2) (i : Fin 3) :
+    productTransportStretchingCoord u (axialRecoveredField K h) i =
+      scalarAxialLiftL2 K (axialRecoveredLowerCoord u K h i) := by
+  rw [productTransportStretchingCoord, Fin.sum_univ_three, Fin.sum_univ_three]
+  simp only [productScalarH1Embedding_axialRecoveredField,
+    productScalarPartialFromH1_axialRecoveredField]
+  rw [axialRecoveredLowerCoord, map_sub, map_add, map_add, map_add, ← scalarMul_axialLift,
+    ← scalarMul_axialLift, ← scalarMul_axialLift, ← scalarMul_axialLift, ← scalarMul_axialLift]
+  change _ + _ + 0 - _ = _
+  rw [add_zero]
   rfl
 
-/--
-**The elliptic upgrade** (applied to `b₃`; the paper applies it to `V`): the array
-`axialRecoveredCertificate` is the weighted order-two Fourier certificate of `b₃`, so
-`b₃ ∈ H²(T²;ℂ)`.  It is square-summable because it is a bounded Fourier multiple of the
-coefficients of the `L²` field
-`axialRecoveredSource u K lam h`.
--/
-theorem axialRecoveredCertificate_eq (u : TransverseRealW1Inf)
-    (hdiv : IsTransverseDivergenceFree u) {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0)
-    (lam : ℂ) (h : TransverseC2H2)
-    (heigen : horizontalInductionAction u ε K h = lam • transverseH2Embedding h)
-    (n : TransverseFrequency) :
-    axialRecoveredCertificate hε hK u lam h n =
-      (transverseH2Weight n : ℂ) *
-        transverseScalarCoeffCLM n (axialRecoveredComponent K h) := by
-  have hQ := axialRecoveredSymbol_ne_zero hε hK n
-  rw [axialRecoveredCertificate_apply,
-    ← axialRecoveredComponent_coeff_equation u hdiv ε hK lam h heigen n,
-    axialRecoveredWeightMultiplier]
-  field_simp
+/-- **`curl (u × V) = (V·∇)u - (u·∇)V`** in coordinates, for `V = e^{2πiKx₃}(h, b₃)`. -/
+theorem productVelocityCrossCurl_axialRecoveredField (u : TransverseRealW1Inf)
+    (hdiv : IsTransverseDivergenceFree u) {K : ℤ} (hK : K ≠ 0) (h : TransverseC2H2) (i : Fin 3) :
+    productCoordL2 i (productVelocityCrossCurl u (axialRecoveredField K h)) =
+      scalarAxialLiftL2 K (axialRecoveredLowerCoord u K h i) := by
+  rw [productVelocityCrossCurl_eq_of_divergenceFree u hdiv _
+      (productDivergenceFromH1_axialRecoveredField hK h),
+    productTransportStretching, productCoordL2_productC3OfFun,
+    productTransportStretchingCoord_axialRecoveredField]
 
-/-! ## The bridge into the three-component reduced operator -/
+/-- The coordinates of the stretching term `(h·∇⊥)u⊥` of `A_{ε,K}h`. -/
+theorem transverseCoordL2_horizontalInductionStretching (u : TransverseRealW1Inf) (K : ℤ)
+    (h : TransverseC2H2) (j : Fin 2) :
+    transverseCoordL2 j (horizontalInductionStretching u h) =
+      scalarMulTransverse (transverseW1InfComplexDerivCoordLInf 0 j.castSucc u)
+          (transverseCoordL2 (0 : Fin 2).castSucc (axialRecoveredAmplitude K h)) +
+        scalarMulTransverse (transverseW1InfComplexDerivCoordLInf 1 j.castSucc u)
+          (transverseCoordL2 (1 : Fin 2).castSucc (axialRecoveredAmplitude K h)) := by
+  have hterm : ∀ l : Fin 2, transverseCoordL2 j
+      (vectorScalarMulTransverseC2 (transverseW1InfHorizontalDerivLInf l u)
+        (transverseCoordL2 l (transverseH2Embedding h))) =
+      scalarMulTransverse (transverseW1InfComplexDerivCoordLInf l j.castSucc u)
+        (transverseCoordL2 l.castSucc (axialRecoveredAmplitude K h)) := fun l ↦ by
+    rw [transverseW1InfHorizontalDerivLInf_apply, ← horizontalProjL2_vectorScalarMulTransverse,
+      transverseCoordL2_horizontalProjL2, transverseCoordL2_vectorScalarMulTransverse,
+      axialRecoveredAmplitude, transverseCoordL2_transverseSnocL2_castSucc]
+    rfl
+  rw [horizontalInductionStretching_apply, Fin.sum_univ_two, map_add, hterm, hterm]
 
-set_option maxHeartbeats 400000 in
-/--
-**`lem:axial-recovery`** (Lemma 8.1), in sector form.
+/-- The coordinates of the transport term `u⊥·∇⊥h` of `A_{ε,K}h`. -/
+theorem transverseCoordL2_horizontalInductionTransport (u : TransverseRealW1Inf) (K : ℤ)
+    (h : TransverseC2H2) (j : Fin 2) :
+    transverseCoordL2 j (horizontalInductionTransport u h) =
+      scalarMulTransverse (transverseW1InfComplexValueCoordLInf (0 : Fin 2).castSucc u)
+          (transverseCoordL2 j.castSucc (axialRecoveredAmplitudeDeriv K h 0)) +
+        scalarMulTransverse (transverseW1InfComplexValueCoordLInf (1 : Fin 2).castSucc u)
+          (transverseCoordL2 j.castSucc (axialRecoveredAmplitudeDeriv K h 1)) := by
+  have hterm : ∀ l : Fin 2, transverseCoordL2 j
+      (scalarVectorMulTransverseC2 (transverseW1InfComplexValueCoordLInf l.castSucc u)
+        (transverseVecDerivFromH2 (Fin 2) l h)) =
+      scalarMulTransverse (transverseW1InfComplexValueCoordLInf l.castSucc u)
+        (transverseCoordL2 j.castSucc (axialRecoveredAmplitudeDeriv K h l)) := fun l ↦ by
+    rw [axialRecoveredAmplitudeDeriv, transverseCoordL2_transverseSnocL2_castSucc]
+    exact transverseCoordL2_scalarVectorMulTransverseVec _ _ j
+  rw [horizontalInductionTransport_apply, Fin.sum_univ_two, map_add, hterm, hterm]
 
-Let `ε > 0`, `K ∈ ℤ \ {0}`, let `u` be a transversally divergence-free `x₃`-independent
-`W^{1,∞}` velocity, and let `(λ, h)` be an eigenpair of the horizontal torus operator
-`A_{ε,K}` of `eq:torus-sector`.  Then `b = (h, b₃)` with `b₃ = -Div⊥h/(2πiK)` lies in
-`H²(T²;ℂ³)` and is an eigenpair of the **three-component** reduced induction operator with the
-same eigenvalue; moreover `V = e^{2πiKx₃}b` is solenoidal by construction, both at the level of
-the sector amplitude and on the product torus.
+/-- The coordinates of the axial transport term `2πiK u₃h` of `A_{ε,K}h`. -/
+theorem transverseCoordL2_horizontalInductionAxialTransport (u : TransverseRealW1Inf) (K : ℤ)
+    (h : TransverseC2H2) (j : Fin 2) :
+    transverseCoordL2 j (horizontalInductionAxialTransport u K h) =
+      scalarMulTransverse (transverseW1InfComplexValueCoordLInf 2 u)
+        (axialMultiplier K • transverseCoordL2 j.castSucc (axialRecoveredAmplitude K h)) := by
+  rw [horizontalInductionAxialTransport_apply, map_smul, map_smul, axialRecoveredAmplitude,
+    transverseCoordL2_transverseSnocL2_castSucc]
+  exact congrArg (axialMultiplier K • ·) (transverseCoordL2_scalarVectorMulTransverseVec _ _ j)
 
-Consequently the rest of the finish — `FastDynamo/Finish/RealSolution.lean`,
-`FastDynamo/Operator/Compatibility.lean`, the exact real-part norm law of
-`FastDynamo/Fourier/AxialL2.lean` and `axialLiftH2 K` of `FastDynamo/Fourier/ProductH2.lean` —
-applies to `b`, and `MainReducedClauses` of `FastDynamo/Main.lean` is inhabited through it.
-The paper states the conclusion on `T³` (`V ∈ H²(T³;ℂ³) ∩ L²_σ`, `L_{ε,u}V = λV`); here it is
-stated for the sector amplitude `b`, with the solenoidality of `axialLiftH2 K b`.
--/
+/-- The coordinates of `A_{ε,K}h` are `ε(Δ⊥ - (2πK)²)h_j` plus the amplitude of
+`(V·∇)u_j - (u·∇)V_j`. -/
+theorem transverseCoordL2_horizontalInductionAction (u : TransverseRealW1Inf) (ε : ℝ) (K : ℤ)
+    (h : TransverseC2H2) (j : Fin 2) :
+    transverseCoordL2 j (horizontalInductionAction u ε K h) =
+      (ε : ℂ) • (transverseCoordL2 j (transverseVecLaplacianFromH2 (Fin 2) h) -
+          (2 * Real.pi * K : ℂ) ^ 2 • transverseCoordL2 j (transverseH2Embedding h)) +
+        axialRecoveredLowerCoord u K h j.castSucc := by
+  have hlower : axialRecoveredLowerCoord u K h j.castSucc =
+      transverseCoordL2 j (horizontalInductionStretching u h) -
+        (transverseCoordL2 j (horizontalInductionTransport u h) +
+          transverseCoordL2 j (horizontalInductionAxialTransport u K h)) := by
+    rw [transverseCoordL2_horizontalInductionStretching u K,
+      transverseCoordL2_horizontalInductionTransport u K,
+      transverseCoordL2_horizontalInductionAxialTransport]
+    rfl
+  have haction : horizontalInductionAction u ε K h =
+      (ε : ℂ) • horizontalInductionDiffusion K h - horizontalInductionTransport u h -
+        horizontalInductionAxialTransport u K h + horizontalInductionStretching u h := rfl
+  rw [hlower, haction, horizontalInductionDiffusion_apply, map_add, map_sub, map_sub, map_smul,
+    map_sub, map_smul]
+  abel
+
+/-! ## The residual `F = λV - ε ΔV - curl (u × V)` -/
+
+/-- The distribution `F = λV - ε ΔV - curl (u × V) ∈ H⁻¹(T³; ℂ³)` of the proof of
+`lem:axial-recovery`. -/
+def axialRecoveryResidual (u : TransverseRealW1Inf) (ε : ℝ) (K : ℤ) (lam : ℂ)
+    (h : TransverseC2H2) : ProductC3HMinus1 :=
+  lam • productL2ToHMinus1 (productH1Embedding (axialRecoveredField K h)) -
+    productCurlFormAction u ε (axialRecoveredField K h)
+
+/-- The entries of `F`: they vanish for `k ≠ K`, and for `k = K` they are
+`(λ + 4π²ε(|n|² + K²)) b̂_i(n)` minus the coefficient of `(V·∇)u_i - (u·∇)V_i`, over the
+weight. -/
+theorem axialRecoveryResidual_apply (u : TransverseRealW1Inf)
+    (hdiv : IsTransverseDivergenceFree u) (ε : ℝ) {K : ℤ} (hK : K ≠ 0) (lam : ℂ)
+    (h : TransverseC2H2) (i : Fin 3) (k : ℤ) (n : TransverseFrequency) :
+    axialRecoveryResidual u ε K lam h i k n =
+      if k = K then
+        ((lam + (ε : ℂ) * (productFrequencyEnergy n K : ℂ)) *
+            transverseScalarCoeffCLM n (transverseCoordL2 i (axialRecoveredAmplitude K h)) -
+          transverseScalarCoeffCLM n (axialRecoveredLowerCoord u K h i)) /
+            (productH1Weight n k : ℂ)
+      else 0 := by
+  have hentry : axialRecoveryResidual u ε K lam h i k n =
+      lam * productL2ToHMinus1 (productH1Embedding (axialRecoveredField K h)) i k n -
+        ((ε : ℂ) * productLaplacianToHMinus1 (axialRecoveredField K h) i k n +
+          productWeakCurlToHMinus1 (productCrossWithVelocity u
+            (productH1Embedding (axialRecoveredField K h))) i k n) := rfl
+  have hV : productCoeffCLM n k i (productH1Embedding (axialRecoveredField K h)) =
+      if k = K then
+        transverseScalarCoeffCLM n (transverseCoordL2 i (axialRecoveredAmplitude K h)) else 0 := by
+    rw [← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
+      productCoordL2_productH1Embedding, productScalarH1Embedding_axialRecoveredField,
+      productScalarFourierAnalysisNested_scalarAxialLift]
+  have hcurl : productCoeffCLM n k i (productVelocityCrossCurl u (axialRecoveredField K h)) =
+      if k = K then transverseScalarCoeffCLM n (axialRecoveredLowerCoord u K h i) else 0 := by
+    rw [← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
+      productVelocityCrossCurl_axialRecoveredField u hdiv hK,
+      productScalarFourierAnalysisNested_scalarAxialLift]
+  rw [hentry, productWeakCurlToHMinus1_crossWithVelocity, productL2ToHMinus1_apply,
+    productLaplacianToHMinus1_apply, productL2ToHMinus1_apply, hV, hcurl]
+  by_cases hk : k = K
+  · subst hk
+    simp only [ite_true]
+    ring
+  · simp [hk]
+
+/-- **`F⊥ = 0`** by the horizontal eigenvalue equation `A_{ε,K}h = λh`. -/
+theorem axialRecoveryResidual_horizontal (u : TransverseRealW1Inf)
+    (hdiv : IsTransverseDivergenceFree u) {ε : ℝ} {K : ℤ} (hK : K ≠ 0) {lam : ℂ}
+    {h : TransverseC2H2}
+    (heigen : horizontalInductionAction u ε K h = lam • transverseH2Embedding h) (j : Fin 2) :
+    axialRecoveryResidual u ε K lam h j.castSucc = 0 := by
+  refine lp.ext (funext fun k ↦ lp.ext (funext fun n ↦ ?_))
+  rw [axialRecoveryResidual_apply u hdiv ε hK]
+  change _ = (0 : ℂ)
+  split_ifs with hk
+  · have hcoord := transverseCoordL2_horizontalInductionAction u ε K h j
+    rw [heigen, map_smul] at hcoord
+    have hn := congrArg (transverseScalarCoeffCLM n) hcoord
+    have hlaplacian : transverseScalarCoeffCLM n
+        (transverseCoordL2 j (transverseVecLaplacianFromH2 (Fin 2) h)) =
+        -(transverseFrequencyEnergy n : ℂ) *
+          transverseScalarCoeffCLM n (transverseCoordL2 j (transverseH2Embedding h)) :=
+      transverseCoeffCLM_transverseLaplacianFromH2 h n j
+    rw [map_smul, map_add, map_smul, map_sub, map_smul, hlaplacian] at hn
+    simp only [smul_eq_mul] at hn
+    have henergy : (productFrequencyEnergy n K : ℂ) =
+        (transverseFrequencyEnergy n : ℂ) + (2 * Real.pi * K : ℂ) ^ 2 := by
+      rw [productFrequencyEnergy, transverseFrequencyEnergy]
+      push_cast
+      ring
+    rw [axialRecoveredAmplitude, transverseCoordL2_transverseSnocL2_castSucc, henergy]
+    refine div_eq_zero_iff.2 (Or.inl ?_)
+    linear_combination hn
+  · rfl
+
+/-- **`F = 0`.**  Since `Div V = 0` and `Div curl = 0`, also `Div F = 0`.  With `F⊥ = 0` this
+leaves `∂₃F₃ = 0`, and `∂₃F₃ = 2πiK F₃` because `F` has axial index `K ≠ 0`. -/
+theorem axialRecoveryResidual_eq_zero (u : TransverseRealW1Inf)
+    (hdiv : IsTransverseDivergenceFree u) {ε : ℝ} {K : ℤ} (hK : K ≠ 0) {lam : ℂ}
+    {h : TransverseC2H2}
+    (heigen : horizontalInductionAction u ε K h = lam • transverseH2Embedding h) :
+    axialRecoveryResidual u ε K lam h = 0 := by
+  have h0 : axialRecoveryResidual u ε K lam h 0 = 0 :=
+    axialRecoveryResidual_horizontal u hdiv hK heigen 0
+  have h1 : axialRecoveryResidual u ε K lam h 1 = 0 :=
+    axialRecoveryResidual_horizontal u hdiv hK heigen 1
+  have hV := productDivergenceFromH1_axialRecoveredField hK h
+  have hdivF : productHMinus1Divergence (axialRecoveryResidual u ε K lam h) = 0 := by
+    rw [axialRecoveryResidual, map_sub, map_smul, productHMinus1Divergence_l2 hV,
+      productHMinus1Divergence_curlFormAction u ε hV, smul_zero, sub_zero]
+  have h2 : axialRecoveryResidual u ε K lam h 2 = 0 := by
+    refine lp.ext (funext fun k ↦ lp.ext (funext fun n ↦ ?_))
+    change _ = (0 : ℂ)
+    by_cases hk : k = K
+    · subst hk
+      have hn := congrArg (fun a : ProductScalarHMinus2 ↦ a k n) hdivF
+      simp only [productHMinus1Divergence_apply, h0, h1] at hn
+      have hsum : productPartialSymbol 0 n k * 0 + productPartialSymbol 1 n k * 0 +
+          productPartialSymbol 2 n k * axialRecoveryResidual u ε k lam h 2 k n = 0 :=
+        (div_eq_zero_iff.1 hn).resolve_right (productH1Weight_ne_zero n k)
+      rw [mul_zero, mul_zero, zero_add, zero_add] at hsum
+      exact (mul_eq_zero.1 hsum).resolve_left (axialMultiplier_ne_zero hK)
+    · rw [axialRecoveryResidual_apply u hdiv ε hK, ite_eq_right hk]
+  refine PiLp.ext fun i ↦ ?_
+  fin_cases i
+  · exact h0
+  · exact h1
+  · exact h2
+
+/-! ## Regularity and the eigenvalue equation -/
+
+/-- The eigenvalue equation `ε ΔV + curl (u × V) = λV` in `H⁻¹`. -/
+theorem productCurlFormAction_axialRecoveredField (u : TransverseRealW1Inf)
+    (hdiv : IsTransverseDivergenceFree u) {ε : ℝ} {K : ℤ} (hK : K ≠ 0) {lam : ℂ}
+    {h : TransverseC2H2}
+    (heigen : horizontalInductionAction u ε K h = lam • transverseH2Embedding h) :
+    productCurlFormAction u ε (axialRecoveredField K h) =
+      lam • productL2ToHMinus1 (productH1Embedding (axialRecoveredField K h)) :=
+  (sub_eq_zero.1 (axialRecoveryResidual_eq_zero u hdiv hK heigen)).symm
+
+/-- **`V ∈ H²(T³; ℂ³)`**: since `u × V ∈ H¹`, `ε ΔV = λV - curl (u × V) ∈ L²`, and elliptic
+regularity applies. -/
+theorem exists_productH2ToH1_eq_axialRecoveredField (u : TransverseRealW1Inf)
+    (hdiv : IsTransverseDivergenceFree u) {ε : ℝ} (hε : 0 < ε) {K : ℤ} (hK : K ≠ 0) {lam : ℂ}
+    {h : TransverseC2H2}
+    (heigen : horizontalInductionAction u ε K h = lam • transverseH2Embedding h) :
+    ∃ B : ProductC3H2, productH2ToH1 B = axialRecoveredField K h := by
+  have hε' : (ε : ℂ) ≠ 0 := by exact_mod_cast hε.ne'
+  have heq := productCurlFormAction_axialRecoveredField u hdiv hK heigen
+  change (ε : ℂ) • productLaplacianToHMinus1 (axialRecoveredField K h) +
+    productWeakCurlToHMinus1 (productCrossWithVelocity u
+      (productH1Embedding (axialRecoveredField K h))) = _ at heq
+  rw [productWeakCurlToHMinus1_crossWithVelocity, ← eq_sub_iff_add_eq] at heq
+  refine exists_productH2ToH1_eq_of_laplacian_eq (g := (ε : ℂ)⁻¹ •
+    (lam • productH1Embedding (axialRecoveredField K h) -
+      productVelocityCrossCurl u (axialRecoveredField K h))) ?_
+  rw [map_smul, map_sub, map_smul, ← heq, smul_smul, inv_mul_cancel₀ hε', one_smul]
+
+/-- **`lem:axial-recovery`** (Lemma 8.1).
+
+Let `ε > 0`, `K ∈ ℤ \ {0}`, let `u` be a divergence-free `x₃`-independent `W^{1,∞}` velocity,
+and let `0 ≠ h ∈ H²(T²; ℂ²)` satisfy `A_{ε,K}h = λh`.  Then there is `b ∈ H²(T²; ℂ³)` with
+`b⊥ = h` and `b₃ = -Div⊥h/(2πiK)` such that `V = e^{2πiKx₃} b ∈ H²(T³; ℂ³)` is divergence-free,
+`V ≠ 0`, and `L_{ε,u}V = ε ΔV + curl (u × V) = λV`. -/
+theorem exists_physicalInductionEigenpair_of_horizontalEigenpair
+    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u) {ε : ℝ} (hε : 0 < ε)
+    {K : ℤ} (hK : K ≠ 0) {lam : ℂ} {h : TransverseC2H2}
+    (hpair : (horizontalInductionOperator u ε K).IsEigenpair lam h) :
+    ∃ b : TransverseC3H2,
+      horizontalProjH2 b = h ∧
+        transverseCoordL2 (2 : Fin 3) (transverseH2Embedding b) = axialRecoveredComponent K h ∧
+        productDivergenceFromH2 (axialLiftH2 K b) = 0 ∧
+        (productPhysicalInductionOperator u ε).IsEigenpair lam (axialLiftH2 K b) := by
+  obtain ⟨hne, heigen⟩ := hpair
+  have heigen' : horizontalInductionAction u ε K h = lam • transverseH2Embedding h := heigen
+  have hne' : transverseH2Embedding h ≠ 0 := hne
+  obtain ⟨B, hB⟩ := exists_productH2ToH1_eq_axialRecoveredField u hdiv hε hK heigen'
+  have hBfield : productH2Embedding B = axialLiftL2 K (axialRecoveredAmplitude K h) := by
+    rw [← productH1Embedding_productH2ToH1, hB, productH1Embedding_axialRecoveredField]
+  have hb : transverseH2Embedding (axialSectorProjH2 K B) = axialRecoveredAmplitude K h := by
+    rw [transverseH2Embedding_axialSectorProjH2, hBfield, axialSectorProjL2_axialLiftL2,
+      ite_eq_left rfl]
+  have hlift : axialLiftH2 K (axialSectorProjH2 K B) = B := by
+    apply productH2Embedding_injective
+    rw [hBfield, ← hb]
+    rfl
+  have hproj : horizontalProjL2 (axialRecoveredAmplitude K h) = transverseH2Embedding h :=
+    horizontalProjL2_transverseSnocL2 _ _
+  refine ⟨axialSectorProjH2 K B, ?_, ?_, ?_, ?_⟩
+  · apply transverseH2Embedding_injective
+    rw [transverseH2Embedding_horizontalProjH2, hb, hproj]
+  · rw [hb, axialRecoveredAmplitude, transverseCoordL2_transverseSnocL2_last]
+  · rw [hlift, ← productDivergenceFromH1_productH2ToH1, hB,
+      productDivergenceFromH1_axialRecoveredField hK]
+  · rw [hlift]
+    constructor
+    · intro hzero
+      have hzero' : productL2ToHMinus2 (productH2Embedding B) = 0 := hzero
+      rw [← map_zero productL2ToHMinus2] at hzero'
+      have hlift0 := productL2ToHMinus2_injective hzero'
+      rw [hBfield, ← map_zero (axialLiftL2 K)] at hlift0
+      have hamplitude := (axialLiftL2 K).injective hlift0
+      rw [hamplitude, map_zero] at hproj
+      exact hne' hproj.symm
+    · change productPhysicalInductionAction u ε B = lam • productL2ToHMinus2 (productH2Embedding B)
+      rw [← productHMinus1ToHMinus2_curlFormAction, hB,
+        productCurlFormAction_axialRecoveredField u hdiv hK heigen', map_smul,
+        productHMinus1ToHMinus2_l2, ← hB, productH1Embedding_productH2ToH1]
+
+/-- **`lem:axial-recovery` for the sector amplitude.**  Under the hypotheses of
+`exists_physicalInductionEigenpair_of_horizontalEigenpair` the amplitude `b = (h, b₃)` is an
+eigenvector of the three-component operator `reducedInductionOperator u ε K` on `T²` with
+eigenvalue `λ`, its sector divergence `Div⊥b⊥ + 2πiK b₃` vanishes, and
+`V = e^{2πiKx₃} b` is divergence-free. -/
 theorem exists_reducedInductionEigenpair_of_horizontalEigenpair
     (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u) {ε : ℝ} (hε : 0 < ε)
     {K : ℤ} (hK : K ≠ 0) {lam : ℂ} {h : TransverseC2H2}
@@ -460,112 +355,13 @@ theorem exists_reducedInductionEigenpair_of_horizontalEigenpair
           axialRecoveredComponent K h ∧
         fixedSectorDivergence K b = 0 ∧
         productDivergenceFromH2 (axialLiftH2 K b) = 0 := by
-  obtain ⟨hne, heigen⟩ := hpair
-  have heigen' : horizontalInductionAction u ε K h = lam • transverseH2Embedding h := heigen
-  have hne' : transverseH2Embedding h ≠ 0 := hne
-  have hcert : ∀ n, axialRecoveredCertificate hε hK u lam h n =
-      (transverseH2Weight n : ℂ) *
-        transverseScalarCoeffCLM n (axialRecoveredComponent K h) :=
-    fun n => axialRecoveredCertificate_eq u hdiv hε hK lam h heigen' n
-  obtain ⟨b, hemb⟩ : ∃ b : TransverseC3H2, transverseH2Embedding b =
-      transverseSnocL2 (transverseH2Embedding h) (axialRecoveredComponent K h) :=
-    ⟨transverseSnocH2 h (axialRecoveredComponent K h)
-      (axialRecoveredCertificate hε hK u lam h) hcert,
-      transverseH2Embedding_transverseSnocH2 _ _ _ hcert⟩
-  have hcoord2 : transverseCoordL2 (2 : Fin 3) (transverseH2Embedding b) =
-      axialRecoveredComponent K h := by
-    rw [hemb, transverseCoordL2_transverseSnocL2_last]
-  have hcoeff2 : ∀ n : TransverseFrequency,
-      transverseCoeffCLM n (2 : Fin 3) (transverseH2Embedding b) =
-        transverseScalarCoeffCLM n (axialRecoveredComponent K h) := by
-    intro n
-    change transverseScalarCoeffCLM n
-      (transverseCoordL2 (2 : Fin 3) (transverseH2Embedding b)) = _
-    rw [hcoord2]
-  have hcoeffj : ∀ (n : TransverseFrequency) (j : Fin 2),
-      transverseCoeffCLM n j.castSucc (transverseH2Embedding b) =
-        transverseCoeffCLM n j (transverseH2Embedding h) := by
-    intro n j
-    rw [hemb, transverseCoeffCLM_transverseSnocL2_castSucc]
-  have hproj : horizontalProjH2 b = h := by
-    apply transverseH2Embedding_injective
-    rw [transverseH2Embedding_horizontalProjH2, hemb, horizontalProjL2_transverseSnocL2]
-  have hdivzero : fixedSectorDivergence K b = 0 := by
-    apply transverseScalarL2_ext_coeff
-    intro n
-    have hsum : (∑ j : Fin 2, (2 * Real.pi * Complex.I * (n j : ℂ)) *
-        transverseCoeffCLM n j.castSucc (transverseH2Embedding b)) =
-        transverseScalarCoeffCLM n (horizontalDivergenceFromH2 h) := by
-      rw [transverseScalarCoeffCLM_horizontalDivergenceFromH2]
-      exact Finset.sum_congr rfl fun j _ => by rw [hcoeffj n j]
-    rw [transverseScalarCoeffCLM_fixedSectorDivergence, fixedSectorDivergenceCoeff_apply,
-      map_zero, hcoeff2 n, hsum, horizontalDivergenceFromH2_eq_neg_smul hK]
-    simp
-  refine ⟨b, ⟨?_, ?_⟩, hproj, hcoord2, hdivzero, ?_⟩
-  · intro hzero
-    have hzero' : transverseH2Embedding b = 0 := hzero
-    apply hne'
-    have hph : horizontalProjL2 (transverseH2Embedding b) = transverseH2Embedding h := by
-      rw [hemb, horizontalProjL2_transverseSnocL2]
-    rw [hzero', map_zero] at hph
-    exact hph.symm
-  · show reducedInductionAction u ε K b = lam • transverseH2Embedding b
-    apply transverseVecL2_ext_coeff
-    intro n i
-    refine Fin.lastCases ?_ (fun j => ?_) i
-    · show transverseCoeffCLM n (2 : Fin 3) (reducedInductionAction u ε K b) =
-        transverseCoeffCLM n (2 : Fin 3) (lam • transverseH2Embedding b)
-      have hderiv : ∀ j : Fin 2,
-          transverseCoordL2 (2 : Fin 3) (transverseDerivFromH2 j b) =
-            axialRecoveredComponentDeriv K j h := by
-        intro j
-        apply transverseScalarL2_ext_coeff
-        intro m
-        have hl : transverseScalarCoeffCLM m
-            (transverseCoordL2 (2 : Fin 3) (transverseDerivFromH2 j b)) =
-            (2 * Real.pi * Complex.I * (m j : ℂ)) *
-              transverseScalarCoeffCLM m (axialRecoveredComponent K h) := by
-          change transverseCoeffCLM m (2 : Fin 3) (transverseDerivFromH2 j b) = _
-          rw [transverseCoeffCLM_transverseDerivFromH2, hcoeff2 m]
-        rw [hl]
-        exact (axialRecoveredComponent_hasScalarFourierDerivative K j h m).symm
-      have hlapcoeff : transverseScalarCoeffCLM n
-          (transverseCoordL2 (2 : Fin 3) (transverseLaplacianFromH2 b)) =
-          -((transverseFrequencyEnergy n : ℝ) : ℂ) *
-            transverseScalarCoeffCLM n (axialRecoveredComponent K h) := by
-        change transverseCoeffCLM n (2 : Fin 3) (transverseLaplacianFromH2 b) = _
-        rw [transverseCoeffCLM_transverseLaplacianFromH2, hcoeff2 n]
-      have hstretch : (∑ j : Fin 2,
-          scalarMulTransverse (transverseW1InfComplexDerivCoordLInf j (2 : Fin 3) u)
-            (transverseCoordL2 j.castSucc (transverseH2Embedding b))) =
-          axialStretchingSource u h := by
-        rw [axialStretchingSource]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [hemb, transverseCoordL2_transverseSnocL2_castSucc]
-      have hrow := transverseCoordL2_reducedInductionAction u ε K b (2 : Fin 3)
-      rw [hcoord2, hstretch] at hrow
-      simp only [hderiv] at hrow
-      have hcoeffrow := congrArg (transverseScalarCoeffCLM n) hrow
-      simp only [map_add, map_sub, map_smul, map_sum, smul_eq_mul, hlapcoeff] at hcoeffrow
-      have heq := axialRecoveredComponent_coeff_equation u hdiv ε hK lam h heigen' n
-      rw [transverseScalarCoeffCLM_axialRecoveredSource] at heq
-      have hQ : ((axialRecoveredSymbol ε K n : ℝ) : ℂ) =
-          (ε : ℂ) * ((transverseFrequencyEnergy n : ℝ) : ℂ) +
-            (ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2 := by
-        rw [axialRecoveredSymbol]
-        push_cast
-        ring
-      rw [hQ] at heq
-      change transverseScalarCoeffCLM n
-        (transverseCoordL2 (2 : Fin 3) (reducedInductionAction u ε K b)) = _
-      rw [hcoeffrow, map_smul, smul_eq_mul, hcoeff2 n]
-      linear_combination -heq
-    · have hrow : transverseCoeffCLM n j.castSucc (reducedInductionAction u ε K b) =
-          lam * transverseCoeffCLM n j (transverseH2Embedding h) := by
-        rw [← transverseCoeffCLM_horizontalProjL2, horizontalProjL2_reducedInductionAction,
-          hproj, heigen', map_smul, smul_eq_mul]
-      rw [hrow, map_smul, smul_eq_mul, hcoeffj n j]
-  · rw [productDivergenceFromH2_axialLiftH2, hdivzero, map_zero]
+  obtain ⟨b, hproj, hthird, hdivB, heigen⟩ :=
+    exists_physicalInductionEigenpair_of_horizontalEigenpair u hdiv hε hK hpair
+  refine ⟨b, ?_, hproj, hthird, ?_, hdivB⟩
+  · exact (productInductionEigenpair_axialLiftH2_iff_reduced u ε K lam b).1
+      (productInductionEigenpair_of_physical u hdiv ε lam (axialLiftH2 K b) hdivB heigen)
+  · rw [productDivergenceFromH2_axialLiftH2, ← map_zero (scalarAxialLiftL2 K)] at hdivB
+    exact (scalarAxialLiftL2 K).injective hdivB
 
 end
 

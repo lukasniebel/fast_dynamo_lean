@@ -330,7 +330,9 @@ conjunction each such statement abbreviates.
 #check FastDynamo.TorusGlobalSpectralTransfer.exists_growing_reducedInduction_eigenpair_cell
 -- ... and at every matching cell of the parameter chain.
 #check FastDynamo.HorizontalMode.exists_growing_reducedInduction_eigenpair_matchingCell
--- `lem:axial-recovery`: the finish bridge from two to three components.
+-- `lem:axial-recovery`: `V = e^{2πiKx₃}(h, -div⊥h/(2πiK))` satisfies `L_{ε,u}V = λV` ...
+#check FastDynamo.exists_physicalInductionEigenpair_of_horizontalEigenpair
+-- ... and `b = (h, b₃)` is an eigenvector of the three-component sector operator.
 #check FastDynamo.exists_reducedInductionEigenpair_of_horizontalEigenpair
 -- `lem:real-axial-mode` (`eq:real-part-norm`): `‖Re(e^{iφ}e^{2πiKx₃}b)‖² = ½‖b‖²` ...
 #check FastDynamo.phaseAxialFieldL2_norm_sq

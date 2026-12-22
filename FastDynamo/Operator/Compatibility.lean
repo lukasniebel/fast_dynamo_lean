@@ -19,10 +19,10 @@ solenoidality is known, the auxiliary action embeds onto the physical one.  This
 is the non-circular bridge delivering the curl-form eigenvalue equation
 `L_{ε,u}V^ε = λ_ε V^ε` of Theorem 1.2 (`eq:main-spectral-conclusion`).
 
-Solenoidality itself is the auxiliary solenoidality theorem, which starts from
-the auxiliary operator and is proved by the weak Leibniz and scalar-energy route
-in `FastDynamo.Finish.RealSolution`.  It is not in the paper, which recovers the
-axial component in `lem:axial-recovery` (Lemma 8.1) instead.
+The field of `lem:axial-recovery` (Lemma 8.1) is divergence-free by construction.
+For an arbitrary unstable eigenfunction of the auxiliary operator, solenoidality is
+the auxiliary solenoidality theorem of `FastDynamo.Finish.RealSolution`, which is not
+in the paper.
 
 ## Contents
 
@@ -33,10 +33,10 @@ axial component in `lem:axial-recovery` (Lemma 8.1) instead.
 * `productPhysicalInductionAction`, `productPhysicalInductionOperator`: the
   curl-form action and its operator with complete `H²` domain.
 * `productWeakCurl_crossWithVelocity_eq_embedding_weakCurl`: the weak curl of
-  `u × B` is the embedded `L²` curl built from the Leibniz certificates.
+  `u × B` is the embedded `L²` field `curl (u × B)` given by the Leibniz rule.
 * `productInductionAction_toHMinus2_eq_physical`,
-  `productInductionEigenpair_to_physical`: equality of the two actions and the
-  resulting transfer of eigenpairs.
+  `productInductionEigenpair_to_physical`, `productInductionEigenpair_of_physical`: equality of
+  the two actions on divergence-free fields and the resulting transfer of eigenpairs.
 -/
 
 @[expose] public section
@@ -432,157 +432,57 @@ namespace FastDynamo
 
 noncomputable section
 
-/-! ## Cross-product coordinates -/
-
-/--
-The first coordinate of `u × B`, for `B` given by an `H²` graph element, is the explicit `L²`
-field `productVelocityCrossCoord0 u B` built from the components of `u` and `B`.
--/
-theorem productCoordL2_productCrossWithVelocity_H2_zero
-    (u : TransverseRealW1Inf) (B : ProductC3H2) :
-    productCoordL2 (0 : Fin 3)
-        (productCrossWithVelocity u (productH2Embedding B)) =
-      productVelocityCrossCoord0 u B := by
-  rw [productCoordL2_productCrossWithVelocity_zero]
-  rfl
-
-/--
-The second coordinate of `u × B`, for `B` given by an `H²` graph element, is the explicit `L²`
-field `productVelocityCrossCoord1 u B`.
--/
-theorem productCoordL2_productCrossWithVelocity_H2_one
-    (u : TransverseRealW1Inf) (B : ProductC3H2) :
-    productCoordL2 (1 : Fin 3)
-        (productCrossWithVelocity u (productH2Embedding B)) =
-      productVelocityCrossCoord1 u B := by
-  rw [productCoordL2_productCrossWithVelocity_one]
-  rfl
-
-/--
-The third coordinate of `u × B`, for `B` given by an `H²` graph element, is the explicit `L²`
-field `productVelocityCrossCoord2 u B`.
--/
-theorem productCoordL2_productCrossWithVelocity_H2_two
-    (u : TransverseRealW1Inf) (B : ProductC3H2) :
-    productCoordL2 (2 : Fin 3)
-        (productCrossWithVelocity u (productH2Embedding B)) =
-      productVelocityCrossCoord2 u B := by
-  rw [productCoordL2_productCrossWithVelocity_two]
-  rfl
-
 /-! ## Weak-curl compatibility -/
 
-/-- The distributional curl of `u × B` is the `H⁻²` embedding of the
-`L²` weak curl constructed from the rigorous Leibniz certificates. -/
+/-- Coordinate `i` of the distributional curl: at the frequency `ξ = (n, k)` it is
+`(2πi ξ_{i+1} Ŵ_{i+2} - 2πi ξ_{i+2} Ŵ_{i+1}) / (1 + |ξ|²)`, indices modulo `3`. -/
+theorem productWeakCurl_apply (W : ProductC3L2) (i : Fin 3) (k : ℤ) (n : TransverseFrequency) :
+    productWeakCurl W i k n =
+      (productPartialSymbol (i + 1) n k * productCoeffCLM n k (i + 2) W -
+        productPartialSymbol (i + 2) n k * productCoeffCLM n k (i + 1) W) /
+          (productH2Weight n k : ℂ) := by
+  fin_cases i
+  · exact productWeakCurl_apply_zero W k n
+  · exact productWeakCurl_apply_one W k n
+  · exact productWeakCurl_apply_two W k n
+
+/-- Coordinate `i` of `u × V` for `V ∈ H¹`: `u_{i+1} V_{i+2} - u_{i+2} V_{i+1}`. -/
+theorem productCoordL2_productCrossWithVelocity (u : TransverseRealW1Inf) (V : ProductC3H1)
+    (i : Fin 3) :
+    productCoordL2 i (productCrossWithVelocity u (productH1Embedding V)) =
+      productVelocityCrossCoord u V i := by
+  have h : ∀ i j, productVelocityTimesCoord u i j (productH1Embedding V) =
+      productVelocityMul u i (productScalarH1Embedding (V j)) := fun i j ↦
+    congrArg (productVelocityMul u i) (productCoordL2_productH1Embedding V j)
+  fin_cases i
+  · exact (productCoordL2_productCrossWithVelocity_zero u _).trans (congrArg₂ (· - ·) (h 1 2) (h 2 1))
+  · exact (productCoordL2_productCrossWithVelocity_one u _).trans (congrArg₂ (· - ·) (h 2 0) (h 0 2))
+  · exact (productCoordL2_productCrossWithVelocity_two u _).trans (congrArg₂ (· - ·) (h 0 1) (h 1 0))
+
+/-- The Fourier coefficients of the `L²` field `curl (u × V)`, `V ∈ H¹`, in terms of those of
+`u × V`. -/
+theorem productCoeffCLM_productVelocityCrossCurl_eq (u : TransverseRealW1Inf) (V : ProductC3H1)
+    (n : TransverseFrequency) (k : ℤ) (i : Fin 3) :
+    productCoeffCLM n k i (productVelocityCrossCurl u V) =
+      productPartialSymbol (i + 1) n k * productCoeffCLM n k (i + 2)
+          (productCrossWithVelocity u (productH1Embedding V)) -
+        productPartialSymbol (i + 2) n k * productCoeffCLM n k (i + 1)
+          (productCrossWithVelocity u (productH1Embedding V)) := by
+  rw [productCoeffCLM_productVelocityCrossCurl,
+    ← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
+    ← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
+    productCoordL2_productCrossWithVelocity, productCoordL2_productCrossWithVelocity]
+
+/-- The distributional curl of `u × B` is the `H⁻²` embedding of the `L²` field `curl (u × B)`
+given by the Leibniz rule. -/
 theorem productWeakCurl_crossWithVelocity_eq_embedding_weakCurl
     (u : TransverseRealW1Inf) (B : ProductC3H2) :
     productWeakCurl
         (productCrossWithVelocity u (productH2Embedding B)) =
       productL2ToHMinus2 (productVelocityCrossWeakCurl u B) := by
-  apply PiLp.ext
-  intro i
-  apply lp.ext
-  funext k
-  apply lp.ext
-  funext n
-  fin_cases i
-  · change productWeakCurl
-        (productCrossWithVelocity u (productH2Embedding B))
-          (0 : Fin 3) k n =
-      productL2ToHMinus2 (productVelocityCrossWeakCurl u B)
-        (0 : Fin 3) k n
-    rw [productWeakCurl_apply_zero, productL2ToHMinus2_apply]
-    rw [productCoeffCLM_eq_flatCoordAnalysis,
-      productCoeffCLM_eq_flatCoordAnalysis,
-      productCoeffCLM_eq_flatCoordAnalysis]
-    rw [productCoordL2_productCrossWithVelocity_H2_two,
-      productCoordL2_productCrossWithVelocity_H2_one,
-      productCoordL2_productVelocityCrossWeakCurl u B (0 : Fin 3)]
-    change
-      ((2 * Real.pi * Complex.I * (n (1 : Fin 2) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord2 u B) (Fin.snoc n k) -
-        (2 * Real.pi * Complex.I * (k : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord1 u B) (Fin.snoc n k)) /
-          (productH2Weight n k : ℂ) =
-        productScalarFourierAnalysisFlat
-          (productVelocityCrossWeakCurlCoord0 u B) (Fin.snoc n k) /
-            (productH2Weight n k : ℂ)
-    rw [productVelocityCrossWeakCurlCoord0_flatCoeff]
-    have hm1 : (Fin.snoc n k : Fin 3 → ℤ) (1 : Fin 3) = n 1 := by
-      change (Fin.snoc n k : Fin 3 → ℤ)
-        (Fin.castSucc (1 : Fin 2)) = n 1
-      rw [Fin.snoc_castSucc]
-    have hm2 : (Fin.snoc n k : Fin 3 → ℤ) (2 : Fin 3) = k := by
-      change (Fin.snoc n k : Fin 3 → ℤ) (Fin.last 2) = k
-      rw [Fin.snoc_last]
-    rw [hm1, hm2]
-  · change productWeakCurl
-        (productCrossWithVelocity u (productH2Embedding B))
-          (1 : Fin 3) k n =
-      productL2ToHMinus2 (productVelocityCrossWeakCurl u B)
-        (1 : Fin 3) k n
-    rw [productWeakCurl_apply_one, productL2ToHMinus2_apply]
-    rw [productCoeffCLM_eq_flatCoordAnalysis,
-      productCoeffCLM_eq_flatCoordAnalysis,
-      productCoeffCLM_eq_flatCoordAnalysis]
-    rw [productCoordL2_productCrossWithVelocity_H2_zero,
-      productCoordL2_productCrossWithVelocity_H2_two,
-      productCoordL2_productVelocityCrossWeakCurl u B (1 : Fin 3)]
-    change
-      ((2 * Real.pi * Complex.I * (k : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord0 u B) (Fin.snoc n k) -
-        (2 * Real.pi * Complex.I * (n (0 : Fin 2) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord2 u B) (Fin.snoc n k)) /
-          (productH2Weight n k : ℂ) =
-        productScalarFourierAnalysisFlat
-          (productVelocityCrossWeakCurlCoord1 u B) (Fin.snoc n k) /
-            (productH2Weight n k : ℂ)
-    rw [productVelocityCrossWeakCurlCoord1_flatCoeff]
-    have hm0 : (Fin.snoc n k : Fin 3 → ℤ) (0 : Fin 3) = n 0 := by
-      change (Fin.snoc n k : Fin 3 → ℤ)
-        (Fin.castSucc (0 : Fin 2)) = n 0
-      rw [Fin.snoc_castSucc]
-    have hm2 : (Fin.snoc n k : Fin 3 → ℤ) (2 : Fin 3) = k := by
-      change (Fin.snoc n k : Fin 3 → ℤ) (Fin.last 2) = k
-      rw [Fin.snoc_last]
-    rw [hm0, hm2]
-  · change productWeakCurl
-        (productCrossWithVelocity u (productH2Embedding B))
-          (2 : Fin 3) k n =
-      productL2ToHMinus2 (productVelocityCrossWeakCurl u B)
-        (2 : Fin 3) k n
-    rw [productWeakCurl_apply_two, productL2ToHMinus2_apply]
-    rw [productCoeffCLM_eq_flatCoordAnalysis,
-      productCoeffCLM_eq_flatCoordAnalysis,
-      productCoeffCLM_eq_flatCoordAnalysis]
-    rw [productCoordL2_productCrossWithVelocity_H2_one,
-      productCoordL2_productCrossWithVelocity_H2_zero,
-      productCoordL2_productVelocityCrossWeakCurl u B (2 : Fin 3)]
-    change
-      ((2 * Real.pi * Complex.I * (n (0 : Fin 2) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord1 u B) (Fin.snoc n k) -
-        (2 * Real.pi * Complex.I * (n (1 : Fin 2) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord0 u B) (Fin.snoc n k)) /
-          (productH2Weight n k : ℂ) =
-        productScalarFourierAnalysisFlat
-          (productVelocityCrossWeakCurlCoord2 u B) (Fin.snoc n k) /
-            (productH2Weight n k : ℂ)
-    rw [productVelocityCrossWeakCurlCoord2_flatCoeff]
-    have hm0 : (Fin.snoc n k : Fin 3 → ℤ) (0 : Fin 3) = n 0 := by
-      change (Fin.snoc n k : Fin 3 → ℤ)
-        (Fin.castSucc (0 : Fin 2)) = n 0
-      rw [Fin.snoc_castSucc]
-    have hm1 : (Fin.snoc n k : Fin 3 → ℤ) (1 : Fin 3) = n 1 := by
-      change (Fin.snoc n k : Fin 3 → ℤ)
-        (Fin.castSucc (1 : Fin 2)) = n 1
-      rw [Fin.snoc_castSucc]
-    rw [hm0, hm1]
+  refine PiLp.ext fun i ↦ lp.ext (funext fun k ↦ lp.ext (funext fun n ↦ ?_))
+  rw [productWeakCurl_apply, productL2ToHMinus2_apply, productVelocityCrossWeakCurl,
+    productCoeffCLM_productVelocityCrossCurl_eq, productH1Embedding_productH2ToH1]
 
 /-! ## Equality of the two actions -/
 
@@ -634,6 +534,22 @@ theorem productInductionEigenpair_to_physical
     rw [← productInductionAction_toHMinus2_eq_physical u hdivu ε B hdivB,
       ← map_smul]
     exact congrArg productL2ToHMinus2 heigen
+
+/-- Conversely, an eigenpair of the curl-form operator with divergence-free eigenfunction is an
+eigenpair of the auxiliary operator. -/
+theorem productInductionEigenpair_of_physical
+    (u : TransverseRealW1Inf) (hdivu : IsTransverseDivergenceFree u)
+    (ε : ℝ) (eigenvalue : ℂ) (B : ProductC3H2)
+    (hdivB : productDivergenceFromH2 B = 0)
+    (h : (productPhysicalInductionOperator u ε).IsEigenpair eigenvalue B) :
+    (productInductionOperator u ε).IsEigenpair eigenvalue B := by
+  obtain ⟨hnonzero, heigen⟩ := h
+  constructor
+  · intro hz
+    exact hnonzero ((congrArg productL2ToHMinus2 hz).trans (map_zero _))
+  · apply productL2ToHMinus2_injective
+    rw [map_smul]
+    exact (productInductionAction_toHMinus2_eq_physical u hdivu ε B hdivB).trans heigen
 
 end
 

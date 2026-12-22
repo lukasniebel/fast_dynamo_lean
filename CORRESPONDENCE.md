@@ -145,7 +145,7 @@ Theorem 1.2 (`thm:main`), clause by clause.
 
 | Source | Lean declaration(s) | File | Status | Notes |
 |---|---|---|---|---|
-| Lemma 8.1, `lem:axial-recovery` | `FastDynamo.exists_reducedInductionEigenpair_of_horizontalEigenpair` | `FastDynamo/Finish/AxialRecovery.lean` | proved* | sector form; scalar route for `b₃`: DEVIATIONS C8.1, C8.3 |
+| Lemma 8.1, `lem:axial-recovery` | `FastDynamo.exists_physicalInductionEigenpair_of_horizontalEigenpair`; for the sector amplitude `FastDynamo.exists_reducedInductionEigenpair_of_horizontalEigenpair` | `FastDynamo/Finish/AxialRecovery.lean` | proved | `L_{ε,u}` is the curl-form operator (A6) |
 | Lemma 8.2, `lem:real-axial-mode` | `FastDynamo.realPart_axialLiftPointwise_norm_sq`, `FastDynamo.phaseAxialFieldL2_norm_sq` | `FastDynamo/Fourier/AxialL2.lean` | proved | |
 | proof of `thm:main`: the real datum and its solution | `FastDynamo.realStrongModeCertificate_of_reducedEigenpair`, `FastDynamo.realifiedEigenTrajectoryH2_isPhysicalStrongSolution`, `FastDynamo.norm_realAxialTrajectory`, `FastDynamo.productInductionSemigroup_realifiedEigenTrajectoryH2` | `FastDynamo/Finish/RealSolution.lean`, `FastDynamo/Dynamics/Assembly/SemigroupOrbit.lean` | proved* | scalar exponentiation; identification with the semigroup orbit by uniqueness of forward strong solutions: DEVIATIONS C8.4, B6, B13 |
 | magnetic length `L_B^ε` | `FastDynamo.complexAxialMagneticLength`, `FastDynamo.realPhaseAxialMagneticLength`, `FastDynamo.productGradientFromH2` | `FastDynamo/Finish/MagneticScale.lean` | definition | `‖∇V‖₂` from the three weak derivatives of the product-torus field: DEVIATIONS C8.2 |
