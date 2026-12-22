@@ -36,10 +36,10 @@ What this module adds on top of the generic tower:
 * the explicit constant `flowDerivativeBound … t = 2 · flowLipschitzBound … t
   = 4 (1 + |t| · flowLipschitzSlope …)`, with the arithmetic the per-datum bounds of
   `cor:ideal-growth` need;
-* the continuity of the differential **in the time variable**: inside a buffer disc the transverse block is the
-  closed rank-one formula of `FastDynamo/Dynamics/Flow/CellFlowMap.lean` and the axial block is
-  linear in `t`, outside every buffer disc they are the identity and zero.  This is the input of
-  `strongly_continuous_idealTransport` (`FastDynamo/Dynamics/Ideal/StrongContinuity.lean`).
+* the continuity of the differential **in the time variable**: inside a buffer disc the transverse
+  block is the closed rank-one formula of `FastDynamo/Dynamics/Flow/CellFlowMap.lean` and the axial
+  block is linear in `t`, outside every buffer disc they are the identity and zero.  This is the
+  input of `strongly_continuous_idealTransport` (`FastDynamo/Dynamics/Ideal/StrongContinuity.lean`).
 
 **The constant is not `flowLipschitzBound`.**  `flowLipschitzBound … t` bounds the differential of
 the plane flow for the *sup* norm of `ℝ × ℝ`; the block matrix acts on the *Euclidean* `ℝ³`, and

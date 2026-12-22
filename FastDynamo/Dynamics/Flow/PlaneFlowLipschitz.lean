@@ -166,8 +166,9 @@ theorem flowCL_pos (htau : 0 ≤ tau) : 0 < flowCL h P angularSpeed axialSpeed t
 
 `LipschitzWith` takes an `ℝ≥0` constant, so the Lipschitz statements below are phrased with these
 rather than with `Real.toNNReal` of the real ones.  The real forms stay, because they are the
-constants of the *norm* bounds `‖fderiv …‖ ≤ flowLipschitzBound … t` and of the real arithmetic
-of `flowDerivativeBound` and `flowCL`, which is the real `C_L` of `MainLagrangianClauses` (`FastDynamo/Dynamics/ParticleFlow.lean`). -/
+constants of the *norm* bounds `‖fderiv …‖ ≤ flowLipschitzBound … t` and of the real arithmetic of
+`flowDerivativeBound` and `flowCL`, which is the real `C_L` of `MainLagrangianClauses`
+(`FastDynamo/Dynamics/ParticleFlow.lean`). -/
 
 /-- The displacement slope as an `ℝ≥0`. -/
 def flowLipschitzSlopeNN : ℝ≥0 :=

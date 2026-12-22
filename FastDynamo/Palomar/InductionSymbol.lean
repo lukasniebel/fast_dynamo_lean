@@ -109,10 +109,10 @@ theorem toLiteralC3L2_scalarVectorMulProduct_velocityCoord_ae (u : TransverseRea
       (transverseW1InfComplexValueLInf u)).and (transverseW1InfComplexValueLInf_coe_ae u)).and
       hv)
   have hP := ae_literal_of_ae_product
-    ((scalarVectorMulProduct_coe_ae (productVelocityCoord u a) W).and (pullTransverseScalarLInf_coe_ae
-      (transverseW1InfComplexValueCoordLInf a u)))
-  filter_upwards [toLiteralC3L2_coe_ae (scalarVectorMulProduct (productVelocityCoord u a) W), hP, hT,
-    toLiteralC3L2_coe_ae W] with x h1 h2 h3 h5
+    ((scalarVectorMulProduct_coe_ae (productVelocityCoord u a) W).and
+      (pullTransverseScalarLInf_coe_ae (transverseW1InfComplexValueCoordLInf a u)))
+  filter_upwards [toLiteralC3L2_coe_ae (scalarVectorMulProduct (productVelocityCoord u a) W), hP,
+    hT, toLiteralC3L2_coe_ae W] with x h1 h2 h3 h5
   rw [h1, h2.1, productVelocityCoord, h2.2, h5]
   congr 1
   change (EuclideanSpace.proj a : C3 →L[ℂ] ℂ).compLpL ⊤ transverseMeasure

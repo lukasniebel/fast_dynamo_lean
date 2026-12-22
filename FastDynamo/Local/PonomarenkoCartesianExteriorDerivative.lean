@@ -13,8 +13,9 @@ public import Mathlib.Analysis.Complex.RealDeriv
 
 The exterior branch of the two-component mode of Lemma 2.1 (`lem:jump-horizontal-mode`,
 `Local/HorizontalModeBranches.lean`) is written in Cartesian coordinates as modified Bessel
-functions of the radius times powers of the polar phase.  Before that field can be placed in whole-plane `H¹`, its classical derivative must be computed away from the
-origin and shown to decay.  This module supplies the ingredients.
+functions of the radius times powers of the polar phase.  Before that field can be placed in
+whole-plane `H¹`, its classical derivative must be computed away from the origin and shown to decay.
+This module supplies the ingredients.
 
 The scalar layer differentiates `K0`, `K1`, and `K2` along positive real rays using the exact
 recurrences, and bounds each derivative by an explicit exponential envelope, so that all

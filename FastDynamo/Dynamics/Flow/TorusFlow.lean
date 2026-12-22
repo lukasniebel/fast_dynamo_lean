@@ -270,13 +270,13 @@ buffer disc (the paper states the formula for `y ∈ D(p_n, R_n)` in its coordin
 buffer disc lies in the fundamental box, so this is the same set of points); the profiles `ω_n`,
 `g_n` are `cellAngularSpeed`, `cellAxialSpeed`, which are `eq:particle-cell-profiles`.
 
-The definition of `literalFlow` is unfolded by four reductions:
-the descent identities of `torusTransverseFlow`/`torusAxialShift`, the agreement of the
-periodisation with the chart-side maps on the fundamental box, the single-cell reductions
-`planeTransverseFlow_eq_cell_of_mem_bufferDisk`/`planeAxialShift_eq_cell_of_mem_bufferDisk`,
-and the closed form `cellTransverseFlow_eq`.  Since the flow is *the* particle flow of the
-velocity (`literalFlow_unique`, `ParticleFlowProof.lean`), the display is a theorem about the paper's
-`Φ_t` and not only about a named function. -/
+The definition of `literalFlow` is unfolded by four reductions: the descent identities of
+`torusTransverseFlow`/`torusAxialShift`, the agreement of the periodisation with the chart-side maps
+on the fundamental box, the single-cell reductions
+`planeTransverseFlow_eq_cell_of_mem_bufferDisk`/`planeAxialShift_eq_cell_of_mem_bufferDisk`, and the
+closed form `cellTransverseFlow_eq`.  Since the flow is *the* particle flow of the velocity
+(`literalFlow_unique`, `ParticleFlowProof.lean`), the display is a theorem about the paper's `Φ_t`
+and not only about a named function. -/
 theorem literalFlow_eq_cell_of_mem_bufferDisk (t : ℝ) {n : ℕ} {x : Torus 3} {y : ℝ × ℝ}
     (hbox : y ∈ pairUnitIocBox)
     (hy : transverseTorusPoint y = fun j : Fin 2 ↦ x j.castSucc)

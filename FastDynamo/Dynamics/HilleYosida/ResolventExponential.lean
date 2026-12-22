@@ -202,7 +202,8 @@ theorem integral_exp_smul_resolvent_sq_const {c c' : ℝ} (hc : 0 < c) (hc' : 0 
         gcongr
       gcongr
     · have hx0 : 0 < x := by linarith [hx.1]
-      simpa [Function.comp_def] using (hgd (verticalLine x s) (by simpa using hx0)).scomp x (hlineC x s)
+      simpa [Function.comp_def] using
+        (hgd (verticalLine x s) (by simpa using hx0)).scomp x (hlineC x s)
   have h := (convex_Ioi (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0)
     (fun a ha ↦ (hderiv a ha).hasDerivWithinAt) (fun a _ ↦ by simp) hc' hc
   rw [zero_mul] at h

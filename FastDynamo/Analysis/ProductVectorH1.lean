@@ -111,7 +111,8 @@ theorem HasProductScalarFlatDerivative.unique {l : Fin 3} {f df dg : ProductScal
 
 /-- The multiplier `2πi ξ_l / √(1 + |ξ|²)` on coefficient arrays: `∂_l` as a map `H¹ → L²` and
 as a map `L² → H⁻¹`. -/
-def productScalarPartialCoeffMap (l : Fin 3) : ProductScalarFourierL2 →L[ℂ] ProductScalarFourierL2 :=
+def productScalarPartialCoeffMap (l : Fin 3) :
+    ProductScalarFourierL2 →L[ℂ] ProductScalarFourierL2 :=
   ![productScalarH1TransverseDerivCoeffMap 0, productScalarH1TransverseDerivCoeffMap 1,
     productScalarH1AxialDerivCoeffMap] l
 
@@ -133,14 +134,16 @@ theorem productH1Weight_ne_zero (n : TransverseFrequency) (k : ℤ) :
 
 /-- `√(1 + |ξ|²)² = 1 + |ξ|²` as complex numbers. -/
 theorem productH1Weight_mul_self (n : TransverseFrequency) (k : ℤ) :
-    (productH1Weight n k : ℂ) * (productH1Weight n k : ℂ) = 1 + (productFrequencyEnergy n k : ℂ) := by
+    (productH1Weight n k : ℂ) * (productH1Weight n k : ℂ) =
+      1 + (productFrequencyEnergy n k : ℂ) := by
   have h := productH1Weight_sq n k
   rw [productH2Weight_eq_one_add_energy, sq] at h
   exact_mod_cast h
 
 /-- `productScalarPartialFromH1 l d` is the weak derivative `∂_l` of the field of `d`. -/
 theorem hasProductScalarFlatDerivative_fromH1 (l : Fin 3) (d : ProductScalarH1) :
-    HasProductScalarFlatDerivative l (productScalarH1Embedding d) (productScalarPartialFromH1 l d) := by
+    HasProductScalarFlatDerivative l (productScalarH1Embedding d)
+      (productScalarPartialFromH1 l d) := by
   rw [hasProductScalarFlatDerivative_iff_nested]
   intro k n
   have h : productScalarFourierAnalysisNested (productScalarPartialFromH1 l d) =

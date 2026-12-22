@@ -126,12 +126,14 @@ theorem existsUnique_mem_unitIocBox (x : Torus 3) :
 theorem measurePreserving_literalTorusPoint :
     MeasurePreserving literalTorusPoint ((volume : Measure R3).restrict unitIocBox)
       (volume : Measure (Torus 3)) := by
-  have hcoord := measurePreserving_pi (fun _ : Fin 3 ↦ (volume : Measure ℝ).restrict (Ioc 0 (0 + 1)))
+  have hcoord := measurePreserving_pi
+    (fun _ : Fin 3 ↦ (volume : Measure ℝ).restrict (Ioc 0 (0 + 1)))
     (fun _ : Fin 3 ↦ (volume : Measure UnitAddCircle))
     fun _ ↦ AddCircle.measurePreserving_mk (1 : ℝ) 0
   rw [← Measure.restrict_pi_pi] at hcoord
   have hbox := (PiLp.volume_preserving_ofLp (Fin 3)).restrict_preimage
-    (MeasurableSet.univ_pi fun _ : Fin 3 ↦ (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (0 + 1))))
+    (MeasurableSet.univ_pi fun _ : Fin 3 ↦
+      (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (0 + 1))))
   have hpre : (WithLp.ofLp : R3 → Fin 3 → ℝ) ⁻¹' (univ.pi fun _ : Fin 3 ↦ Ioc (0 : ℝ) (0 + 1)) =
       unitIocBox := by
     ext a

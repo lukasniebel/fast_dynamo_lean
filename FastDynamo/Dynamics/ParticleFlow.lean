@@ -46,8 +46,8 @@ Where each clause is discharged:
 
 * `IsParticleFlow` at the constructed velocity — a Lipschitz velocity has exactly one particle flow
   (`Dynamics/Flow/CauchyLipschitz.lean`), and following its trajectories
-  (`Dynamics/Flow/Trajectory.lean`) identifies the flow of the constructed velocity with the explicit
-  formula `literalFlow` of `Dynamics/Flow/TorusFlow.lean` (`literalFlow_unique`,
+  (`Dynamics/Flow/Trajectory.lean`) identifies the flow of the constructed velocity with the
+  explicit formula `literalFlow` of `Dynamics/Flow/TorusFlow.lean` (`literalFlow_unique`,
   `isParticleFlow_literalFlow`, `Dynamics/Flow/ParticleFlowProof.lean`).  So `literalFlow` is the
   paper's particle flow `Φ_t` (the display opening §4).
 * `HasZeroTopologicalEntropy` of every time map — `Dynamics/Flow/Entropy.lean`
@@ -136,8 +136,8 @@ None of the items below is part of the *statement* of `prop:particle-flow` or
    consequence, that `Φ t` preserves Lebesgue measure, is, as
    `IsIdealInductionGroup.measurePreserving` — that is what makes the almost-everywhere Cauchy
    identity meaningful for `L²` classes.  At the constructed velocity `det DΦ_t = 1` is
-   `det_flowFDeriv` (`Dynamics/Flow/Liouville.lean`), and measure preservation follows from it by the
-   area formula (`Dynamics/Flow/MeasurePreserving.lean`), as in the paper.
+   `det_flowFDeriv` (`Dynamics/Flow/Liouville.lean`), and measure preservation follows from it by
+   the area formula (`Dynamics/Flow/MeasurePreserving.lean`), as in the paper.
 3. **`Lip` is the optimal Lipschitz constant** in the paper (§1.2).  In
    `MainLagrangianClauses` the Lipschitz clause is stated with existentially quantified
    admissible constants `L₁, L₂`; since the optimal constant is the least admissible one, the

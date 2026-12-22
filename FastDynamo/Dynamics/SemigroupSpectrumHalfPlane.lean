@@ -38,8 +38,8 @@ universe u
 
 variable {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
-/-- **Eigenvectors of a compact operator** (Riesz–Schauder).  If `T` is compact, there is no linearly
-independent sequence of eigenvectors `T xₙ = μₙ xₙ` with `‖μₙ‖ ≥ c > 0` for all `n`.  With
+/-- **Eigenvectors of a compact operator** (Riesz–Schauder).  If `T` is compact, there is no
+linearly independent sequence of eigenvectors `T xₙ = μₙ xₙ` with `‖μₙ‖ ≥ c > 0` for all `n`.  With
 `Vₙ = span {x₀, …, xₙ₋₁}`, Riesz's lemma gives unit vectors `zₙ ∈ Vₙ₊₁` at distance at least `1/2`
 from `Vₙ`; since `(T - μₙ) Vₙ₊₁ ⊆ Vₙ`, the vectors `T zₙ` have mutual distance at least `c / 2`. -/
 theorem not_linearIndependent_of_isCompactOperator {T : X →L[ℂ] X}

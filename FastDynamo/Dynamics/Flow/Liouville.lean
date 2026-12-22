@@ -23,9 +23,9 @@ everywhere".  This module carries that out, at every point:
   the measure preservation of `Φ_t` and the Cauchy transport are defined.
 
 A definition of the development carries no hypothesis on the parameters
-(`FastDynamo/Conventions.lean`), so `fullFlowData` needs the unit Jacobian for every real `tau`.  The
-transverse block of `DΦ_t` does not depend on `tau`, and `det DΦ_t` is the determinant of that block,
-so the case `tau = 0` gives it (`det_fderiv_planePeriodizedTransverseFlow`).
+(`FastDynamo/Conventions.lean`), so `fullFlowData` needs the unit Jacobian for every real `tau`.
+The transverse block of `DΦ_t` does not depend on `tau`, and `det DΦ_t` is the determinant of that
+block, so the case `tau = 0` gives it (`det_fderiv_planePeriodizedTransverseFlow`).
 -/
 
 @[expose] public section

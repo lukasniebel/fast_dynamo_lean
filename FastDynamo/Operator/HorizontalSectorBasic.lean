@@ -109,7 +109,8 @@ theorem isCompactOperator_horizontalInductionStretching (w : TransverseRealW1Inf
 /-- `z - A_{ε,K}[w]` differs from `id - εΔ⊥` by a compact map `H²(T²; ℂ²) → L²(T²; ℂ²)`. -/
 theorem isCompactOperator_horizontalDiffusionIso_sub_pencil
     (w : TransverseRealW1Inf) (ε : ℝ) (K : ℤ) (z : ℂ) :
-    IsCompactOperator (horizontalDiffusionIso ε - (horizontalInductionOperator w ε K).pencil z) := by
+    IsCompactOperator
+      (horizontalDiffusionIso ε - (horizontalInductionOperator w ε K).pencil z) := by
   rw [horizontalDiffusionIso_sub_horizontalInductionPencil]
   have h₀ := (isCompactOperator_transverseVecH2Embedding (Fin 2)).smul
     (1 - (z + ((ε * (2 * Real.pi * (K : ℝ)) ^ 2 : ℝ) : ℂ)))

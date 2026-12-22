@@ -23,14 +23,14 @@ uniformly bounded and supported in an annulus of area `O(h)`, whence
 
 `‖v_h - V⁰‖_{L⁴(ℝ²;ℂ³)} ≤ C h^{1/4}`.
 
-The cutoff, the profile and the Schwartz field are already built at a **free** pair of speeds
-by `Local/ParameterizedRadialSmoothing.lean` and `Local/ParameterizedHelicalProfile.lean`
+The cutoff, the profile and the Schwartz field are already built at a **free** pair of speeds by
+`Local/ParameterizedRadialSmoothing.lean` and `Local/ParameterizedHelicalProfile.lean`
 (`parameterizedSmoothedVelocity h Ω U`, with the `HelicalProfile` witness
-`parameterizedSmoothedHelicalProfile`), for the paper's widths `0 < h < 1/2`.  This module makes the comparison against the free-`Ω` jump flow
-`horizontalJumpVelocity Ω U` of `Local/HorizontalModeWeakIdentity.lean` (in
-`prop:local-seed`, `Ω = -2/Im 𝒟(κ)` is an output of `lem:jump-horizontal-mode`), proves the
-`L∞` bound, the support statement and the reality of the error, and packages the error as an
-element of `L⁴(ℝ²;ℂ³)` with the rate `O(h^{1/4})`.
+`parameterizedSmoothedHelicalProfile`), for the paper's widths `0 < h < 1/2`.  This module makes the
+comparison against the free-`Ω` jump flow `horizontalJumpVelocity Ω U` of
+`Local/HorizontalModeWeakIdentity.lean` (in `prop:local-seed`, `Ω = -2/Im 𝒟(κ)` is an output of
+`lem:jump-horizontal-mode`), proves the `L∞` bound, the support statement and the reality of the
+error, and packages the error as an element of `L⁴(ℝ²;ℂ³)` with the rate `O(h^{1/4})`.
 
 Everything here is at the level of velocity coefficients; no form and no spectral statement
 occurs.

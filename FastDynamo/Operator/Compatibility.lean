@@ -459,9 +459,12 @@ theorem productCoordL2_productCrossWithVelocity (u : TransverseRealW1Inf) (V : P
       productVelocityMul u i (productScalarH1Embedding (V j)) := fun i j ↦
     congrArg (productVelocityMul u i) (productCoordL2_productH1Embedding V j)
   fin_cases i
-  · exact (productCoordL2_productCrossWithVelocity_zero u _).trans (congrArg₂ (· - ·) (h 1 2) (h 2 1))
-  · exact (productCoordL2_productCrossWithVelocity_one u _).trans (congrArg₂ (· - ·) (h 2 0) (h 0 2))
-  · exact (productCoordL2_productCrossWithVelocity_two u _).trans (congrArg₂ (· - ·) (h 0 1) (h 1 0))
+  · exact (productCoordL2_productCrossWithVelocity_zero u _).trans
+      (congrArg₂ (· - ·) (h 1 2) (h 2 1))
+  · exact (productCoordL2_productCrossWithVelocity_one u _).trans
+      (congrArg₂ (· - ·) (h 2 0) (h 0 2))
+  · exact (productCoordL2_productCrossWithVelocity_two u _).trans
+      (congrArg₂ (· - ·) (h 0 1) (h 1 0))
 
 /-- The Fourier coefficients of the `L²` field `curl (u × V)`, `V ∈ H¹`, in terms of those of
 `u × V`. -/

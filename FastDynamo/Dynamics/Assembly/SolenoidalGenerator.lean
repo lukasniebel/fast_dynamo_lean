@@ -19,9 +19,9 @@ semigroup: its generator is the operator `L_{ε,u}` on `L²_σ` with domain `H²
 the only `C₀`-semigroup on `L²_σ` with that generator.
 
 * `generator_solenoidalInductionSemigroup`: the generator of `solenoidalInductionSemigroup` is
-  `solenoidalInductionOperator` (`SolenoidalSubspace.lean`).  It combines `HilleYosidaRay.generator_semigroup` (the
-  generator of the Hille–Yosida semigroup on `L²` is `A` with domain `H²`) and the restriction
-  lemmas `StronglyContinuousSemigroup.mem_generator_restrict_domain_iff`,
+  `solenoidalInductionOperator` (`SolenoidalSubspace.lean`).  It combines
+  `HilleYosidaRay.generator_semigroup` (the generator of the Hille–Yosida semigroup on `L²` is `A`
+  with domain `H²`) and the restriction lemmas `StronglyContinuousSemigroup.mem_generator_restrict_domain_iff`,
   `StronglyContinuousSemigroup.generator_restrict_apply` (the generator of the restriction to the
   closed invariant subspace `L²_σ` is the part of the generator in `L²_σ`, Engel–Nagel II.2.3).
 * `mem_generator_solenoidalInductionSemigroup_domain_iff` and

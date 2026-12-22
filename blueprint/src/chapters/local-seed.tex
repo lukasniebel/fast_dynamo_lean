@@ -381,8 +381,8 @@ local Rellich compactness being proved for finite-measure sets
 general, and is applied to $V^0$, which vanishes off the unit disc.  Second, Mathlib has no
 Schauder theorem, so the
 compactness of the adjoint $R^*$ needed for the ``derivative on the input'' half of the
-argument is \texttt{isCompactOperator\_adjoint}, proved here from scratch in the
-Hilbert-space shortcut $\norm{S^\dagger y}^2=\re\inner y{SS^\dagger y}$.  The argument itself
+argument is \texttt{isCompactOperator\_adjoint}, proved here from the
+Hilbert-space identity $\norm{S^\dagger y}^2=\re\inner y{SS^\dagger y}$.  The argument itself
 is the paper's: §2.3 of the paper takes $R\colon\Hs^1(\R^2)\to\Lp^2(D(0,R_w))$ compact by
 Rellich, $R^*\colon\Lp^2(D(0,R_w))\to\Hs^{-1}(\R^2)$ compact as its adjoint, and decomposes
 each of the three kinds of term through $R$, multiplication and $R^*$; only the proof of the

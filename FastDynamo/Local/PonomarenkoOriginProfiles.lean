@@ -19,10 +19,10 @@ across `r = 0`.  This module supplies the ingredients of that computation, which
 `Local/HorizontalModeBranches.lean` uses to write the interior branch of the two-component
 mode without dividing by the polar radius.
 
-The scalar layer shows that the two transverse squared-radius coefficients of the interior
-branches are entire, hence smooth on real squared radii.  A generic calculus layer differentiates a smooth function of `|y|²` and its product
-with `z²` on the whole plane.  The last part packages the real squared-radius profiles `Φ₋`,
-`Φ₊` with their smoothness.
+The scalar layer shows that the two transverse squared-radius coefficients of the interior branches
+are entire, hence smooth on real squared radii.  A generic calculus layer differentiates a smooth
+function of `|y|²` and its product with `z²` on the whole plane.  The last part packages the real
+squared-radius profiles `Φ₋`, `Φ₊` with their smoothness.
 
 No exterior, interface, Sobolev, or eigenmode claim is made here.
 

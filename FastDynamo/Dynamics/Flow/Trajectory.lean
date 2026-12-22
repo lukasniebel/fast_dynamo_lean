@@ -134,7 +134,8 @@ theorem parameterizedFullGlobalEuclideanRealSource_eq_two_smul_sub (x : ℝ × �
 (`lem:global-velocity`). -/
 theorem exists_lipschitzWith_literalVelocity :
     ∃ K : ℝ≥0, LipschitzWith K
-      (literalVelocity (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) := by
+      (literalVelocity
+        (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) := by
   rcases le_total 0 tau with htau | htau
   · exact ⟨_, lipschitzWith_literalVelocity_parameterizedFullGlobalRealTorusSource h P angularSpeed
       axialSpeed tau htau⟩

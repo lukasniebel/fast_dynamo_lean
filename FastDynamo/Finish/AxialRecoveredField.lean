@@ -324,7 +324,8 @@ theorem axialRecoveredAmplitude_hasScalarFourierDerivative (K : ℤ) (h : Transv
 /-- The field `V = e^{2πiKx₃}(h, b₃) ∈ H¹(T³; ℂ³)` of `lem:axial-recovery`. -/
 def axialRecoveredField (K : ℤ) (h : TransverseC2H2) : ProductC3H1 :=
   WithLp.toLp 2 fun i ↦
-    productScalarH1OfPartials (scalarAxialLiftL2 K (transverseCoordL2 i (axialRecoveredAmplitude K h)))
+    productScalarH1OfPartials
+      (scalarAxialLiftL2 K (transverseCoordL2 i (axialRecoveredAmplitude K h)))
       (axialLiftPartials K (transverseCoordL2 i (axialRecoveredAmplitude K h))
         fun j ↦ transverseCoordL2 i (axialRecoveredAmplitudeDeriv K h j))
 

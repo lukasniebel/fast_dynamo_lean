@@ -44,10 +44,10 @@ autonomous velocity `u : 𝕋³ → ℝ³` and constants `ε₀, γ₀ > 0` such
 5. *(no ideal growth)* the ideal induction equation has exactly one solution group `𝒯₀` on
    `L²_σ`, and `t⁻¹ log ‖𝒯₀(t)‖_{L²_σ → L²_σ} → 0` as `t → ∞`.
 
-Topological entropy is mathlib's `Dynamics.coverEntropy`, the definition of topological entropy through covers by
-dynamical balls (Bowen–Dinaburg), stated for uniform spaces; that on a compact metric space it is
-the topological entropy the paper refers to (Hasselblatt–Katok, §2.5e) is a standard fact,
-not a theorem of mathlib. -/
+Topological entropy is mathlib's `Dynamics.coverEntropy`, the definition of topological entropy
+through covers by dynamical balls (Bowen–Dinaburg), stated for uniform spaces; that on a compact
+metric space it is the topological entropy the paper refers to (Hasselblatt–Katok, §2.5e) is a
+standard fact, not a theorem of mathlib. -/
 theorem fast_dynamo_zero_entropy :
     ∃ u : T3 → R3, (∃ L, LipschitzWith L u) ∧ IsDivergenceFree u ∧
     ∃ ε₀ γ₀ : ℝ, 0 < ε₀ ∧ 0 < γ₀ ∧

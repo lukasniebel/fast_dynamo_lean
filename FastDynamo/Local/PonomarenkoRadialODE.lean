@@ -246,7 +246,8 @@ theorem plusInside_radialResidual
     {kappa r : ℂ} (hkr : kappa * r ≠ 0) :
     radialResidual 4 kappa (plusInside kappa) r = 0 := by
   change radialResidual 4 kappa
-    (fun s : ℂ ↦ plusAmplitude kappa / ModifiedBessel.I2 kappa * ModifiedBessel.I2 (kappa * s)) r = 0
+    (fun s : ℂ ↦ plusAmplitude kappa / ModifiedBessel.I2 kappa * ModifiedBessel.I2 (kappa * s)) r =
+      0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 4 kappa
       (fun s : ℂ ↦ ModifiedBessel.I2 (kappa * s)) r = 0 := by
@@ -258,7 +259,8 @@ theorem plusOutside_radialResidual
     {kappa r : ℂ} (hkr : 0 < (kappa * r).re) :
     radialResidual 4 kappa (plusOutside kappa) r = 0 := by
   change radialResidual 4 kappa
-    (fun s : ℂ ↦ plusAmplitude kappa / ModifiedBessel.K2 kappa * ModifiedBessel.K2 (kappa * s)) r = 0
+    (fun s : ℂ ↦ plusAmplitude kappa / ModifiedBessel.K2 kappa * ModifiedBessel.K2 (kappa * s)) r =
+      0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 4 kappa
       (fun s : ℂ ↦ ModifiedBessel.K2 (kappa * s)) r = 0 := by
@@ -269,7 +271,8 @@ theorem plusOutside_radialResidual
 theorem minusInside_radialResidual (kappa r : ℂ) :
     radialResidual 0 kappa (minusInside kappa) r = 0 := by
   change radialResidual 0 kappa
-    (fun s : ℂ ↦ minusAmplitude kappa / ModifiedBessel.I0 kappa * ModifiedBessel.I0 (kappa * s)) r = 0
+    (fun s : ℂ ↦ minusAmplitude kappa / ModifiedBessel.I0 kappa * ModifiedBessel.I0 (kappa * s)) r =
+      0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 0 kappa
       (fun s : ℂ ↦ ModifiedBessel.I0 (kappa * s)) r = 0 := by
@@ -281,7 +284,8 @@ theorem minusOutside_radialResidual
     {kappa r : ℂ} (hkr : 0 < (kappa * r).re) :
     radialResidual 0 kappa (minusOutside kappa) r = 0 := by
   change radialResidual 0 kappa
-    (fun s : ℂ ↦ minusAmplitude kappa / ModifiedBessel.K0 kappa * ModifiedBessel.K0 (kappa * s)) r = 0
+    (fun s : ℂ ↦ minusAmplitude kappa / ModifiedBessel.K0 kappa * ModifiedBessel.K0 (kappa * s)) r =
+      0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 0 kappa
       (fun s : ℂ ↦ ModifiedBessel.K0 (kappa * s)) r = 0 := by

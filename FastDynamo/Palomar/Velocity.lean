@@ -159,7 +159,8 @@ theorem isDivergenceFree_literalVelocity (htau : 0 ≤ tau) {K : NNReal}
     (hK : LipschitzWith K
       (literalVelocity (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau))) :
     FastDynamoChallenge.IsDivergenceFree
-      (literalVelocity (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) := by
+      (literalVelocity
+        (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) := by
   intro m
   have hlift : LipschitzWith (K * 1) fun b : R3 ↦ literalVelocity
       (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)
@@ -173,7 +174,8 @@ theorem isDivergenceFree_literalVelocity (htau : 0 ≤ tau) {K : NNReal}
     simp only [← integral_conj_mFourier_mul_torusGradient_literalVelocityCoord
       h P angularSpeed axialSpeed tau htau hlift]
     rw [← integral_finsetSum _ fun i _ ↦
-      integrable_torusGradient_literalVelocityCoord h P angularSpeed axialSpeed tau htau hlift m i i]
+      integrable_torusGradient_literalVelocityCoord
+        h P angularSpeed axialSpeed tau htau hlift m i i]
     simp only [← Finset.mul_sum, sum_torusGradient_literalVelocityCoord
       h P angularSpeed axialSpeed tau htau, mul_zero, integral_zero]
   have h2pi : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by

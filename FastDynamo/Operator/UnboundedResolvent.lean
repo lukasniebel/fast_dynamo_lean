@@ -18,8 +18,8 @@ resolvent set and the spectrum are defined from this notion, following the defin
 spectrum of an unbounded operator used in the paper (Appendix A).  A `DomainOperator` is read as a
 partially defined map with domain the range of its embedding, and a `HasResolventOn` yields
 resolvents in this sense.  `LinearPMap.conj` is the conjugate `U⁻¹TU` of a partially defined
-operator by an isomorphism `U` of `X`, with domain `U⁻¹D(T)`.  If one resolvent is compact, every resolvent is compact and every point
-of the spectrum is an eigenvalue.
+operator by an isomorphism `U` of `X`, with domain `U⁻¹D(T)`.  If one resolvent is compact, every
+resolvent is compact and every point of the spectrum is an eigenvalue.
 -/
 
 @[expose] public section

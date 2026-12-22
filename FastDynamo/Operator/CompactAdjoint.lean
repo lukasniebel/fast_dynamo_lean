@@ -18,8 +18,7 @@ and under scalar multiples, but it contains no form of **Schauder's theorem**: n
 `Mathlib/Analysis/InnerProductSpace/Adjoint.lean` never mentions `IsCompactOperator`.  This
 module supplies the Hilbert-space case, which is all the paper needs.
 
-The proof is the standard Hilbert-space shortcut, not the Arzelà-Ascoli argument of the
-Banach-space statement.  Writing `S†` for `ContinuousLinearMap.adjoint S`,
+The proof is the standard one on a Hilbert space.  Writing `S†` for `ContinuousLinearMap.adjoint S`,
 
 `‖S†y‖² = re ⟪S†y, S†y⟫ = re ⟪y, S S† y⟫ ≤ ‖y‖ ‖S (S† y)‖`,
 

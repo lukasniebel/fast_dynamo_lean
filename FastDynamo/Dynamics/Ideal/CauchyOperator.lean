@@ -144,7 +144,8 @@ theorem opNorm_flowFDeriv_le_of_lipschitzWith {K : ℝ≥0} {t : ℝ}
     ‖flowFDeriv h P angularSpeed axialSpeed tau t x‖ ≤ √3 * K := by
   obtain ⟨a, rfl⟩ := literalTorusPoint_surjective x
   exact (isLiteralTorusLift_literalFlow h P angularSpeed axialSpeed
-    tau t).opNorm_le_of_lipschitzWith hK (hasFDerivAt_literalFlowLift h P angularSpeed axialSpeed tau t a)
+    tau t).opNorm_le_of_lipschitzWith hK
+      (hasFDerivAt_literalFlowLift h P angularSpeed axialSpeed tau t a)
 
 /-- `‖DΦ_t‖ ≤ flowDerivativeBound … t` at every point, from the Lipschitz constant
 `flowLipschitzBound … t` of `prop:particle-flow` and `√3 ≤ 2`. -/

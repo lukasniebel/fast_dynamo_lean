@@ -13,14 +13,14 @@ public import Mathlib.Analysis.Calculus.FDeriv.Measurable
 /-!
 # Exponential decay of the first Cartesian derivatives of the exterior Ponomarenko field
 
-This module bounds the Cartesian first derivatives of the two transverse components of the
-exterior Ponomarenko field (`exteriorComponentZeroDerivative`, `exteriorComponentOneDerivative`
-of `Local/PonomarenkoCartesianExteriorPhysicalDerivative.lean`) on `‖y‖ ≥ 1` by a radial
-exponential: `norm_exteriorComponentZeroDerivative_le_exp` and
-`norm_exteriorComponentOneDerivative_le_exp`, with the envelope constants
-`plusDerivativeConstant`, `minusDerivativeConstant` and `derivativeConstant`.  `Local/HorizontalModeH1.lean` uses these bounds for the `H¹` membership
-of the two-component mode of `lem:jump-horizontal-mode`, and
-`Local/PonomarenkoExteriorSecondPartialBounds.lean` uses the constants.
+This module bounds the Cartesian first derivatives of the two transverse components of the exterior
+Ponomarenko field (`exteriorComponentZeroDerivative`, `exteriorComponentOneDerivative` of
+`Local/PonomarenkoCartesianExteriorPhysicalDerivative.lean`) on `‖y‖ ≥ 1` by a radial exponential:
+`norm_exteriorComponentZeroDerivative_le_exp` and `norm_exteriorComponentOneDerivative_le_exp`, with
+the envelope constants `plusDerivativeConstant`, `minusDerivativeConstant` and `derivativeConstant`.
+`Local/HorizontalModeH1.lean` uses these bounds for the `H¹` membership of the two-component mode of
+`lem:jump-horizontal-mode`, and `Local/PonomarenkoExteriorSecondPartialBounds.lean` uses the
+constants.
 
 The construction only assumes `0 < kappa.re`.  No `L²`, weak-derivative, `H1`, trace, or
 operator-domain claim is made here.
