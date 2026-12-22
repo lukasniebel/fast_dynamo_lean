@@ -209,14 +209,19 @@ Lemma~5.2 -- are the
 three fields of the Lean record
 \texttt{WholePlaneExactScalingParameters}; they are the \emph{only} input of the next
 lemma, which is therefore stated for an arbitrary such record rather than for the
-particular cell.  $U_n$ is realised by two differently typed maps, a linear isometry
-equivalence on $\Lp^2$ and a continuous linear equivalence on $\Hs^2$, so the conjugation
-identity below is stated for the actions and the embeddings separately rather than as an
-equality of \texttt{DomainOperator}s.
+particular cell.  $U_n$ is a linear isometry equivalence of $\Lp^2$, and its restriction to
+$\Hs^2$ is a continuous linear equivalence of $\Hs^2$.  For a partially defined operator $T$ on
+$\Lp^2$, the conjugate $U_n^{-1}TU_n$ has the domain $\{f:U_nf\in D(T)\}$
+(\texttt{LinearPMap.conj}), and the lemma is an equality of partially defined operators,
+domains included.
 
 \begin{lemma}[Scaling]
   \label{lem:exact-renormalization}
-  \lean{FastDynamo.exactScalingC2_diffusion,
+  \lean{FastDynamo.ScaleFamily.MatchingCell.selectedOperator_conj_eq,
+    FastDynamo.exactScalingC2_selectedOperator_conj_eq,
+    FastDynamo.LinearPMap.conj,
+    FastDynamo.DomainOperator.conj_toLinearPMap_eq,
+    FastDynamo.exactScalingC2_diffusion,
     FastDynamo.exactScalingC2_transverseTransport,
     FastDynamo.exactScalingC2_localAxialTransport,
     FastDynamo.exactScalingC2_stretching,
@@ -241,11 +246,12 @@ equality of \texttt{DomainOperator}s.
 The paper's Lemma~5.2 consists of the identity \texttt{eq:scaling} alone; the eigenvalue
 correspondence of the last sentence is the form in which the later chapters use it, and in
 Lean it is a separate pair of theorems (\texttt{exactScalingC2\_eigenpair\_iff} and its
-forward half \texttt{exactScalingC2\_selectedEigenpair\_to\_local}).  The identity itself is
-formalised as the conjugation of each of the four summands, of the action and of the
-embedding, and of the pencil at every spectral parameter
-(\texttt{exactScalingC2\_selectedOperator\_pencil\_conjugated}), for the reason given
-before the lemma, and for an arbitrary \texttt{WholePlaneExactScalingParameters} record.
+forward half \texttt{exactScalingC2\_selectedEigenpair\_to\_local}).  The identity is
+\texttt{exactScalingC2\_selectedOperator\_conj\_eq} for an arbitrary
+\texttt{WholePlaneExactScalingParameters} record and
+\texttt{MatchingCell.selectedOperator\_conj\_eq} for the cell $n(\eps)$; the same conjugation
+holds for the pencil at every spectral parameter
+(\texttt{exactScalingC2\_selectedOperator\_pencil\_conjugated}).
 
 \begin{proof}
   \leanok

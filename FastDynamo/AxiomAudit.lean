@@ -820,6 +820,8 @@ release gate checks that the two agree.
 #print axioms FastDynamo.pencilFredholmIndexZeroOn_horizontalInductionOperator
 #print axioms FastDynamo.horizontalInductionOperator_basic
 -- `lem:exact-renormalization`: the two-component scaling `eq:scaling` on `H²(ℝ²;ℂ²)` (§5)
+#print axioms FastDynamo.exactScalingC2_selectedOperator_conj_eq
+#print axioms FastDynamo.ScaleFamily.MatchingCell.selectedOperator_conj_eq
 #print axioms FastDynamo.exactScalingC2_eigenpair_iff
 #print axioms FastDynamo.exactScalingC2_selectedEigenpair_to_local
 -- the weighted coercivity of the background pencil and the background velocity and multiplier

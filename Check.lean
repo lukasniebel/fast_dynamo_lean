@@ -301,8 +301,10 @@ conjunction each such statement abbreviates.
 -- `lem:torus-sector-basic`: the two-component horizontal induction operator.
 #check FastDynamo.horizontalInductionOperator_basic
 -- `lem:exact-renormalization` (`eq:scaling`) in its two-component form on
--- `H²(ℝ²;ℂ²)`: `U_n⁻¹ A^{(n)}_{ε,n} U_n = 𝓛_{δ_n} − iτ`, as an eigenpair
--- equivalence ...
+-- `H²(ℝ²;ℂ²)`: `U_n⁻¹ A^{(n)}_{ε,n} U_n = 𝓛_{δ_n} − iτ`, as an equality of operators with
+-- their domains ...
+#check FastDynamo.ScaleFamily.MatchingCell.selectedOperator_conj_eq
+-- ... as an eigenpair equivalence ...
 #check FastDynamo.exactScalingC2_eigenpair_iff
 -- ... and in the direction that transports a selected eigenpair to the local one.
 #check FastDynamo.exactScalingC2_selectedEigenpair_to_local

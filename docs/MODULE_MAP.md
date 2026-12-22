@@ -316,7 +316,7 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Operator/HorizontalSector.lean` | `horizontalInductionOperator u ε K` = `eq:torus-sector`; the intertwining `π⊥ ∘ A₃ = A₂ ∘ π⊥` |
 | `Operator/HorizontalSectorBasic.lean` | `lem:torus-sector-basic`: `z − A_{ε,K}[w]` is a compact perturbation of `id − εΔ⊥`, hence Fredholm of index zero; coercivity gives a resolvent point |
 | `Operator/HorizontalSectorCoercivity.lean` | the coercivity estimate of the proof of `lem:torus-sector-basic`, under `div⊥ w⊥ = 0` |
-| `Reduction/ExactScalingC2.lean` | `lem:exact-renormalization`: `U_n⁻¹ A^{(n)} U_n = 𝓛_{δ_n} − iτ` (`eq:scaling`) |
+| `Reduction/ExactScalingC2.lean` | `lem:exact-renormalization`: `U_n⁻¹ A^{(n)} U_n = 𝓛_{δ_n} − iτ` (`eq:scaling`) as an equality of operators with domain `H²` |
 | `Reduction/ExactScalingParameters.lean` | the scaling record `WholePlaneExactScalingParameters`, the rescaled velocity coefficients and the scaling arithmetic |
 
 ## §6 — the background resolvent (`prop:background-resolvent`)
@@ -374,7 +374,7 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Global/LocalizedSummandAlgebra.lean` | the localised summands of a parametrix, their commutators with the operator and their errors (`CompatibleCutoff`, `localSummand`, `localError`) |
 | `Global/ParametrixNeumannCorrection.lean` | the right error of a parametrix, its Neumann correction, a resolvent from a right parametrix and Fredholm index zero (`hasResolventOnOfRightParametrixIndexZero`), and the contour operator |
 | `Global/CorrectedRieszProjectionSpectralCalculus.lean`, `Global/CorrectedRieszProjectionEigenmode.lean` | an eigenpair in a disc from a non-zero Riesz projection with finite-dimensional invariant range |
-| `Global/MatchingCellScalingParameters.lean` | the scaling parameters `exactScalingParameters` of the matching cell |
+| `Global/MatchingCellScalingParameters.lean` | the scaling parameters `exactScalingParameters` of the matching cell; `lem:exact-renormalization` at that cell |
 | `Global/TorusChartMultiplierDescent.lean` | multiplication operators and the diffusion term through the chart of a cell |
 | `Global/WholePlaneCutoffCommutator.lean` | the whole-plane local action against a cut-off (`wholePlaneLocalAction_cutoffCommutator_apply`) |
 | `Global/WholePlaneAESupport.lean` | `IsAEL2SupportedIn`: almost-everywhere support of `L²` fields |
@@ -409,7 +409,7 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Operator/StrongHolomorphy.lean` | strong holomorphy plus local boundedness gives holomorphy in operator norm (`differentiableOn_of_forall_apply`) |
 | `Dynamics/AnalyticSemigroup.lean` | `IsAnalyticSemigroup S δ` (holomorphic extension to the sector `Σ_δ`), restriction of analytic semigroups to closed invariant subspaces |
 | `Dynamics/AnalyticSemigroupGenerator.lean` | `S(t)` maps into `D(G)` with `G S(t)` bounded; with a compact resolvent, `S(t)` is compact for `t > 0` (`IsAnalyticSemigroup.isCompactOperator`) |
-| `Operator/UnboundedResolvent.lean` | resolvent set and spectrum of a partially defined operator, the notion of the paper's Appendix A; with one compact resolvent every point of the spectrum is an eigenvalue |
+| `Operator/UnboundedResolvent.lean` | resolvent set and spectrum of a partially defined operator, the notion of the paper's Appendix A; with one compact resolvent every point of the spectrum is an eigenvalue; the conjugate `U⁻¹TU` with its domain |
 | `Dynamics/SemigroupSpectralMapping.lean` | for an analytic semigroup with compact resolvent: `σ(S(t)) \ {0} = exp(t σ(G))` (`IsAnalyticSemigroup.spectrum_diff_zero`) and `growthBound = sup Re σ(G)`, attained at an eigenvalue (`IsAnalyticSemigroup.growthBound_eq_iSup`) |
 | `Dynamics/HilleYosida/OperatorExp.lean` | exponentials of bounded operators |
 | `Dynamics/HilleYosida/ResolventRay.lean` | the real resolvent ray of a Hille–Yosida generator |

@@ -1031,18 +1031,7 @@ then weakens to the common constant `dynamicalCL`. \
 
 ### §5 — The horizontal operator on `T²` and the scaling identity
 
-#### Statements
-
-**C5.2. Lemma 5.2.**  (`lem:exact-renormalization`, `eq:scaling`) \
-**Paper:** `U_n⁻¹A^{(n)}_{ε,n}U_n = 𝓛_{δ_n} − iτ` as operators with domain `H²`, with
-`K_nℓ_n = 1`. \
-**Lean:** for an arbitrary scaling record `WholePlaneExactScalingParameters`
-(`δ = ε/ℓ²`, `N = 2πKℓ`, `τ = 2πKa`); since `U_n` is two maps (an `L²` isometry and an `H²`
-equivalence), the identity is a conjugation of each summand, of the action, of the embedding and
-of the pencil (`exactScalingC2_selectedOperator_pencil_conjugated`,
-`FastDynamo/Reduction/ExactScalingC2.lean`), not an equality of `DomainOperator`s.  The
-eigenpair correspondence `exactScalingC2_eigenpair_iff` is added. \
-**Effect:** **different form**, more general (A9), with an extra clause.
+No deviation other than the axial wave number `N = 2πk_*` in Lemma 5.2 (A9).
 
 ### §6 — The background resolvent
 
