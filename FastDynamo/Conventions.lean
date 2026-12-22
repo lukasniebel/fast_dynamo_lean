@@ -175,8 +175,8 @@ hypothesis exactly once, as a hypothesis, and the check surface shows a type wit
 argument in it.
 
 The definitions that follow this rule are `PeriodizedPlaneFlow.symbolLInf`
-(`FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`), on which the transports `idealTransport`
-and `idealTruncatedTransport` are built, and `idealGroup`
+(`FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`), on which the transport `idealTransport`
+is built, and `idealGroup`
 (`FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean`), with recovery lemmas
 `symbolLInf_eq_toLp` and `idealGroup_eq_codRestrict`.
 -/

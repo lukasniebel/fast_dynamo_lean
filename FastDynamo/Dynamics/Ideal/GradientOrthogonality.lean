@@ -4,25 +4,24 @@ public import FastDynamo.Analysis.LiteralThreeTorusGradient
 public import FastDynamo.Dynamics.ParticleFlow
 
 /-!
-# Gradients of test functions annihilate the solenoidal subspace of `L²(T³;ℂ³)`
+# Gradients are orthogonal to the solenoidal subspace of `L²(T³;ℂ³)`
 
-The formalisation splits the argument of the divergence-constraint paragraph of the proof of
-`cor:ideal-growth` ("The formula preserves the divergence constraint") into two steps:
-**(S1)** gradients of test functions are orthogonal to `L²_σ(T³)`, and **(S2)** the Cauchy
-transport maps `L²_σ(T³)` into itself (`FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean`).
-This module proves (S1): for every `B` in `literalSolenoidalSubspace` and
-every test function `w` on the literal three-torus whose canonical periodic lift to `ℝ³` is `C¹`,
+The proof of `cor:ideal-growth` shows that the Cauchy formula preserves the divergence constraint
+by testing the transported field against `∇ψ`, `ψ ∈ C^∞(T³)`, and moving the flow onto `ψ`; the
+composite `ψ ∘ Φ_t` is only Lipschitz, and "the distributional divergence identity extends to such
+test functions by density".  This module proves that extension: for every `B` in
+`literalSolenoidalSubspace` and every function `w` on `T³` whose periodic lift is Lipschitz and
+differentiable at every point,
 
 ```
   ∫_{T³} ∑_{i<3} conj(∂ᵢ w(x)) B(x)ᵢ dx = 0.
 ```
 
-The paper tests the transported field against `∇ψ` for smooth `ψ`.  In this library
-`L²_σ(T³)` is **not** defined by a differential equation: it is
-`productSolenoidalSubspace.map toLiteralC3L2` (`FastDynamo/Dynamics/Assembly/MainGrowthRate.lean`)
-and `productSolenoidalSubspace` is the intersection of the kernels of the Fourier functionals
-`productSolenoidalFunctional n k` (`FastDynamo/Dynamics/Assembly/SolenoidalSubspace.lean`).  So
-the orthogonality has to be produced *from* the Fourier definition, in three steps:
+In this library `L²_σ(T³)` is `productSolenoidalSubspace.map toLiteralC3L2`
+(`FastDynamo/Dynamics/Assembly/MainGrowthRate.lean`), and `productSolenoidalSubspace` is the
+intersection of the kernels of the Fourier functionals `productSolenoidalFunctional n k`
+(`FastDynamo/Dynamics/Assembly/SolenoidalSubspace.lean`), i.e. the divergence identity is imposed
+for the characters.  The steps are:
 
 1. **Transport of the constraint.**  The isometric transport `toLiteralC3L2` carries the split
    monomial `productMonomialL2 n k` to the three-torus character of frequency `Fin.snoc n k`
@@ -30,24 +29,22 @@ the orthogonality has to be produced *from* the Fourier definition, in three ste
    `productSolenoidalFunctional` reads on the literal torus as
    `∑_{i<3} 2πi mᵢ ⟪e_m, Bᵢ⟫ = 0` for every frequency `m : Fin 3 → ℤ`
    (`sum_inner_flatTorus3FourierBasis_eq_zero`).
-2. **Integration by parts.**  `⟪e_m, ∂ᵢ w⟫ = 2πi mᵢ ⟪e_m, w⟫`, proved in
-   `FastDynamo/Analysis/LiteralThreeTorusGradient.lean`.
-3. **Parseval.**  `flatTorus3FourierBasis` is a Hilbert basis, so
-   `⟪∂ᵢ w, Bᵢ⟫ = ∑_m conj⟪e_m, ∂ᵢ w⟫ ⟪e_m, Bᵢ⟫`; the `i`-sum is finite, so it may be taken
-   inside the `m`-sum, where by 1 and 2 each term is
-   `-conj(⟪e_m, w⟫) · ∑_i 2πi mᵢ ⟪e_m, Bᵢ⟫ = 0`.
+2. **Density.**  The Fourier partial sums of `w` are smooth, and their gradients converge to `∇w`
+   in `L²` (`hasSum_torusGradientL2`, `FastDynamo/Analysis/LiteralThreeTorusGradient.lean`); by 1
+   the gradient of each partial sum is orthogonal to `B`, and the identity passes to the limit
+   (`sum_inner_torusGradientL2_literalCoordL2_eq_zero`).
 
 ## Contents
 
 * `literalCoordL2`, the component of a vector field on `Torus 3` as a scalar `L²` class, and its
   compatibility with the transport from the product model.
-* `productCoeffCLM_eq_inner_flatTorus3FourierBasis`, the dictionary of step 1.
-* `sum_inner_flatTorus3FourierBasis_eq_zero`, the transported solenoidality constraint.
-* `sum_inner_torusGradientL2_literalCoordL2_eq_zero`, the Parseval assembly.
-* **`inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace`** — (S1), the statement used in
-  the truncation step (S2).
-* `torusGradient_eq_fderiv_of_lift`, the identity a consumer uses to compute `torusGradient`
-  from an explicit smooth lift.
+* `productCoeffCLM_eq_inner_flatTorus3FourierBasis`, the dictionary of step 1, and
+  `sum_inner_flatTorus3FourierBasis_eq_zero`, the transported solenoidality constraint.
+* `sum_inner_torusGradientL2_literalCoordL2_eq_zero`, the density argument.
+* **`inner_gradient_eq_zero_of_lipschitzWith`** — the orthogonality for Lipschitz, everywhere
+  differentiable lifts, and `inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace` for `C¹`
+  lifts.
+* `torusGradient_eq_fderiv_of_lift`, which computes `torusGradient` from an explicit lift.
 -/
 
 @[expose] public section
@@ -56,7 +53,8 @@ namespace FastDynamo
 
 noncomputable section
 
-open MeasureTheory
+open MeasureTheory Filter
+open scoped NNReal Topology
 
 /-! ## Components of a vector field on the literal three-torus -/
 
@@ -122,60 +120,70 @@ theorem sum_inner_flatTorus3FourierBasis_eq_zero {B : LiteralC3L2}
   rw [← hfun]
   simp [Fin.sum_univ_two, Fin.sum_univ_three]
 
-/-! ## Parseval assembly -/
+/-! ## The orthogonality, by density -/
 
-/-- **Parseval assembly.**  The gradient of a test function with a `C¹` lift is orthogonal to
-every field of `literalSolenoidalSubspace`, in the componentwise `L²` pairing. -/
+/-- **The density argument.**  The gradient of a function `w` with a Lipschitz, everywhere
+differentiable lift is orthogonal to every field of `literalSolenoidalSubspace`, in the
+componentwise `L²` pairing: this holds for the Fourier partial sums of `w`, whose gradients
+converge to `∇w` in `L²`. -/
 theorem sum_inner_torusGradientL2_literalCoordL2_eq_zero {B : LiteralC3L2}
-    (hB : B ∈ literalSolenoidalSubspace) {w : Torus 3 → ℂ}
-    (hw : ContDiff ℝ 1 (torusLift w)) :
+    (hB : B ∈ literalSolenoidalSubspace) {w : Torus 3 → ℂ} {K : ℝ≥0}
+    (hd : Differentiable ℝ (torusLift w)) (hw : LipschitzWith K (torusLift w)) :
     (∑ i : Fin 3, inner ℂ (torusGradientL2 hw i) (literalCoordL2 i B)) = 0 := by
-  have htot : HasSum (fun m : Fin 3 → ℤ ↦ ∑ i : Fin 3,
-      inner ℂ (torusGradientL2 hw i) (flatTorus3FourierBasis m) *
-        inner ℂ (flatTorus3FourierBasis m) (literalCoordL2 i B))
-      (∑ i : Fin 3, inner ℂ (torusGradientL2 hw i) (literalCoordL2 i B)) :=
-    hasSum_sum fun i _ ↦ flatTorus3FourierBasis.hasSum_inner_mul_inner _ _
-  have hzero : ∀ m : Fin 3 → ℤ, (∑ i : Fin 3,
-      inner ℂ (torusGradientL2 hw i) (flatTorus3FourierBasis m) *
-        inner ℂ (flatTorus3FourierBasis m) (literalCoordL2 i B)) = 0 := by
-    intro m
-    have hg : ∀ i : Fin 3,
-        inner ℂ (torusGradientL2 hw i) (flatTorus3FourierBasis m) =
-          -(2 * Real.pi * Complex.I * (m i : ℂ)) *
-            (starRingEnd ℂ) (inner ℂ (flatTorus3FourierBasis m)
-              (torusTestL2 hw.continuous)) := by
-      intro i
-      rw [← inner_conj_symm, inner_flatTorus3FourierBasis_torusGradientL2 hw m i, map_mul]
-      congr 1
-      simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, map_intCast]
-      ring
-    have hfact : (∑ i : Fin 3,
-        inner ℂ (torusGradientL2 hw i) (flatTorus3FourierBasis m) *
-          inner ℂ (flatTorus3FourierBasis m) (literalCoordL2 i B)) =
-        -((starRingEnd ℂ) (inner ℂ (flatTorus3FourierBasis m) (torusTestL2 hw.continuous))) *
-          ∑ i : Fin 3, 2 * Real.pi * Complex.I * (m i : ℂ) *
-            inner ℂ (flatTorus3FourierBasis m) (literalCoordL2 i B) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [hg i]
-      ring
-    rw [hfact, sum_inner_flatTorus3FourierBasis_eq_zero hB m, mul_zero]
-  have hz : HasSum (fun _ : Fin 3 → ℤ ↦ (0 : ℂ))
-      (∑ i : Fin 3, inner ℂ (torusGradientL2 hw i) (literalCoordL2 i B)) := by
-    simpa only [hzero] using htot
-  exact hz.unique hasSum_zero
+  set c : (Fin 3 → ℤ) → ℂ := fun m ↦
+    inner ℂ (flatTorus3FourierBasis m) (torusTestL2 hd.continuous)
+  -- the gradients of the partial sums converge
+  have hlim : Tendsto (fun F : Finset (Fin 3 → ℤ) ↦ ∑ i : Fin 3,
+      inner ℂ (∑ m ∈ F, (2 * Real.pi * Complex.I * (m i : ℂ) * c m) • flatTorus3FourierBasis m)
+        (literalCoordL2 i B)) atTop
+      (𝓝 (∑ i : Fin 3, inner ℂ (torusGradientL2 hw i) (literalCoordL2 i B))) :=
+    tendsto_finsetSum _ fun i _ ↦ (hasSum_torusGradientL2 hd hw i).inner tendsto_const_nhds
+  -- they are orthogonal to `B`, by the constraint at every character
+  refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun F ↦ ?_)
+  simp only [sum_inner, inner_smul_left]
+  rw [Finset.sum_comm]
+  refine (Finset.sum_eq_zero fun m _ ↦ ?_).symm
+  have hfact : ∀ i : Fin 3, (starRingEnd ℂ) (2 * Real.pi * Complex.I * (m i : ℂ) * c m) *
+      inner ℂ (flatTorus3FourierBasis m) (literalCoordL2 i B) =
+      -(starRingEnd ℂ) (c m) * (2 * Real.pi * Complex.I * (m i : ℂ) *
+        inner ℂ (flatTorus3FourierBasis m) (literalCoordL2 i B)) := fun i ↦ by
+    simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, map_intCast]
+    ring
+  simp only [hfact]
+  rw [← Finset.mul_sum, sum_inner_flatTorus3FourierBasis_eq_zero hB m, mul_zero]
 
-/-! ## The orthogonality statement (S1) -/
+/-- **The distributional divergence identity for Lipschitz test functions** (proof of
+`cor:ideal-growth`: "the distributional divergence identity extends to such test functions by
+density"): the gradient of a function on `Torus 3` with a Lipschitz, everywhere differentiable
+lift is orthogonal to `literalSolenoidalSubspace`. -/
+theorem inner_gradient_eq_zero_of_lipschitzWith {B : LiteralC3L2}
+    (hB : B ∈ literalSolenoidalSubspace) {w : Torus 3 → ℂ} {K : ℝ≥0}
+    (hd : Differentiable ℝ (torusLift w)) (hw : LipschitzWith K (torusLift w)) :
+    (∫ x : Torus 3, ∑ i : Fin 3,
+      (starRingEnd ℂ) (torusGradient w x i) * ((B : Torus 3 → C3) x i)) = 0 := by
+  have hae : ∀ i : Fin 3, (fun x ↦ inner ℂ ((torusGradientL2 hw i : Torus 3 → ℂ) x)
+      ((literalCoordL2 i B : Torus 3 → ℂ) x)) =ᵐ[volume]
+      fun x ↦ (starRingEnd ℂ) (torusGradient w x i) * ((B : Torus 3 → C3) x i) := fun i ↦ by
+    filter_upwards [torusGradientL2_coe_ae hw i, literalCoordL2_coe_ae i B] with x h1 h2
+    rw [RCLike.inner_apply', h1, h2]
+  have hInt : ∀ i : Fin 3, Integrable
+      (fun x : Torus 3 ↦ (starRingEnd ℂ) (torusGradient w x i) * ((B : Torus 3 → C3) x i))
+      (volume : Measure (Torus 3)) := fun i ↦
+    (L2.integrable_inner (𝕜 := ℂ) (torusGradientL2 hw i) (literalCoordL2 i B)).congr (hae i)
+  rw [integral_finsetSum _ fun i _ ↦ hInt i,
+    ← sum_inner_torusGradientL2_literalCoordL2_eq_zero hB hd hw]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [L2.inner_def]
+  exact integral_congr_ae (hae i).symm
 
-/-- **(S1) of the solenoidality argument of `cor:ideal-growth`** (the divergence-constraint
-paragraph of its proof): *the gradient of a smooth test function on the literal three-torus
-annihilates `literalSolenoidalSubspace`.*
+/-- **The distributional divergence identity for `C¹` test functions**: the gradient of a function
+on the literal three-torus with a `C¹` periodic lift annihilates `literalSolenoidalSubspace`.
 
 The test function is presented, as the paper presents maps of the torus in the proof of
 `cor:ideal-growth`, by a periodic lift: `hlift` says that `W` is a lift of `w`, and `hW` that
-this lift is `C¹`.  The gradient is
-`torusGradient` of `FastDynamo/Analysis/LiteralThreeTorusGradient.lean`, computed from
-`W` by `torusGradient_eq_fderiv_of_lift`. -/
+this lift is `C¹`.  The gradient is `torusGradient` of
+`FastDynamo/Analysis/LiteralThreeTorusGradient.lean`, computed from `W` by
+`torusGradient_eq_fderiv_of_lift`. -/
 theorem inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace {B : LiteralC3L2}
     (hB : B ∈ literalSolenoidalSubspace) {w : Torus 3 → ℂ} {W : R3 → ℂ}
     (hlift : ∀ a : R3, w (literalTorusPoint a) = W a) (hW : ContDiff ℝ 1 W) :
@@ -184,80 +192,8 @@ theorem inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace {B : LiteralC3L2
   have hw : ContDiff ℝ 1 (torusLift w) := by
     rw [show torusLift w = W from funext hlift]
     exact hW
-  have hEach : ∀ i : Fin 3, (∫ x : Torus 3,
-      (starRingEnd ℂ) (torusGradient w x i) * ((B : Torus 3 → C3) x i)) =
-      inner ℂ (torusGradientL2 hw i) (literalCoordL2 i B) := by
-    intro i
-    rw [MeasureTheory.L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [torusGradientL2_coe_ae hw i, literalCoordL2_coe_ae i B] with x h1 h2
-    rw [RCLike.inner_apply', h1, h2]
-  have hInt : ∀ i : Fin 3, Integrable
-      (fun x : Torus 3 ↦ (starRingEnd ℂ) (torusGradient w x i) * ((B : Torus 3 → C3) x i))
-      (volume : Measure (Torus 3)) := by
-    intro i
-    refine (MeasureTheory.L2.integrable_inner (𝕜 := ℂ) (torusGradientL2 hw i)
-      (literalCoordL2 i B)).congr ?_
-    filter_upwards [torusGradientL2_coe_ae hw i, literalCoordL2_coe_ae i B] with x h1 h2
-    rw [RCLike.inner_apply', h1, h2]
-  rw [integral_finsetSum _ fun i _ ↦ hInt i]
-  simp only [hEach]
-  exact sum_inner_torusGradientL2_literalCoordL2_eq_zero hB hw
-
-/-- **How to compute the gradient from a lift.**  If `W` is a periodic lift of `w`, the torus
-gradient of `w` at the class of `a` is the directional derivative of `W` at `a`. -/
-theorem torusGradient_eq_fderiv_of_lift {w : Torus 3 → ℂ} {W : R3 → ℂ}
-    (hlift : ∀ a : R3, w (literalTorusPoint a) = W a) (a : R3) (i : Fin 3) :
-    torusGradient w (literalTorusPoint a) i = fderiv ℝ W a (EuclideanSpace.single i 1) := by
-  rw [torusGradient_literalTorusPoint, show torusLift w = W from funext hlift]
-
-/-! ## The shape the truncation step consumes: a character composed with a flow map -/
-
-/-- The canonical periodic lift of the character `e_m` composed with a self-map of the literal
-three-torus that has the periodic lift `L`:
-`a ↦ exp (2πi ⟨m, L a⟩)` (the periodic lifts of the proof of `cor:ideal-growth`). -/
-def literalCharacterLift (m : Fin 3 → ℤ) (L : R3 → R3) : R3 → ℂ :=
-  fun a ↦ Complex.exp (2 * Real.pi * Complex.I * ∑ j, (m j : ℂ) * ((L a) j : ℂ))
-
-/-- `literalCharacterLift m L` is a lift of `e_m ∘ Φ` when `L` is a lift of `Φ`. -/
-theorem literalCharacterLift_isLift {Φ : Torus 3 → Torus 3} {L : R3 → R3}
-    (hL : IsLiteralTorusLift Φ L) (m : Fin 3 → ℤ) (a : R3) :
-    (fun x : Torus 3 ↦ UnitAddTorus.mFourier m (Φ x)) (literalTorusPoint a) =
-      literalCharacterLift m L a := by
-  show UnitAddTorus.mFourier m (Φ (literalTorusPoint a)) = _
-  rw [hL a, mFourier_literalTorusPoint]
-  rfl
-
-/-- The lift of a character composed with a `C¹` map is `C¹`. -/
-theorem contDiff_literalCharacterLift {L : R3 → R3} (hL : ContDiff ℝ 1 L) (m : Fin 3 → ℤ) :
-    ContDiff ℝ 1 (literalCharacterLift m L) := by
-  have hproj : ∀ j : Fin 3, ContDiff ℝ 1 fun a : R3 ↦ ((L a j : ℝ) : ℂ) := fun j ↦
-    Complex.ofRealCLM.contDiff.comp ((EuclideanSpace.proj (𝕜 := ℝ) j).contDiff.comp hL)
-  exact Complex.contDiff_exp.comp
-    (contDiff_const.mul (ContDiff.sum fun j _ ↦ contDiff_const.mul (hproj j)))
-
-/-- **(S1), specialised to the test functions of the truncation step (S2).**  If `Φ` is a
-self-map of the literal three-torus with a `C¹` periodic lift `L`, then for every frequency `m`
-the gradient of `e_m ∘ Φ` annihilates `literalSolenoidalSubspace`.  Applied to the truncated
-flow `Φ^{(N)}_t` — a finite sum of compactly supported smooth displacements, hence a `C^∞`
-diffeomorphism with a `C^∞` lift — this is exactly what the change of variables of (S2)
-needs. -/
-theorem inner_gradient_mFourier_comp_eq_zero_of_mem_literalSolenoidalSubspace
-    {B : LiteralC3L2} (hB : B ∈ literalSolenoidalSubspace) {Φ : Torus 3 → Torus 3} {L : R3 → R3}
-    (hL : IsLiteralTorusLift Φ L) (hLsmooth : ContDiff ℝ 1 L) (m : Fin 3 → ℤ) :
-    (∫ x : Torus 3, ∑ i : Fin 3,
-      (starRingEnd ℂ) (torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) x i) *
-        ((B : Torus 3 → C3) x i)) = 0 :=
-  inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace hB
-    (literalCharacterLift_isLift hL m) (contDiff_literalCharacterLift hLsmooth m)
-
-/-- The chain-rule form of the gradient of `e_m ∘ Φ`, read at a lift: this is the identity that
-turns (S1) into a statement about `DΦ` transported through the Cauchy formula. -/
-theorem torusGradient_mFourier_comp_literalTorusPoint {Φ : Torus 3 → Torus 3} {L : R3 → R3}
-    (hL : IsLiteralTorusLift Φ L) (m : Fin 3 → ℤ) (a : R3) (i : Fin 3) :
-    torusGradient (fun y : Torus 3 ↦ UnitAddTorus.mFourier m (Φ y)) (literalTorusPoint a) i =
-      fderiv ℝ (literalCharacterLift m L) a (EuclideanSpace.single i 1) :=
-  torusGradient_eq_fderiv_of_lift (literalCharacterLift_isLift hL m) a i
+  obtain ⟨K, hK⟩ := exists_lipschitzWith_torusLift hw
+  exact inner_gradient_eq_zero_of_lipschitzWith hB (hw.differentiable one_ne_zero) hK
 
 end
 

@@ -106,16 +106,16 @@ built from the Fourier transform (`FastDynamo/Analysis/WholePlaneSobolev.lean`).
 **Lean:** `productSolenoidalSubspace` (`FastDynamo/Dynamics/Assembly/SolenoidalSubspace.lean`) is
 cut out of `L²(T² × T;ℂ³)` by Fourier constraint functionals; `literalSolenoidalSubspace`
 (`FastDynamo/Dynamics/Assembly/MainGrowthRate.lean`) is its image under `toLiteralC3L2`.  On
-`Torus 3` it is characterised in Fourier form: a field `B` lies in it if and only if
+`Torus 3` it is the space of the paper: `B` lies in it if and only if `∫ ∇ψ̄ · B = 0` for every
+`ψ` with smooth periodic lift, i.e. `Div B = 0` in the sense of distributions
+(`mem_literalSolenoidalSubspace_iff_forall_integral_gradient_eq_zero`,
+`FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean`), and also if and only if
 `Σ_i 2πi m_i ⟨e_m, B_i⟩ = 0` for every frequency `m ∈ ℤ³`
-(`sum_inner_flatTorus3FourierBasis_eq_zero`, `mem_literalSolenoidalSubspace_of_sum_inner_eq_zero`),
-i.e. the distributional divergence of `B` tested against the characters vanishes; gradients of
-functions with `C¹` periodic lift are orthogonal to it
-(`inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace`,
-`FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`).  It is closed and non-zero
+(`sum_inner_flatTorus3FourierBasis_eq_zero`, `mem_literalSolenoidalSubspace_of_sum_inner_eq_zero`).
+It is closed and non-zero
 (`exists_ne_zero_literalSolenoidalSubspace`). \
-**Effect:** **different form**; the semigroup and the ideal group of Theorem 1.2 act on this
-subspace.
+**Effect:** **different form** of the same space; the semigroup and the ideal group of Theorem 1.2
+act on it.
 
 **A6. The operators: weak curl form, auxiliary operator, realisation on `L²_σ`, sector operators.** \
 **Paper:** one induction operator `L_{ε,u}B = curl(u × B) + εΔB` on `L²_σ` with domain
@@ -859,7 +859,7 @@ attained (`isLeast_lipConst`, `FastDynamo/Dynamics/Flow/LipschitzRate.lean`), an
 bound with existentially quantified admissible constants for `Φ_t` and `Φ_{−t}`, together with
 `Φ_{−t} ∘ Φ_t = id` as a separate clause (`forall_literalFlow_neg_literalFlow`).  `|t| → ∞` is
 `Filter.cocompact ℝ` (`tendsto_abs_inv_mul_log_lipConst_literalFlow`); `C_L` is explicit
-(`flowCL`, `dynamicalCL`). \
+(`flowCL`), and Lipschitz constants on `Torus 3` refer to its supremum metric. \
 **Effect:** **different form** of the clause in the bundle, equivalent.
 
 **C4.2. The explicit formula and the fixed points.**  (`eq:explicit-particle-flow`) \
@@ -884,8 +884,8 @@ one (`IsIdealSolutionGroup.eq_idealGroup`, `existsUnique_isIdealSolutionGroup`,
 the construction; `isIdealInductionGroup_idealGroup` packages this with the Cauchy formula
 (`IsIdealInductionGroup`, B9), and `existsUnique_isIdealSolutionGroup_mainLiteralVelocity` is
 the statement at the witnesses.  The bounds and rates are `norm_idealGroup_bounds` and
-`tendsto_inv_mul_log_norm_idealGroup`, with one constant for the Lipschitz and the group bounds
-(C4.1); the group acts on `literalSolenoidalSubspace` (A5). \
+`tendsto_inv_mul_log_norm_idealGroup`, with the constant `flowCL` of the Lipschitz bound
+(C4.1), as in the paper; the group acts on `literalSolenoidalSubspace` (A5). \
 **Effect:** **different form** (the notion of solution group of C4.4); the bounds are as stated.
 
 **C4.4. The ideal induction equation: weak solutions and solution groups.**  (§1.2, the
@@ -983,11 +983,16 @@ box `(0,1]³` and its image (`measurePreserving_of_isLiteralTorusLift`,
 **Effect:** **stronger**: the statements hold at every point (the paper: almost every point).
 
 **C4.9. Preservation of the divergence constraint.**  (proof of `cor:ideal-growth`) \
-**Paper:** tests against `∇ψ`, moves `Φ_t` onto `ψ`, and extends to `ψ∘Φ_t ∈ H¹` by density. \
-**Lean:** orthogonality to gradients via characters and Parseval, applied to truncated smooth
-flows `Φ^{(N)}`, then an `L²` limit (`FastDynamo/Dynamics/Ideal/Truncated*.lean`,
-`FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean`, `FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`). \
-**Effect:** **different route**.
+**Paper:** `∫𝒯₀(t)B·∇ψ = ∫B·∇(ψ∘Φ_t) = 0` for `ψ ∈ C^∞(T³)`, the divergence identity extending to
+`ψ∘Φ_t ∈ H¹` by density. \
+**Lean:** the same argument (`integral_gradient_idealTransport_eq`,
+`idealTransport_mem_literalSolenoidalSubspace`,
+`FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean`).  The extension by density is proved for
+functions whose periodic lift is Lipschitz and differentiable at every point, which `ψ∘Φ_t` is
+(C4.8), instead of all of `H¹`; the smooth approximations are the Fourier partial sums
+(`inner_gradient_eq_zero_of_lipschitzWith`,
+`FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean`). \
+**Effect:** none in content (the paper's route).
 
 **C4.10. The Cauchy group solves the weak form.**  (proof of `cor:ideal-growth`, "Formula
 `eq:ideal-cauchy-formula` solves the ideal induction equation") \
@@ -1003,40 +1008,50 @@ integrated by the fundamental theorem of calculus into the time-integrated ident
 every `B ∈ L²`. \
 **Effect:** the paper's route, at every time instead of almost every time.
 
-**C4.11. Uniqueness of weak solutions.**  (proof of `cor:ideal-growth`, "Uniqueness follows from
-the same characteristic argument") \
+**C4.11. Uniqueness of weak solutions: the cited characteristic identity is proved.**  (proof of
+`cor:ideal-growth`, "Uniqueness follows from the same characteristic argument") \
 **Paper:** for a distributional solution `W ∈ C([−T,T];L²)` with `W(0) = 0`, Ambrosio–Crippa
 (Proposition 2.3), applied componentwise after periodic extension, gives the characteristic
 identity `W(t,Φ_t(a)) = ∫_0^t ∇u(Φ_s(a))W(s,Φ_s(a)) ds` a.e.; Grönwall forward and backward
 gives `W = 0`. \
-**Lean:** `IsIdealWeakSolution.eq_zero` (`FastDynamo/Dynamics/Ideal/WeakSolutionUniqueness.lean`)
-does not use Ambrosio–Crippa.  The weak identity is extended from smooth test fields to fields
-whose periodic lift is Lipschitz and differentiable at every point, by Fourier partial sums
-(integration by parts against the characters, Parseval convergence of the partial sums of `φ`
-and of its derivatives; `IsIdealWeakSolution.weakIdentity_of_lipschitz`, `dense_idealTestFieldL2`,
-`FastDynamo/Dynamics/Ideal/LipschitzTestFields.lean`).  Tested against the Lipschitz fields
-`ψ∘Φ_{−σ}`, it gives the characteristic identity in tested form
-`⟨ψ, W(t)∘Φ_t⟩ = ∫_0^t ⟨ψ∘Φ_{−τ}, (W(τ)·∇)u⟩ dτ` for smooth `ψ`
-(`inner_flowCompL2_eq_intervalIntegral`); density of the test fields and the isometry of
-composition with `Φ_t` give `‖W(t)‖ ≤ ‖S‖ |∫_0^t ‖W‖|`, `S = literalStretchL2 u` the stretching
-`B ↦ (B·∇)u` as an operator on `L²` (`norm_le_mul_abs_intervalIntegral`),
-and Grönwall's inequality forward and backward in time gives `W = 0`
-(`eq_zero_of_le_mul_abs_intervalIntegral`).  `IsIdealSolutionGroup.eq_idealGroup` applies this
-to the difference of the orbits of two solution groups. \
-**Effect:** **different route**.
+**Lean:** the same argument.  The identity is proved for the weak solutions of C4.4, for every
+`t ∈ [−T,T]` and almost every `a`, `W` being read through a jointly measurable representative
+(`IsIdealWeakSolution.ae_eq_intervalIntegral_literalFlow`,
+`IsIdealWeakSolution.exists_characteristic_identity`), and as an identity in `L²`
+(`IsIdealWeakSolution.flowCompL2_neg_eq_intervalIntegral`); all in
+`FastDynamo/Dynamics/Ideal/CharacteristicIdentity.lean`.  Mathlib does not have the cited
+proposition, and the proof is self-contained: the weak identity is extended by density from smooth
+test fields to fields whose periodic lift is Lipschitz and differentiable at every point
+(`IsIdealWeakSolution.weakIdentity_of_lipschitz`,
+`FastDynamo/Dynamics/Ideal/LipschitzTestFields.lean`), tested against `ψ∘Φ_{−σ}` and
+differentiated along the diagonal (`inner_flowCompL2_eq_intervalIntegral`).  Grönwall's inequality
+is applied to `t ↦ ‖W(t)‖_2` rather than at fixed `a`; the bound
+`‖W(t)‖ ≤ ‖S‖ |∫_0^t ‖W‖|`, with `S = literalStretchL2 u` the stretching `B ↦ (B·∇)u` on `L²`, is the
+norm of the identity (`norm_le_mul_abs_intervalIntegral`, `IsIdealWeakSolution.eq_zero`,
+`FastDynamo/Dynamics/Ideal/WeakSolutionUniqueness.lean`).  `IsIdealSolutionGroup.eq_idealGroup`
+applies this to the difference of the orbits of two solution groups. \
+**Effect:** none in content (self-contained proof of a cited fact, for the velocity of the paper).
 
 **C4.12. Strong continuity.**  (proof of `cor:ideal-growth`) \
-**Paper:** `∫|DΦ_t(a)B(a) − B(Φ_t(a))|² da → 0` for smooth `B`, then density. \
-**Lean:** separates off the substitution `B ∘ Φ_{−t}` (strongly continuous by density of
-continuous data), leaving `∫|DΦ_t(a)B(a) − B(a)|²`, handled by dominated convergence
-(`FastDynamo/Dynamics/Ideal/StrongContinuity.lean`). \
-**Effect:** **different route**.
+**Paper:** `‖Φ_t − id‖_∞ ≤ ‖u‖_∞|t|` and `‖DΦ_t − Id‖_∞ ≤ e^{L|t|} − 1`, hence
+`‖𝒯₀(t)B − B‖² = ∫|DΦ_t(a)B(a) − B(Φ_t(a))|² da → 0` for smooth `B`; then density and the operator
+bound near zero. \
+**Lean:** the same argument (`norm_literalFlowLift_sub_le`, `norm_flowFDeriv_sub_id_le`,
+`sq_norm_idealTransport_sub`, `norm_idealTransport_toLp_sub_le`, `tendsto_idealTransport_zero`,
+`FastDynamo/Dynamics/Ideal/StrongContinuity.lean`), for every `B ∈ L²`; the group law gives the
+continuity at every time (`strongly_continuous_idealTransport`). \
+**Effect:** none.
 
 **C4.13. The operator bound.**  (proof of `cor:ideal-growth`) \
-**Paper:** `‖𝒯₀(t)B‖ ≤ Lip(Φ_t)‖B‖` by measure preservation. \
-**Lean:** bounds `‖𝒯₀(t)B‖` by an `L^∞` bound of the symbol `DΦ_t` (`norm_idealGroup_apply_le`),
-then weakens to the common constant `dynamicalCL`. \
-**Effect:** **different route**.
+**Paper:** `‖𝒯₀(t)B‖ ≤ Lip(Φ_t)‖B‖` by measure preservation, and `B = 𝒯₀(−t)𝒯₀(t)B` for the lower
+bound. \
+**Lean:** the same argument (`FastDynamo/Dynamics/Ideal/CauchyOperator.lean`), with
+`‖DΦ_t‖ ≤ Lip(Φ_t)` at every point.  For a Lipschitz constant of the periodic lift on Euclidean
+`ℝ³` the bound is the paper's (`norm_idealTransport_apply_le_of_lipschitzWith_lift`); for a
+Lipschitz constant in the supremum metric of `Torus 3` it carries the factor `√3`
+(`norm_idealTransport_apply_le_of_lipschitzWith`), which the explicit constant `flowCL` absorbs
+(`flowDerivativeBound_le_flowCL_mul`). \
+**Effect:** none in content; the constant depends on the metric of `Torus 3`.
 
 ### §5 — The horizontal operator on `T²` and the scaling identity
 

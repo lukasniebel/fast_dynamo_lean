@@ -2,8 +2,6 @@ module
 
 public import FastDynamo.Global.TorusAxialVelocityChartFields
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import Mathlib.LinearAlgebra.Basis.Fin
-public import Mathlib.LinearAlgebra.Determinant
 
 /-!
 # Rigid rotations of the transverse chart plane
@@ -21,12 +19,9 @@ module supplies `R_alpha` and the rotation `J` by a right angle on the chart coo
 * the group law `R_alpha ∘ R_beta = R_{alpha + beta}` and the inverse `R_{-alpha}`;
 * invariance of the Euclidean radius `‖pairToWholePlane z‖`, which is what makes the cell
   profiles `omega_n` and `g_n` constant along a trajectory (proof of `prop:particle-flow`);
-* the `t`-derivative `d/dt R_{t omega} z = omega J (R_{t omega} z)`;
 * the `z`-derivative as the continuous linear map `planeRotateCLM`, entering the differential
   `D_y (R_{t omega_n(r)} z) = R_{t omega_n(r)} [id + t omega_n'(r) J z ⊗ e_r]` of the proof of
-  `prop:particle-flow`;
-* the determinants `det R_alpha = 1` and `det (id + phi ⊗ u) = 1` for a rank-one perturbation with
-  `phi u = 0`.
+  `prop:particle-flow`.
 
 **Metric warning.**  `ℝ × ℝ` carries the product (sup) metric, so `‖·‖` on `ℝ × ℝ` is *not*
 the Euclidean radius of the chart; the Euclidean radius is `‖pairToWholePlane z‖`
@@ -84,12 +79,6 @@ theorem planeRotate_planeRotate (α β : ℝ) (z : ℝ × ℝ) :
   simp only [planeRotate, Real.cos_add, Real.sin_add, Prod.mk.injEq]
   constructor <;> ring
 
-/-- `R_{-alpha}` inverts `R_alpha` (the inverse `Phi_t^{-1} = Phi_{-t}` in the proof of
-`prop:particle-flow`). -/
-@[simp] theorem planeRotate_neg_planeRotate (α : ℝ) (z : ℝ × ℝ) :
-    planeRotate (-α) (planeRotate α z) = z := by
-  rw [planeRotate_planeRotate, neg_add_cancel, planeRotate_zero]
-
 /-- `R_alpha` inverts `R_{-alpha}`. -/
 @[simp] theorem planeRotate_planeRotate_neg (α : ℝ) (z : ℝ × ℝ) :
     planeRotate α (planeRotate (-α) z) = z := by
@@ -106,10 +95,6 @@ theorem planeRotate_sub (α : ℝ) (z w : ℝ × ℝ) :
     planeRotate α (z - w) = planeRotate α z - planeRotate α w := by
   simp only [planeRotate, Prod.fst_sub, Prod.snd_sub, Prod.mk_sub_mk, Prod.mk.injEq]
   constructor <;> ring
-
-/-- `R_alpha` fixes the origin of the chart. -/
-@[simp] theorem planeRotate_apply_zero (α : ℝ) : planeRotate α (0 : ℝ × ℝ) = 0 := by
-  simp [planeRotate]
 
 /-! ## Euclidean invariance -/
 
@@ -142,34 +127,7 @@ theorem norm_pairToWholePlane_perp (z : ℝ × ℝ) :
     ring
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) (two_ne_zero)).mp hsq
 
-/-! ## Differentiability in the angle -/
-
-/-- The time derivative of the rotating trajectory:
-`d/ds R_{s omega} z = omega · J (R_{s omega} z)`. -/
-theorem hasDerivAt_planeRotate_mul (ω : ℝ) (z : ℝ × ℝ) (t : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ planeRotate (s * ω) z)
-      (ω • perp (planeRotate (t * ω) z)) t := by
-  have hs : HasDerivAt (fun s : ℝ ↦ s * ω) ω t := by
-    simpa using (hasDerivAt_id t).mul_const ω
-  have hcos : HasDerivAt (fun s : ℝ ↦ Real.cos (s * ω)) (-Real.sin (t * ω) * ω) t := hs.cos
-  have hsin : HasDerivAt (fun s : ℝ ↦ Real.sin (s * ω)) (Real.cos (t * ω) * ω) t := hs.sin
-  have h1 : HasDerivAt (fun s : ℝ ↦ Real.cos (s * ω) * z.1 - Real.sin (s * ω) * z.2)
-      (-Real.sin (t * ω) * ω * z.1 - Real.cos (t * ω) * ω * z.2) t :=
-    (hcos.mul_const z.1).sub (hsin.mul_const z.2)
-  have h2 : HasDerivAt (fun s : ℝ ↦ Real.sin (s * ω) * z.1 + Real.cos (s * ω) * z.2)
-      (Real.cos (t * ω) * ω * z.1 + -Real.sin (t * ω) * ω * z.2) t :=
-    (hsin.mul_const z.1).add (hcos.mul_const z.2)
-  have hfun : (fun s : ℝ ↦ planeRotate (s * ω) z) =
-      fun s : ℝ ↦ (Real.cos (s * ω) * z.1 - Real.sin (s * ω) * z.2,
-        Real.sin (s * ω) * z.1 + Real.cos (s * ω) * z.2) := rfl
-  have hval : (ω • perp (planeRotate (t * ω) z) : ℝ × ℝ) =
-      (-Real.sin (t * ω) * ω * z.1 - Real.cos (t * ω) * ω * z.2,
-        Real.cos (t * ω) * ω * z.1 + -Real.sin (t * ω) * ω * z.2) := by
-    simp only [perp, planeRotate_fst, planeRotate_snd, Prod.smul_mk, smul_eq_mul,
-      Prod.mk.injEq]
-    constructor <;> ring
-  rw [hfun, hval]
-  exact h1.prodMk h2
+/-! ## Joint smoothness -/
 
 /-- The rotation is jointly smooth in the angle and the point. -/
 theorem contDiff_planeRotate {n : WithTop ℕ∞} :
@@ -196,21 +154,6 @@ def planeRotateCLM (α : ℝ) : (ℝ × ℝ) →L[ℝ] ℝ × ℝ :=
 /-- `planeRotateCLM` is `planeRotate`. -/
 @[simp] theorem planeRotateCLM_apply (α : ℝ) (z : ℝ × ℝ) :
     planeRotateCLM α z = planeRotate α z := rfl
-
-/-- `planeRotateCLM` is `planeRotate` as a function. -/
-theorem coe_planeRotateCLM (α : ℝ) : ⇑(planeRotateCLM α) = planeRotate α :=
-  funext (planeRotateCLM_apply α)
-
-/-- The Fréchet derivative of `R_alpha` is `R_alpha` itself: the rotation is linear. -/
-theorem hasFDerivAt_planeRotate (α : ℝ) (z : ℝ × ℝ) :
-    HasFDerivAt (planeRotate α) (planeRotateCLM α) z := by
-  rw [← coe_planeRotateCLM]
-  exact (planeRotateCLM α).hasFDerivAt
-
-/-- The Fréchet derivative of `R_alpha`, in `fderiv` form. -/
-@[simp] theorem fderiv_planeRotate (α : ℝ) (z : ℝ × ℝ) :
-    fderiv ℝ (planeRotate α) z = planeRotateCLM α :=
-  (hasFDerivAt_planeRotate α z).fderiv
 
 /-! ## Norm bounds -/
 
@@ -245,61 +188,6 @@ theorem norm_planeRotateCLM_le (α : ℝ) : ‖planeRotateCLM α‖ ≤ 2 := by
         norm_le_norm_pairToWholePlane _
     _ = ‖pairToWholePlane w‖ := norm_pairToWholePlane_planeRotateCLM α w
     _ ≤ 2 * ‖w‖ := norm_pairToWholePlane_le_two_mul_norm w
-
-/-! ## Determinants -/
-
-/-- A linear functional on the chart plane is determined by its values on the standard basis. -/
-theorem linearFunctional_pair_apply (φ : (ℝ × ℝ) →L[ℝ] ℝ) (u : ℝ × ℝ) :
-    φ u = u.1 * φ (1, 0) + u.2 * φ (0, 1) := by
-  have hu : u = u.1 • ((1 : ℝ), (0 : ℝ)) + u.2 • ((0 : ℝ), (1 : ℝ)) := by
-    simp
-  calc φ u = φ (u.1 • ((1 : ℝ), (0 : ℝ)) + u.2 • ((0 : ℝ), (1 : ℝ))) := by rw [← hu]
-    _ = u.1 * φ (1, 0) + u.2 * φ (0, 1) := by
-        rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-
-/-- A plane rotation has determinant `1`. -/
-theorem det_planeRotateCLM (α : ℝ) :
-    LinearMap.det ((planeRotateCLM α : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1 := by
-  have hmat : LinearMap.toMatrix (Module.Basis.finTwoProd ℝ) (Module.Basis.finTwoProd ℝ)
-      ((planeRotateCLM α : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) =
-      !![Real.cos α, -Real.sin α; Real.sin α, Real.cos α] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [LinearMap.toMatrix_apply, Module.Basis.coe_finTwoProd_repr]
-  rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), hmat, Matrix.det_fin_two_of]
-  linear_combination Real.sin_sq_add_cos_sq α
-
-/-- A rank-one perturbation
-`w ↦ phi w • u` of the identity has determinant `1` as soon as `phi u = 0`.  This is the shape
-in which the differential `id + t omega_n'(r) J z ⊗ e_r` of the proof of `prop:particle-flow`
-occurs, with `u = J z` and
-`phi = t omega_n'(r) e_r` orthogonal to `J z`. -/
-theorem det_id_add_smulRight (φ : (ℝ × ℝ) →L[ℝ] ℝ) (u : ℝ × ℝ) (hu : φ u = 0) :
-    LinearMap.det (LinearMap.id (R := ℝ) (M := ℝ × ℝ) +
-      LinearMap.smulRight (φ : (ℝ × ℝ) →ₗ[ℝ] ℝ) u) = 1 := by
-  have hexp : u.1 * φ (1, 0) + u.2 * φ (0, 1) = 0 := by
-    rw [← linearFunctional_pair_apply]; exact hu
-  have hmat : LinearMap.toMatrix (Module.Basis.finTwoProd ℝ) (Module.Basis.finTwoProd ℝ)
-      (LinearMap.id (R := ℝ) (M := ℝ × ℝ) + LinearMap.smulRight (φ : (ℝ × ℝ) →ₗ[ℝ] ℝ) u) =
-      !![1 + φ (1, 0) * u.1, φ (0, 1) * u.1; φ (1, 0) * u.2, 1 + φ (0, 1) * u.2] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [LinearMap.toMatrix_apply, Module.Basis.coe_finTwoProd_repr]
-  rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), hmat, Matrix.det_fin_two_of]
-  linear_combination hexp
-
-/-- The differential `R_alpha [id + phi ⊗ u]` of the proof of `prop:particle-flow` has determinant
-`1` whenever `phi u = 0`. -/
-theorem det_planeRotateCLM_comp_id_add_smulRight
-    (α : ℝ) (φ : (ℝ × ℝ) →L[ℝ] ℝ) (u : ℝ × ℝ) (hu : φ u = 0) :
-    LinearMap.det (((planeRotateCLM α).comp
-      (ContinuousLinearMap.id ℝ (ℝ × ℝ) + φ.smulRight u) : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1 := by
-  have hcomp : (((planeRotateCLM α).comp
-      (ContinuousLinearMap.id ℝ (ℝ × ℝ) + φ.smulRight u) : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) =
-      ((planeRotateCLM α : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)).comp
-        ((ContinuousLinearMap.id ℝ (ℝ × ℝ) + φ.smulRight u : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) := rfl
-  rw [hcomp, LinearMap.det_comp, det_planeRotateCLM, one_mul]
-  exact det_id_add_smulRight φ u hu
 
 /-! ## Two rotations of the same vector -/
 

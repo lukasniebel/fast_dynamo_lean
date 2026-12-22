@@ -370,8 +370,7 @@ theorem planeTransverseFlow_mem_bufferDisk (t : ℝ) {n : ℕ} {x : ℝ × ℝ}
 /-- At time zero the transverse displacement vanishes. -/
 @[simp] theorem planeTransverseDisplacement_zero (x : ℝ × ℝ) :
     planeTransverseDisplacement h P angularSpeed 0 x = 0 := by
-  unfold planeTransverseDisplacement
-  simp
+  simp [planeTransverseDisplacement, cellTransverseDisplacement]
 
 /-- At time zero the plane flow is the identity. -/
 @[simp] theorem planeTransverseFlow_zero (x : ℝ × ℝ) :
@@ -381,8 +380,7 @@ theorem planeTransverseFlow_mem_bufferDisk (t : ℝ) {n : ℕ} {x : ℝ × ℝ}
 /-- At time zero the axial shift vanishes. -/
 @[simp] theorem planeAxialShift_zero (x : ℝ × ℝ) :
     planeAxialShift h P axialSpeed tau 0 x = 0 := by
-  unfold planeAxialShift
-  simp
+  simp [planeAxialShift, cellAxialDisplacement]
 
 /-- **The group law of the plane flow** (`eq:explicit-particle-flow`): the whole
 point of freezing the profiles on the invariant circles of each cell. -/
@@ -420,12 +418,6 @@ theorem planeAxialShift_planeTransverseFlow_add (s t : ℝ) (x : ℝ × ℝ) :
       planeAxialShift_eq_zero_of_outside_buffers h P axialSpeed tau s hbuffer,
       planeAxialShift_eq_zero_of_outside_buffers h P axialSpeed tau t hbuffer,
       planeAxialShift_eq_zero_of_outside_buffers h P axialSpeed tau (s + t) hbuffer, add_zero]
-
-/-- The plane flow at `-t` undoes the plane flow at `t`. -/
-@[simp] theorem planeTransverseFlow_neg_planeTransverseFlow (t : ℝ) (x : ℝ × ℝ) :
-    planeTransverseFlow h P angularSpeed (-t) (planeTransverseFlow h P angularSpeed t x) = x := by
-  rw [planeTransverseFlow_planeTransverseFlow, neg_add_cancel,
-    planeTransverseFlow_zero]
 
 /-! ## Uniform displacement bounds and the time-Lipschitz estimate -/
 

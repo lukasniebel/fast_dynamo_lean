@@ -30,11 +30,11 @@ together with everything the global flow layer and the ideal induction group nee
   axial one outside the buffer disc, and the cell map maps a buffer disc into itself;
 * **radius invariance**: the cell map preserves the Euclidean radius
   `‖pairToWholePlane (x - p_n)‖`, hence it preserves both profiles;
-* the resulting **group law** `Phi_s ∘ Phi_t = Phi_{s+t}` on a single cell, with inverse `Phi_{-t}`;
+* the resulting **group law** `Phi_s ∘ Phi_t = Phi_{s+t}` on a single cell;
 * smoothness of both displacements in `x`;
 * the **spatial differential** of the proof of `prop:particle-flow`,
-  `D_y (R_{t omega_n(r)} z) = R_{t omega_n(r)} [id + t omega_n'(r) J z ⊗ e_r]`, its operator norm
-  bound from the shear bound `eq:omega-shear-bound`, and its determinant `1`.
+  `D_y (R_{t omega_n(r)} z) = R_{t omega_n(r)} [id + t omega_n'(r) J z ⊗ e_r]`, and its operator
+  norm bound from the shear bound `eq:omega-shear-bound`.
 
 **Metric warning.**  `ℝ × ℝ` carries the product (sup) metric, so the rotation is *not* an
 isometry of `‖·‖`; only the Euclidean radius `‖pairToWholePlane z‖` is preserved, and every
@@ -98,21 +98,6 @@ theorem cellTransverseFlow_sub_cellCenter (n : ℕ) (t : ℝ) (x : ℝ × ℝ) :
 
 /-! ## The time origin -/
 
-/-- At `t = 0` nothing moves transversally. -/
-@[simp] theorem cellTransverseDisplacement_zero (n : ℕ) (x : ℝ × ℝ) :
-    cellTransverseDisplacement h P angularSpeed n 0 x = 0 := by
-  simp [cellTransverseDisplacement]
-
-/-- At `t = 0` nothing moves axially. -/
-@[simp] theorem cellAxialDisplacement_zero (n : ℕ) (x : ℝ × ℝ) :
-    cellAxialDisplacement h P axialSpeed tau n 0 x = 0 := by
-  simp [cellAxialDisplacement]
-
-/-- The time-zero cell map is the identity. -/
-@[simp] theorem cellTransverseFlow_zero (n : ℕ) (x : ℝ × ℝ) :
-    cellTransverseFlow h P angularSpeed n 0 x = x := by
-  simp [cellTransverseFlow]
-
 /-! ## Radius invariance and invariance of the two profiles
 
 The proof of `prop:particle-flow` verifies `d/dt |y - p_n|^2 = 0` along a trajectory; in the
@@ -155,12 +140,6 @@ theorem cellTransverseFlow_cellTransverseFlow (n : ℕ) (s t : ℝ) (x : ℝ × 
     cellAngularSpeed_cellTransverseFlow, planeRotate_planeRotate,
     cellTransverseFlow_eq h P angularSpeed n (s + t)]
   ring_nf
-
-/-- The cell map at `-t` inverts the cell map at `t`. -/
-@[simp] theorem cellTransverseFlow_neg_cellTransverseFlow (n : ℕ) (t : ℝ) (x : ℝ × ℝ) :
-    cellTransverseFlow h P angularSpeed n (-t) (cellTransverseFlow h P angularSpeed n t x) = x := by
-  rw [cellTransverseFlow_cellTransverseFlow]
-  simp
 
 /-- The axial displacements add along the transverse trajectory: the axial speed is constant
 along it, so the axial shift over `[0, s + t]` splits as the shift over `[0, t]` plus the shift
@@ -438,49 +417,6 @@ theorem norm_fderiv_cellAxialDisplacement_le (htau : 0 ≤ tau) (n : ℕ) (t : �
 
 The rotation has determinant `1`, and the rank-one perturbation is nilpotent because `∇omega_n` is
 radial while `J z` is tangential. -/
-
-/-- The gradient of a function of the Euclidean radius alone annihilates the tangential
-direction `J (x - p_n)`: the rotated curve `s ↦ p_n + R_s (x - p_n)` has velocity
-`J (x - p_n)` at `s = 0` and the function is constant along it. -/
-theorem fderiv_apply_perp_eq_zero_of_congr (c : ℝ × ℝ) {f : (ℝ × ℝ) → ℝ}
-    (hf : Differentiable ℝ f)
-    (hcongr : ∀ y z : ℝ × ℝ,
-      ‖pairToWholePlane (y - c)‖ = ‖pairToWholePlane (z - c)‖ → f y = f z)
-    (x : ℝ × ℝ) : fderiv ℝ f x (perp (x - c)) = 0 := by
-  have hcurve : HasDerivAt (fun s : ℝ ↦ c + planeRotate s (x - c)) (perp (x - c)) 0 := by
-    have hr := hasDerivAt_planeRotate_mul 1 (x - c) 0
-    simp only [mul_one, planeRotate_zero, one_smul] at hr
-    exact hr.const_add c
-  have hpt : c + planeRotate 0 (x - c) = x := by simp
-  have hcomp : HasDerivAt (fun s : ℝ ↦ f (c + planeRotate s (x - c)))
-      (fderiv ℝ f x (perp (x - c))) 0 := by
-    have hfx : HasFDerivAt f (fderiv ℝ f x) (c + planeRotate 0 (x - c)) := by
-      rw [hpt]
-      exact (hf x).hasFDerivAt
-    exact hfx.comp_hasDerivAt 0 hcurve
-  have hconst : (fun s : ℝ ↦ f (c + planeRotate s (x - c))) = fun _ : ℝ ↦ f x := by
-    funext s
-    refine hcongr _ _ ?_
-    rw [add_sub_cancel_left, norm_pairToWholePlane_planeRotate]
-  rw [hconst] at hcomp
-  exact hcomp.unique (hasDerivAt_const 0 (f x))
-
-/-- The angular profile has no tangential derivative: `∇omega_n (J z) = 0`, the identity that
-makes the rank-one term of the differential `D_y (R_{t omega_n(r)} z)` nilpotent. -/
-theorem fderiv_cellAngularSpeed_apply_perp (n : ℕ) (x : ℝ × ℝ) :
-    fderiv ℝ (cellAngularSpeed h P angularSpeed n) x
-      (perp (x - P.scaleFamily.cellCenter n)) = 0 :=
-  fderiv_apply_perp_eq_zero_of_congr (P.scaleFamily.cellCenter n)
-    (differentiable_cellAngularSpeed h P angularSpeed n)
-    (fun _ _ hyz ↦ cellAngularSpeed_congr_of_norm_eq h P angularSpeed n hyz) x
-
-/-- The transverse cell map has Jacobian determinant `1` at every point. -/
-theorem det_fderiv_cellTransverseFlow (n : ℕ) (t : ℝ) (x : ℝ × ℝ) :
-    LinearMap.det
-        ((fderiv ℝ (cellTransverseFlow h P angularSpeed n t) x : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1 := by
-  rw [fderiv_cellTransverseFlow]
-  refine det_planeRotateCLM_comp_id_add_smulRight _ _ _ ?_
-  simp [fderiv_cellAngularSpeed_apply_perp h P angularSpeed n x]
 
 end ScaleFamily.TorusCellPlacement
 

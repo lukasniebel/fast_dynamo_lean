@@ -29,11 +29,9 @@ its complexification; `flowFDeriv`, `flowFDerivC` and their properties are those
 
 What this module adds on top of the generic tower:
 
-* the explicit constants `flowDerivativeBound … t = 2 · flowLipschitzBound … t
-  = 4 (1 + |t| · flowLipschitzSlope …)` and `flowComplexDerivativeBound … t
-  = 6 · flowDerivativeBound … t`, with the arithmetic the per-datum bounds of
-  `cor:ideal-growth` need,
-  and the uniform bound `norm_flowFDerivC_le` of the complexified derivative flow;
+* the explicit constant `flowDerivativeBound … t = 2 · flowLipschitzBound … t
+  = 4 (1 + |t| · flowLipschitzSlope …)`, with the arithmetic the per-datum bounds of
+  `cor:ideal-growth` need;
 * the continuity of the differential **in the time variable**: inside a buffer disc the transverse block is the
   closed rank-one formula of `FastDynamo/Dynamics/Flow/CellFlowMap.lean` and the axial block is
   linear in `t`, outside every buffer disc they are the identity and zero.  This is the input of
@@ -44,7 +42,7 @@ the plane flow for the *sup* norm of `ℝ × ℝ`; the block matrix acts on the 
 assembling three sup-normed coordinates into a Euclidean vector costs the factor `√3 ≤ 2`.  So
 the derivative flow is bounded by `flowDerivativeBound … t = 2 · flowLipschitzBound … t` rather
 than by `flowLipschitzBound … t` itself; it is the same explicit `C (1 + |t|)` shape, and
-`IdealGroup.lean` absorbs the factor into `dynamicalCL`.
+`flowCL` absorbs the factor (`flowDerivativeBound_le_flowCL_mul`).
 -/
 
 @[expose] public section
@@ -82,17 +80,6 @@ point.  By `flowFDeriv_literalTorusPoint` the representative is immaterial, and 
 point. -/
 abbrev flowFDeriv (t : ℝ) (x : Torus 3) : R3 →L[ℝ] R3 :=
   (fullFlow h P angularSpeed axialSpeed tau).flowFDeriv t x
-
-/-- The derivative flow in closed block form. -/
-theorem flowFDerivPlane_eq (t : ℝ) (y : ℝ × ℝ) :
-    flowFDerivPlane h P angularSpeed axialSpeed tau t y =
-      flowBlockCLM (fderiv ℝ (planePeriodizedTransverseFlow h P angularSpeed t) y)
-        (fderiv ℝ (planePeriodizedAxialShift h P axialSpeed tau t) y) := rfl
-
-/-- The derivative flow of the torus is the plane one at the canonical representative. -/
-theorem flowFDeriv_eq (t : ℝ) (x : Torus 3) :
-    flowFDeriv h P angularSpeed axialSpeed tau t x =
-      flowFDerivPlane h P angularSpeed axialSpeed tau t (literalIocPair x) := rfl
 
 /-- `flowFDeriv … t (π a)` is the Fréchet derivative at `a` of the periodic lift
 `literalFlowLift … t` of `Φ_t`, at *every* point of `ℝ³`.  The proof of `cor:ideal-growth`
@@ -253,44 +240,10 @@ theorem flowFDerivC_eq (t : ℝ) (x : Torus 3) :
     flowFDerivC h P angularSpeed axialSpeed tau t x =
       r3Complexify (flowFDeriv h P angularSpeed axialSpeed tau t x) := rfl
 
-/-- **The uniform bound on the complexified derivative flow**: the `L^∞` symbol bound consumed by
-`norm_idealSymbol_le` (`FastDynamo/Dynamics/Ideal/CauchyOperator.lean`).  The factor `6` is the
-coordinate count of a matrix row times the Euclidean assembly factor `2`. -/
-def flowComplexDerivativeBound (t : ℝ) : ℝ :=
-  6 * flowDerivativeBound h P angularSpeed axialSpeed tau t
-
-/-- The complex derivative bound in closed form. -/
-theorem flowComplexDerivativeBound_eq (t : ℝ) :
-    flowComplexDerivativeBound h P angularSpeed axialSpeed tau t =
-      24 * (1 + |t| * flowLipschitzSlope h P angularSpeed axialSpeed tau) := by
-  rw [flowComplexDerivativeBound, flowDerivativeBound_eq]
-  ring
-
-/-- The complex derivative bound is nonnegative. -/
-theorem flowComplexDerivativeBound_nonneg (htau : 0 ≤ tau) (t : ℝ) :
-    0 ≤ flowComplexDerivativeBound h P angularSpeed axialSpeed tau t := by
-  have := flowDerivativeBound_nonneg h P angularSpeed axialSpeed tau htau t
-  rw [flowComplexDerivativeBound]
-  linarith
-
-/-- **The uniform bound on the complexified derivative flow.** -/
-theorem norm_flowFDerivC_le (htau : 0 ≤ tau) (t : ℝ) (x : Torus 3) :
-    ‖flowFDerivC h P angularSpeed axialSpeed tau t x‖ ≤
-      flowComplexDerivativeBound h P angularSpeed axialSpeed tau t :=
-  (fullFlow h P angularSpeed axialSpeed tau).norm_flowFDerivC_le
-    (norm_fderiv_planePeriodizedTransverseFlow_le h P angularSpeed axialSpeed tau htau t)
-    (norm_fderiv_planePeriodizedAxialShift_add_one_le h P angularSpeed axialSpeed tau htau t) x
-
 /-- The complexified derivative flow is measurable. -/
 theorem measurable_flowFDerivC (t : ℝ) :
     Measurable (flowFDerivC h P angularSpeed axialSpeed tau t) :=
   (fullFlow h P angularSpeed axialSpeed tau).measurable_flowFDerivC t
-
-/-- The complexified derivative flow at a fixed torus point is continuous in the time. -/
-theorem continuous_flowFDerivC_time (x : Torus 3) :
-    Continuous fun t : ℝ ↦ flowFDerivC h P angularSpeed axialSpeed tau t x :=
-  continuous_r3Complexify.comp
-    (continuous_flowFDeriv_time h P angularSpeed axialSpeed tau x)
 
 /-- `DΦ_0 ⊗ ℂ = id`. -/
 theorem flowFDerivC_zero :

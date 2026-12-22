@@ -346,7 +346,7 @@ The group itself is built in two steps.  \texttt{idealTransport}
 $\mathcal T_0(t)B$: the substitution $B\mapsto B\circ\Phi_{-t}$, which is a linear isometry of
 $\Lp^2$ because $\Phi_{-t}$ preserves the volume, followed by pointwise multiplication by the
 $\Lp^\infty$ matrix symbol $D\Phi_t(\Phi_{-t}\,\cdot)$ (the complexification
-\texttt{flowFDerivC}, of norm at most $24(1+\abs t\,s)$ almost everywhere).  Then
+\texttt{flowFDerivC}, of norm at most $4(1+\abs t\,s)$ at every point).  Then
 \texttt{idealGroup} (\texttt{FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean})
 corestricts it to $\Lp^2_\sigma$, which is the substantial step: see
 Corollary~\ref{cor:ideal-growth}.  \texttt{mainIdealGroup} is the instance at the constructed
@@ -355,9 +355,11 @@ velocity.
 The state space $\Lp^2_\sigma(\T^3) $ is \texttt{literalSolenoidalSubspace}
 (\texttt{FastDynamo/Dynamics/Assembly/MainGrowthRate.lean}), which is \emph{defined} as the
 image, under the isometric transport \texttt{toLiteralC3L2}, of the Fourier-defined solenoidal
-subspace \texttt{productSolenoidalSubspace} of the spectral half.  Its identification with an
-intrinsically defined subspace $\{B\in\Lp^2(\T^3;\C^3):\Div B=0\} $ of the literal torus
-model is not formalised, no differential operator being transported to the literal torus.
+subspace \texttt{productSolenoidalSubspace} of the spectral half.  It is the paper's space
+$\{B\in\Lp^2(\T^3;\C^3):\Div B=0\} $: $B$ lies in it if and only if
+$\int_{\T^3}\overline{\nabla\psi}\cdot B=0$ for every $\psi\in\C^\infty(\T^3)$
+(\texttt{mem\_literalSolenoidalSubspace\_iff\_forall\_integral\_gradient\_eq\_zero},
+\texttt{FastDynamo/Dynamics/Ideal/SolenoidalInvariance.lean}).
 
 The weak form of the ideal equation and the variational equation
 \eqref{eq:dynamics:variational} (the paper's \texttt{eq:flow-variational-equation}), which the
@@ -590,6 +592,9 @@ are of this kind.  Module \texttt{FastDynamo/Dynamics/Ideal/LipschitzTestFields.
   \label{lem:dynamics:ideal-weak-uniqueness}
   \lean{FastDynamo.eq_zero_of_le_mul_abs_intervalIntegral,
     FastDynamo.ScaleFamily.TorusCellPlacement.inner_flowCompL2_eq_intervalIntegral,
+    FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.flowCompL2_neg_eq_intervalIntegral,
+    FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.ae_eq_intervalIntegral_literalFlow,
+    FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.exists_characteristic_identity,
     FastDynamo.ScaleFamily.TorusCellPlacement.norm_le_mul_abs_intervalIntegral,
     FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.eq_zero,
     FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealSolutionGroup.eq_idealGroup,
@@ -599,23 +604,27 @@ are of this kind.  Module \texttt{FastDynamo/Dynamics/Ideal/LipschitzTestFields.
   \uses{def:dynamics:ideal-weak-form, lem:dynamics:ideal-weak-existence,
     lem:dynamics:lipschitz-test-fields, prop:particle-flow}
   If $W\in\C([-T,T];\Lp^2)$ is a weak solution of the ideal induction equation of the global
-  velocity with $W(0)=0$, then $W=0$ on $[-T,T]$.  Consequently every solution group of that
+  velocity with $W(0)=0$, then for every $t\in[-T,T]$
+  \[
+    W(t,\Phi_t(a))=\int_0^t(\nabla u)(\Phi_s(a))W(s,\Phi_s(a))\dd s
+    \qquad\text{for almost every }a,
+  \]
+  and $W=0$ on $[-T,T]$.  Consequently every solution group of that
   equation on $\Lp^2_\sigma(\T^3)$ is $\mathcal T_0$, and $\mathcal T_0$ is the unique solution
   group.
 \end{lemma}
 
 The first sentence is the paragraph ``Uniqueness follows from the same characteristic
-argument'' of the paper's proof of Corollary~4.2.  The route differs: the paper obtains
-$W(t,\Phi_t(a))=\int_0^t(\nabla u)(\Phi_s(a))W(s,\Phi_s(a))\dd s$ almost everywhere from
-[Ambrosio--Crippa, Proposition~2.3] and applies Gronwall's inequality; here that identity is
-proved in tested form,
-$\inner{W(t)\circ\Phi_t}{\psi}=\int_0^t\inner{(W(\tau)\cdot\nabla)u}{\psi\circ\Phi_{-\tau}}\dd\tau$
-for smooth $\psi$, directly from the weak form with the Lipschitz test fields
-$\psi\circ\Phi_{-\sigma}$ (Lemma~\ref{lem:dynamics:lipschitz-test-fields}); density of the test
-fields and the isometry $B\mapsto B\circ\Phi_t$ give
-$\norm{W(t)}_2\leq\norm{S_u}\,\abs{\int_0^t\norm{W(\tau)}_2\dd\tau}$, with $S_u$ the bounded
-operator $B\mapsto(B\cdot\nabla)u$ on $\Lp^2$, and Gronwall's inequality,
-forward and backward in time, gives $W=0$.  Modules
+argument'' of the paper's proof of Corollary~4.2, with the same argument.  The paper cites
+[Ambrosio--Crippa, Proposition~2.3] for the characteristic identity; here it is proved from the
+weak form, with the Lipschitz test fields $\psi\circ\Phi_{-\sigma}$
+(Lemma~\ref{lem:dynamics:lipschitz-test-fields}).  Read pointwise, $W$ is a jointly measurable
+representative, equal to $W(s)$ almost everywhere for every $s$
+(\texttt{FastDynamo/Analysis/LiteralL2Curve.lean}).  Gronwall's inequality is applied to
+$t\mapsto\norm{W(t)}_2$, for which the identity gives
+$\norm{W(t)}_2\leq\norm{S_u}\,\abs{\int_0^t\norm{W(s)}_2\dd s}$, with $S_u$ the bounded
+operator $B\mapsto(B\cdot\nabla)u$ on $\Lp^2$.  Modules
+\texttt{FastDynamo/Dynamics/Ideal/CharacteristicIdentity.lean},
 \texttt{FastDynamo/Dynamics/Ideal/WeakSolutionUniqueness.lean} and
 \texttt{FastDynamo/Dynamics/MainLagrangianClauses.lean}.
 
@@ -625,8 +634,10 @@ forward and backward in time, gives $W=0$.  Modules
   Test the weak identity of $W$ at $\psi\circ\Phi_{-\sigma}$ and differentiate the diagonal
   $\sigma\mapsto\inner{W(\sigma)}{\psi\circ\Phi_{-\sigma}}$; the transport terms cancel because
   $\frac{\dd}{\dd\sigma}\psi\circ\Phi_{-\sigma}=-(u\cdot\nabla)\psi\circ\Phi_{-\sigma}$, and what
-  remains is the stretching term.  Integrating gives the tested characteristic identity; taking
-  the supremum over unit $\psi$ gives the norm bound, and Gronwall's inequality gives $W=0$.
+  remains is the stretching term.  Integrating and changing variables $x=\Phi_s(a)$ gives the
+  characteristic identity tested against $\psi$; the test fields are dense, so it holds in
+  $\Lp^2$, and hence for almost every $a$.  Since $\Phi_t$ preserves the measure, its $\Lp^2$ norm
+  bounds $\norm{W(t)}_2$, and Gronwall's inequality, forward and backward in time, gives $W=0$.
   For two solution groups $G$ and $\mathcal T_0$, the difference of their orbits from the same
   $B$ is a weak solution vanishing at $0$, so $G=\mathcal T_0$; existence is
   Lemma~\ref{lem:dynamics:ideal-weak-existence}.
@@ -639,7 +650,14 @@ forward and backward in time, gives $W=0$.  Modules
     FastDynamo.HasVanishingIdealOperatorGrowthRate,
     FastDynamo.MainLagrangianClauses.hasVanishingIdealGrowthRate,
     FastDynamo.MainLagrangianClauses.hasVanishingIdealOperatorGrowthRate,
-    FastDynamo.inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace,
+    FastDynamo.mem_literalSolenoidalSubspace_iff_forall_integral_gradient_eq_zero,
+    FastDynamo.inner_gradient_eq_zero_of_lipschitzWith,
+    FastDynamo.ScaleFamily.TorusCellPlacement.norm_idealTransport_apply_le_of_lipschitzWith_lift,
+    FastDynamo.ScaleFamily.TorusCellPlacement.integral_gradient_idealTransport_eq,
+    FastDynamo.ScaleFamily.TorusCellPlacement.idealTransport_mem_literalSolenoidalSubspace,
+    FastDynamo.ScaleFamily.TorusCellPlacement.norm_flowFDeriv_sub_id_le,
+    FastDynamo.ScaleFamily.TorusCellPlacement.sq_norm_idealTransport_sub,
+    FastDynamo.ScaleFamily.TorusCellPlacement.strongly_continuous_idealTransport,
     FastDynamo.ScaleFamily.TorusCellPlacement.isIdealInductionGroup_idealGroup,
     FastDynamo.ScaleFamily.TorusCellPlacement.norm_idealGroup_bounds,
     FastDynamo.ScaleFamily.TorusCellPlacement.tendsto_inv_mul_log_norm_idealGroup,
@@ -698,7 +716,7 @@ functions -- the squeeze itself is the reusable
 \texttt{tendsto\_inv\_mul\_log\_opNorm\_of\_two\_sided\_bounds}).
 \texttt{existsIdealGroupClauses} is the whole last conjunct of
 \texttt{MainLagrangianClauses} in one statement, at the single constant
-$C_{\rm L}=\texttt{dynamicalCL}=24(1+s)$.
+$C_{\rm L}=\texttt{flowCL}=4(1+s)$ of the Lipschitz bound.
 
 None of these clauses is vacuous.  Every one of them -- the Cauchy formula, the group laws,
 the strong continuity, the two-sided bounds and the per-datum rate -- is quantified over
@@ -716,22 +734,18 @@ $W\in\C([-T,T];\Lp^2)$ with $W(0)=0$ vanishes, so that $\mathcal T_0$ is the sol
 Lean proves the same two facts for the weak notion of
 Definition~\ref{def:dynamics:ideal-weak-form}, whose differences from the paper's
 distributional notion (spatial smooth test fields and time-integrated identity, Bochner
-integrals, pointwise $\nabla u$) are recorded there; the uniqueness argument differs from the
-paper's (Lemma~\ref{lem:dynamics:ideal-weak-uniqueness}).
+integrals, pointwise $\nabla u$) are recorded there.
 
-The substantial step of the construction is the one the paper's proof settles in one display
-(testing against $\nabla\psi$, moving $\Phi_t$ onto the test function, and extending to
-$\psi\circ\Phi_t\in\Hs^1$ by density): that $\Lp^2_\sigma$ is \emph{invariant}.  Read on the
-literal torus it is the orthogonality
-$\int_{\T^3}\overline{\nabla w}\cdot B=0$ for every solenoidal $B$ and every $C^1$ periodic
-test function $w$ (\texttt{inner\_gradient\_eq\_zero\_of\_mem\_literalSolenoidalSubspace},
-\texttt{FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean}), proved by integration by parts
-against the characters $e_m$ and Parseval.  Applying it at $w=e_m\circ\Phi_t$ needs a $C^1$
-lift of $\Phi_t$, which the accumulation circle forbids, so the invariance is proved first for
-the \emph{truncated} flows $\Phi^{(N)}$ -- finitely many cells, hence a $C^\infty$ lift --
-and then transferred by $\Lp^2$-convergence
-$\mathcal T_0^{(N)}(t)B\to\mathcal T_0(t)B$ and closedness of $\Lp^2_\sigma$
-(\texttt{FastDynamo/Dynamics/Ideal/Truncated*.lean}).
+The \emph{invariance} of $\Lp^2_\sigma$ is proved as in the paper: for $\psi\in\C^\infty(\T^3)$,
+the change of variables $x=\Phi_t(a)$ and the chain rule give
+$\int\mathcal T_0(t)B\cdot\nabla\psi=\int B\cdot\nabla(\psi\circ\Phi_t)$
+(\texttt{integral\_gradient\_idealTransport\_eq}), and the right-hand side vanishes because the
+divergence identity extends by density.  The extension is proved for functions whose periodic lift
+is Lipschitz and differentiable at every point
+(\texttt{inner\_gradient\_eq\_zero\_of\_lipschitzWith},
+\texttt{FastDynamo/Dynamics/Ideal/GradientOrthogonality.lean}), which $\psi\circ\Phi_t$ is; the
+paper states it for $\Hs^1$.  The approximating smooth functions are the Fourier partial sums,
+whose gradients converge in $\Lp^2$ by integration by parts against the characters.
 
 \begin{proof}
   \leanok
@@ -771,19 +785,17 @@ $\mathcal T_0^{(N)}(t)B\to\mathcal T_0(t)B$ and closedness of $\Lp^2_\sigma$
 \textbf{How the Lean proof differs from this one.}  The explicit formula makes the lift of $\Phi_t$
 differentiable at every point, so Rademacher's theorem is not needed, and the variational equation,
 Liouville's formula and $\det D\Phi_t=1$ hold at every point
-(Lemmas~\ref{lem:dynamics:variational-equation} and~\ref{lem:dynamics:measure-preserving}).  The group law comes from the group law of the flow, and strong continuity is proved at
-$t=0$ and moved along the group, by density of \emph{continuous} data and dominated convergence
-for the symbol $D\Phi_t(a) $ at fixed $a $
-(\texttt{FastDynamo/Dynamics/Ideal/StrongContinuity.lean}), instead of the paper's smooth data
-and the bounds $\norm{\Phi_t-\id}_\infty\leq\norm u_\infty\abs t $,
-$\norm{D\Phi_t-\id}_{\Lp^\infty}\leq\e^{L\abs t}-1 $.  The weak form is derived as in the paper
-(Lemma~\ref{lem:dynamics:ideal-weak-existence}); uniqueness is proved from the weak form in
-tested form rather than through [Ambrosio--Crippa, Proposition~2.3]
-(Lemma~\ref{lem:dynamics:ideal-weak-uniqueness}).  The upper bound uses the bound on the
-symbol $D\Phi_t $ rather than $\operatorname{Lip}(\Phi_t) $, and the lower bound is
-$1\leq\norm{\mathcal T_0(-t)}\norm{\mathcal T_0(t)}$ exactly as here.  The last step is the
-paper's: the per-datum bounds come first, and the operator norm follows by the supremum over
-unit data.
+(Lemmas~\ref{lem:dynamics:variational-equation} and~\ref{lem:dynamics:measure-preserving}).  The
+steps on the ideal group are the paper's: the operator bound from
+$\abs{D\Phi_t}\leq\operatorname{Lip}(\Phi_t)$ and measure preservation
+(\texttt{FastDynamo/Dynamics/Ideal/CauchyOperator.lean}; the Lipschitz constant is that of the
+periodic lift on Euclidean $\R^3$, and a constant for the supremum metric of $\T^3$ costs the
+factor $\sqrt3$), the lower bound from $B=\mathcal T_0(-t)\mathcal T_0(t)B$, the divergence
+constraint, the weak form (Lemma~\ref{lem:dynamics:ideal-weak-existence}), uniqueness
+(Lemma~\ref{lem:dynamics:ideal-weak-uniqueness}), and strong continuity at $t=0$ from the bounds
+$\norm{\Phi_t-\id}_\infty\leq\norm u_\infty\abs t $ and
+$\norm{D\Phi_t-\id}_{\Lp^\infty}\leq\e^{L\abs t}-1 $ for smooth fields, by density
+(\texttt{FastDynamo/Dynamics/Ideal/StrongContinuity.lean}).
 
 \begin{proposition}[Particle flow and ideal induction]
   \label{prop:main-lagrangian}
@@ -841,10 +853,9 @@ parameters $(h,P,\Omega,U,\tau)$ with $\tau\geq0$, and \texttt{mainTheoremLagran
 instantiates it at the main parameter choice, where $\tau\geq0$ is
 \texttt{mainParameterChoice.tau\_nonneg}.  The single constant shared by the Lipschitz
 clause and the ideal bounds is
-$C_{\rm L}=\texttt{dynamicalCL}=6\,\texttt{flowCL}=24(1+s)$ with
+$C_{\rm L}=\texttt{flowCL}=4(1+s)$ with
 $s=\texttt{flowLipschitzSlope}$, the sum of the horizontal and axial shear bounds of the cell
-profiles; the factor $6$ is what the passage from the sup metric of $\T^3$ to the Euclidean
-metric of $\R^3$ and the complexification of $D\Phi_t$ cost.  The normalisation remark of the
+profiles.  The normalisation remark of the
 paper (the unlabelled Remark~1.6) notes that the conclusion is invariant under $u\mapsto u/M $,
 since the flow and the ideal group of the rescaled field are those of $u $ evaluated at time
 $t/M $; that is Lemma~\ref{lem:main:normalisation}, where the bundle is proved for $u/M$ with

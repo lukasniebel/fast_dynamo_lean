@@ -288,12 +288,11 @@ formalised as stated. The deviations to know before relying on the headline theo
    `π/4` and the spectrum of a partially defined operator in Lemma A.1 (CA.1, A7); the spectrum of
    `A_w` in §2.3 defined through the form pencil (C2.5); the regularity of `u` for a plane
    representative (C3.5); Lemma 5.2 as conjugations (C5.2).
-9. **Different routes** (B12, B13, C1.6, C2.9–C2.12, C4.9, C4.11–C4.13, C5.3,
+9. **Different routes** (B12, B13, C1.6, C2.9–C2.12, C5.3,
    C6.4–C6.6, C7.4, C8.3, C8.4, CA.2, CA.3): among others Hille–Yosida, identification of the
    generator and restriction to `L²_σ` instead of perturbation of `εΔ`; a point-spectrum argument
    for the spectral mapping theorem; an energy estimate with a mollifier instead of Trotter–Kato;
-   Lipschitz test fields and Grönwall instead of Ambrosio–Crippa; the scalar route for `b₃` in
-   Lemma 8.1.
+   the scalar route for `b₃` in Lemma 8.1.
 10. **Stronger clauses** (B7, C1.1, C1.3, C5.1, C6.1, C8.2): the norm law for all real `t`; the
     energy identity as a theorem, also along solutions of the curl-form equation; Remark 1.4 for
     every eigenmode; Lemma 5.1 without the hypothesis `div⊥ w⊥ = 0`; continuity of the background

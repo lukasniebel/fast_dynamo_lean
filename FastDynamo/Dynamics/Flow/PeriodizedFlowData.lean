@@ -24,8 +24,7 @@ develops the torus tower generically over it.  The flow of the paper is the inst
   `isLiteralTorusLift_literalFlow` (`IsLiteralTorusLift` of
   `FastDynamo/Dynamics/ParticleFlow.lean`), `literalFlow_zero`, `literalFlow_comp`,
   `literalFlow_neg` (`Φ_t⁻¹ = Φ_{-t}`, proof of `prop:particle-flow`), `literalFlow_iterate`,
-  continuity, the group law and the injectivity of the lift, and the two comparison lemmas
-  `literalFlow_eq_of`, `literalFlow_eq_self`.
+  continuity, the group law and the injectivity of the lift, and `literalFlow_eq_self`.
 * `flowFDerivPlane`, `flowFDeriv` — the differential `DΦ_t`: the block matrix
   `[[D(flow t)(y), 0], [D(shift t)(y), 1]]` of `FastDynamo/Analysis/R3BlockComplexify.lean`, read
   at the canonical `(0,1]³` representative of the torus point
@@ -124,10 +123,6 @@ namespace PeriodizedPlaneFlow
 variable (D : PeriodizedPlaneFlow)
 
 /-! ## The plane level -/
-
-/-- The flow at `-t` undoes the flow at `t`. -/
-@[simp] theorem flow_neg (t : ℝ) (x : ℝ × ℝ) : D.flow (-t) (D.flow t x) = x := by
-  rw [D.flow_comp, neg_add_cancel, D.flow_zero]
 
 /-- The plane flow is continuous at every time. -/
 theorem continuous_flow (t : ℝ) : Continuous (D.flow t) :=
@@ -304,17 +299,6 @@ theorem literalTorusPoint_literalFlowLift (t : ℝ) (a : R3) :
   have h0 : ((0 : ℝ) : UnitAddCircle) = 0 := by simp
   rw [literalFlow, D.torusFlow_zero, D.torusShift_zero, h0, add_zero]
   exact Fin.snoc_init_self x
-
-/-- **Two data with the same transverse action at a point agree there.**  The flow of `Torus 3`
-sees the datum only through the two descents at the transverse block of `x`, so this is what a
-consumer comparing two towers — the full one and a truncation — needs. -/
-theorem literalFlow_eq_of (D' : PeriodizedPlaneFlow) {s t : ℝ} {x : Torus 3}
-    (hflow : D.torusFlow t (fun j : Fin 2 ↦ x j.castSucc) =
-      D'.torusFlow s (fun j : Fin 2 ↦ x j.castSucc))
-    (hshift : D.torusShift t (fun j : Fin 2 ↦ x j.castSucc) =
-      D'.torusShift s (fun j : Fin 2 ↦ x j.castSucc)) :
-    D.literalFlow t x = D'.literalFlow s x := by
-  rw [literalFlow, literalFlow, hflow, hshift]
 
 /-- **The flow fixes a point whose transverse block is fixed and carries no axial shift.** -/
 theorem literalFlow_eq_self {t : ℝ} {x : Torus 3}

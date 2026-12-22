@@ -202,7 +202,7 @@ theorem lipschitzWith_literalVelocity {L : ℝ≥0} {v : TransverseTorus → R3}
   have h := hv.comp lipschitzWith_dropAxial
   rwa [mul_one] at h
 
-/-! ## Three generic facts about `L²(T³; ℂ³)`
+/-! ## Two generic facts about `L²(T³; ℂ³)`
 
 Nothing below depends on the velocity, on a flow or on a parameter; they are stated here, next to
 `LiteralC3L2`, so that the modules of `FastDynamo/Dynamics/Ideal/` share one copy. -/
@@ -217,27 +217,13 @@ theorem sq_norm_literalC3L2_eq_integral (G : LiteralC3L2) :
   filter_upwards with a
   simpa using inner_self_eq_norm_sq (𝕜 := ℂ) ((G : Torus 3 → C3) a)
 
-/-- The pointwise squared norm of an `L²` field on the literal three-torus is integrable; it is
-the dominating function of the dominated-convergence steps of
-`FastDynamo/Dynamics/Ideal/StrongContinuity.lean` and
-`FastDynamo/Dynamics/Ideal/TruncatedConvergence.lean`. -/
+/-- The pointwise squared norm of an `L²` field on the literal three-torus is integrable. -/
 theorem integrable_sq_norm_literalC3L2 (B : LiteralC3L2) :
     Integrable (fun a : Torus 3 ↦ ‖(B : Torus 3 → C3) a‖ ^ 2)
       (volume : Measure (Torus 3)) := by
   refine ((L2.integrable_inner (𝕜 := ℂ) B B).re).congr ?_
   filter_upwards with a
   simpa using inner_self_eq_norm_sq (𝕜 := ℂ) ((B : Torus 3 → C3) a)
-
-/-- Pointwise application of a measurable operator-valued symbol to an `L²` field is almost
-everywhere strongly measurable.  The symbol of the Cauchy transport
-(`FastDynamo/Dynamics/Ideal/CauchyOperator.lean`) is measurable but **not** continuous, so this
-is the form of the measurability statement the dominated-convergence steps need. -/
-theorem aestronglyMeasurable_clm_apply_literalC3L2 {M : Torus 3 → (C3 →L[ℂ] C3)}
-    (hM : Measurable M) (B : LiteralC3L2) :
-    AEStronglyMeasurable (fun a : Torus 3 ↦ M a ((B : Torus 3 → C3) a))
-      (volume : Measure (Torus 3)) :=
-  (ContinuousLinearMap.id ℂ (C3 →L[ℂ] C3)).aestronglyMeasurable_comp₂
-    hM.aestronglyMeasurable (Lp.aestronglyMeasurable B)
 
 /-! General facts about the integer lattice acting on the plane and on the unit circle.  Their
 names are collision-prone, so they are kept out of the root namespace. -/

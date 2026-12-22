@@ -26,13 +26,12 @@ The extension uses Fourier partial sums, not mollification:
   2πi mⱼ ⟪e_m, φᵢ⟫` (`literalFourierCoeff_fderiv`), so the advections of the partial sums of `φ`
   are `∑ⱼ uⱼ` times the partial sums of `∂ⱼφ`, and tend to `(u·∇)φ = ∑ⱼ uⱼ ∂ⱼφ` in `L²`;
 * the weak identity with an `L²` test pair passes to limits (`IdealWeakIdentity.of_tendsto`),
-  and for a smooth test field it is the integral form of `IsIdealWeakSolution`
-  (`idealWeakIdentity_of_isIdealTestField`).
+  and with the pair `(φ, (u·∇)φ)` it is the integral identity of `IsIdealWeakSolution`
+  (`idealWeakIdentity_toLp_iff`).
 
-The paper extends the divergence identity to `H¹` test functions "by density" (proof of
-`cor:ideal-growth`) and obtains uniqueness of distributional solutions from Ambrosio–Crippa
-(Proposition 2.3 there).  The formalised uniqueness argument instead tests a weak solution
-against the Lipschitz fields `ψ ∘ Φ₋ₛ`, and uses the extension proved here.
+The extension enters the proof of the characteristic identity
+(`FastDynamo/Dynamics/Ideal/CharacteristicIdentity.lean`), which the paper cites from
+Ambrosio–Crippa (Proposition 2.3 there).
 -/
 
 @[expose] public section
@@ -45,21 +44,6 @@ open MeasureTheory Filter
 open scoped Topology NNReal ENNReal
 
 /-! ## Trigonometric vector fields -/
-
-/-- The phase `a ↦ 2πi m·a` of the character of frequency `m`, as a real-linear form on `ℝ³`. -/
-def literalCharPhase (m : Fin 3 → ℤ) : R3 →L[ℝ] ℂ :=
-  ∑ j : Fin 3, (2 * Real.pi * Complex.I * (m j : ℂ)) •
-    (Complex.ofRealCLM.comp (EuclideanSpace.proj j : R3 →L[ℝ] ℝ))
-
-/-- The value of the phase: `2πi ∑ⱼ mⱼ aⱼ`. -/
-theorem literalCharPhase_apply (m : Fin 3 → ℤ) (a : R3) :
-    literalCharPhase m a = 2 * Real.pi * Complex.I * ∑ j, (m j : ℂ) * (a j : ℂ) := by
-  simp [literalCharPhase, Finset.mul_sum, mul_assoc]
-
-/-- The character of frequency `m` at the class of `a` is the exponential of the phase. -/
-theorem mFourier_literalTorusPoint_eq_exp (m : Fin 3 → ℤ) (a : R3) :
-    UnitAddTorus.mFourier m (literalTorusPoint a) = Complex.exp (literalCharPhase m a) := by
-  rw [mFourier_literalTorusPoint, literalCharPhase_apply]
 
 /-- The vector character `x ↦ e_m(x) e_i` of frequency `m` and direction `i`. -/
 def literalCharField (m : Fin 3 → ℤ) (i : Fin 3) : C(Torus 3, C3) :=
@@ -208,6 +192,17 @@ theorem dense_idealTestFieldL2 :
 
 /-! ## Fields with a Lipschitz, everywhere differentiable lift -/
 
+/-- The lift of a smooth test field is Lipschitz: its derivative is periodic and continuous, hence
+bounded. -/
+theorem IsIdealTestField.exists_lipschitzWith {φ : Torus 3 → C3} (hφ : IsIdealTestField φ) :
+    ∃ K : ℝ≥0, LipschitzWith K fun a : R3 ↦ φ (literalTorusPoint a) := by
+  obtain ⟨C, hC⟩ := exists_bound_comp_literalIocRepresentative (hφ.continuous_fderiv (by simp))
+  refine ⟨Real.toNNReal C, lipschitzWith_of_nnnorm_fderiv_le (hφ.differentiable (by simp))
+    fun a ↦ ?_⟩
+  rw [fderiv_literalLift_congr φ
+    (literalTorusPoint_literalIocRepresentative (literalTorusPoint a)).symm, ← norm_toNNReal]
+  exact Real.toNNReal_le_toNNReal (hC _)
+
 /-- The `i`-th component of a field `φ` whose lift is Lipschitz has axis increments bounded by
 the Lipschitz constant. -/
 theorem exists_axis_increment_bound_of_lipschitz {φ : Torus 3 → C3} {K : ℝ≥0}
@@ -313,18 +308,23 @@ variable (h : PonomarenkoSmoothingWidth)
 variable (P : TorusCellPlacement (r := r) (1 + (h : ℝ)))
 variable (angularSpeed axialSpeed tau : ℝ)
 
-/-- For a smooth test field the integral form of the weak identity is the weak identity with
-the `L²` test pair `(φ, (u·∇)φ)`. -/
-theorem idealWeakIdentity_of_isIdealTestField (htau : 0 ≤ tau) {T : ℝ}
-    {W : ℝ → LiteralC3L2} (hW : IsIdealWeakSolution (literalVelocity
-      (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) T W)
-    {φ : Torus 3 → C3} (hφt : IsIdealTestField φ) (hφ : MemLp φ 2 volume)
+/-- The weak identity with the `L²` test pair `(φ, (u·∇)φ)` is the integral identity of
+`IsIdealWeakSolution` for `φ`. -/
+theorem idealWeakIdentity_toLp_iff (htau : 0 ≤ tau) (W : ℝ → LiteralC3L2) {φ : Torus 3 → C3}
+    (hφ : MemLp φ 2 volume)
     (hadv : MemLp (literalAdvection (literalVelocity
       (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) φ) 2 volume)
-    {s t : ℝ} (hs : s ∈ Set.Icc (-T) T) (ht : t ∈ Set.Icc (-T) T) :
+    (s t : ℝ) :
     IdealWeakIdentity (literalVelocity
-      (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) W s t
-      (hφ.toLp φ) (hadv.toLp _) := by
+        (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) W s t
+        (hφ.toLp φ) (hadv.toLp _) ↔
+      (∫ x, inner ℂ (φ x) ((W t : Torus 3 → C3) x)) - ∫ x, inner ℂ (φ x) ((W s : Torus 3 → C3) x) =
+        ∫ τ in s..t, ∫ x, (inner ℂ (φ x) (literalStretch (literalVelocity
+            (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau))
+              (W τ : Torus 3 → C3) x) +
+          inner ℂ (literalAdvection (literalVelocity
+            (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) φ x)
+              ((W τ : Torus 3 → C3) x)) := by
   have hpair : ∀ X : LiteralC3L2,
       inner ℂ (hφ.toLp φ) X = ∫ x, inner ℂ (φ x) ((X : Torus 3 → C3) x) := fun X ↦ by
     rw [L2.inner_def]
@@ -347,9 +347,23 @@ theorem idealWeakIdentity_of_isIdealTestField (htau : 0 ≤ tau) {T : ℝ}
     filter_upwards [hφ.coeFn_toLp, hadv.coeFn_toLp,
       literalStretchL2_coe_ae h P angularSpeed axialSpeed tau htau (W τ)] with x h1 h2 h3
     rw [h1, h2, h3]
-  have hweak := hW.weak φ hφt s hs t ht
-  simp_rw [hτ] at hweak
-  rw [IdealWeakIdentity, hpair, hpair, hweak]
+  simp_rw [hτ]
+  rw [IdealWeakIdentity, hpair, hpair]
+
+/-- For a smooth test field the integral form of the weak identity is the weak identity with
+the `L²` test pair `(φ, (u·∇)φ)`. -/
+theorem idealWeakIdentity_of_isIdealTestField (htau : 0 ≤ tau) {T : ℝ}
+    {W : ℝ → LiteralC3L2} (hW : IsIdealWeakSolution (literalVelocity
+      (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) T W)
+    {φ : Torus 3 → C3} (hφt : IsIdealTestField φ) (hφ : MemLp φ 2 volume)
+    (hadv : MemLp (literalAdvection (literalVelocity
+      (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) φ) 2 volume)
+    {s t : ℝ} (hs : s ∈ Set.Icc (-T) T) (ht : t ∈ Set.Icc (-T) T) :
+    IdealWeakIdentity (literalVelocity
+      (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) W s t
+      (hφ.toLp φ) (hadv.toLp _) :=
+  (idealWeakIdentity_toLp_iff h P angularSpeed axialSpeed tau htau W hφ hadv s t).2
+    (hW.weak φ hφt s hs t ht)
 
 /-- **The weak identity for Lipschitz test fields.**  If `W` is a weak solution on `[−T, T]` and
 the lift of `φ` is Lipschitz and differentiable everywhere, then `W` satisfies the weak identity

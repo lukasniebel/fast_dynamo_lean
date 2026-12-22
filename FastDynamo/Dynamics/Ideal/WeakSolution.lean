@@ -51,20 +51,6 @@ open scoped Topology Interval
 
 /-! ## Generic facts on the literal torus -/
 
-/-- A function on the torus whose lift is continuous is bounded. -/
-theorem exists_norm_le_of_continuous_lift {F : Type*} [NormedAddCommGroup F]
-    {f : Torus 3 → F} (hf : Continuous fun a : R3 ↦ f (literalTorusPoint a)) :
-    ∃ C, ∀ x : Torus 3, ‖f x‖ ≤ C := by
-  obtain ⟨C, hC⟩ := exists_bound_comp_literalIocRepresentative hf
-  exact ⟨C, fun x ↦ by simpa using hC x⟩
-
-/-- A function on the torus whose lift is continuous is measurable. -/
-theorem measurable_of_continuous_lift {F : Type*} [TopologicalSpace F] [MeasurableSpace F]
-    [BorelSpace F] {f : Torus 3 → F}
-    (hf : Continuous fun a : R3 ↦ f (literalTorusPoint a)) : Measurable f := by
-  have := hf.measurable.comp measurable_literalIocRepresentative
-  simpa [Function.comp_def] using this
-
 /-- The complexification `r3Complexify` of real endomorphisms of `ℝ³`, as a continuous
 `ℝ`-linear map. -/
 def r3ComplexifyCLM : (R3 →L[ℝ] R3) →L[ℝ] (C3 →L[ℂ] C3) :=
@@ -250,19 +236,20 @@ theorem hasDerivAt_integral_inner_idealTransport (htau : 0 ≤ tau) {φ : Torus 
   have hCa0 : 0 ≤ Ca := (norm_nonneg _).trans (hCa 0)
   have hL0 := globalVelocityLipschitzBound_nonneg h P angularSpeed axialSpeed tau htau
   set L := globalVelocityLipschitzBound h P angularSpeed axialSpeed tau
-  set K := flowComplexDerivativeBound h P angularSpeed axialSpeed tau (|t₀| + 1) with hK
-  have hK0 : 0 ≤ K := flowComplexDerivativeBound_nonneg h P angularSpeed axialSpeed tau htau _
+  set K := flowDerivativeBound h P angularSpeed axialSpeed tau (|t₀| + 1) with hK
+  have hK0 : 0 ≤ K := flowDerivativeBound_nonneg h P angularSpeed axialSpeed tau htau _
   have hKs : ∀ s ∈ Metric.ball t₀ 1, ∀ a : Torus 3,
       ‖flowFDerivC h P angularSpeed axialSpeed tau s a‖ ≤ K := by
     intro s hs a
-    refine (norm_flowFDerivC_le h P angularSpeed axialSpeed tau htau s a).trans ?_
+    refine ((opNorm_r3Complexify_le _).trans
+      (opNorm_flowFDeriv_le h P angularSpeed axialSpeed tau htau s a)).trans ?_
     have hs' : |s| ≤ |(|t₀| + 1)| := by
       rw [Metric.mem_ball, Real.dist_eq] at hs
       have := abs_sub_abs_le_abs_sub s t₀
       rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ |t₀| + 1)]
       linarith
     have hslope := flowLipschitzSlope_nonneg h P angularSpeed axialSpeed tau htau
-    rw [hK, flowComplexDerivativeBound_eq, flowComplexDerivativeBound_eq]
+    rw [hK, flowDerivativeBound_eq, flowDerivativeBound_eq]
     nlinarith
   have hVs : ∀ s ∈ Metric.ball t₀ 1, ∀ a : Torus 3,
       ‖V s a‖ ≤ K * ‖(B : Torus 3 → C3) a‖ := fun s hs a ↦

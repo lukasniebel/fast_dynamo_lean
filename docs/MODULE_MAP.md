@@ -5,7 +5,7 @@ This is the map of the development: which Lean modules realise which section of 
 blueprint under `blueprint/` is the same map with the statements attached, one node per
 statement, and `CORRESPONDENCE.md` lists the Lean declaration of every numbered statement.
 Section numbers below are the paper's; statements and displays are cited by their LaTeX labels.
-Every one of the 411 modules under `FastDynamo/` appears below, by name.  Paths in the tables
+Every one of the 410 modules under `FastDynamo/` appears below, by name.  Paths in the tables
 are relative to `FastDynamo/`.
 
 Conventions.  `C2 = EuclideanSpace ℂ (Fin 2)`; the transverse torus is `T²` and the
@@ -254,7 +254,7 @@ The flow, `Dynamics/Flow/` and the analysis it needs, bottom up:
 | module | content |
 |---|---|
 | `Analysis/LiteralThreeTorus.lean` | the literal `Torus 3`, `literalVelocity`, the transport `toLiteralC3L2` from the product model, the complexification `complexifyLiteralR3L2` on `Torus 3` and its compatibility with the transport |
-| `Analysis/LiteralTorusRepresentative.lean` | the measurable `(0,1]³` section of `ℝ³ → T³` |
+| `Analysis/LiteralTorusRepresentative.lean` | the measurable `(0,1]³` section of `ℝ³ → T³`; functions with continuous lift are bounded and measurable |
 | `Dynamics/Flow/RadialShear.lean` | `sup_s s·\|χ_h'(s)\|` and the axial profile bound — the two shear constants |
 | `Dynamics/Flow/CellProfiles.lean` | `ω_n(r) = Ω χ_h(r/ℓ_n)`, `g_n(r) = ℓ_n U χ_h(r/ℓ_n) + a_n ϑ(r/R_n)` of `eq:particle-cell-profiles` and their gradients |
 | `Dynamics/Flow/CellFlowMap.lean` | the single-cell flow `(y,x₃) ↦ (p_n + R_{tω_n(r)}(y−p_n), x₃ + t g_n(r))`, invariance of the buffer disc, `det = 1`, `‖DΦ‖` |
@@ -272,7 +272,7 @@ The flow, `Dynamics/Flow/` and the analysis it needs, bottom up:
 | `Dynamics/Flow/ParticleFlowUniqueness.lean` | `existsUnique_isParticleFlow_mainLiteralVelocity` |
 | `Analysis/TorusNet.lean`, `Analysis/EntropyCriterion.lean` | the `N³`-point `1/(2N)`-net of `T³`; the power rule `coverEntropy_iterate` and the Lipschitz bound `coverEntropy_le_three_mul_log` |
 | `Dynamics/Flow/Entropy.lean` | `coverEntropy_literalFlow_eq_zero` |
-| `Dynamics/Flow/FlowDerivative.lean` | `flowFDeriv`, its complexification and the bound `24(1 + \|t\|·slope)` |
+| `Dynamics/Flow/FlowDerivative.lean` | `flowFDeriv`, its complexification, its bound `4(1 + \|t\|·slope)` and its continuity in time |
 | `Dynamics/Flow/VariationalEquation.lean` | `eq:flow-variational-equation`: `DΦ_t(a) = Id + ∫₀ᵗ (∇u)(Φ_s(a)) DΦ_s(a) ds` at every point and every time (`hasFDerivAt_literalFlowLift`, `flowDeriv_apply_eq_add_integral`) |
 | `Analysis/LiouvilleFormula.lean` | `d/dt det D = tr(A) det D` for `D' = A D` on a finite-dimensional space |
 | `Dynamics/Flow/Liouville.lean` | `det DΦ_t = 1` from Liouville's formula and `div u = 0`; the datum `fullFlowData` |
@@ -282,20 +282,22 @@ The ideal induction group, `Dynamics/Ideal/` and the analysis it needs:
 
 | module | content |
 |---|---|
-| `Analysis/LiteralThreeTorusGradient.lean`, `Dynamics/Ideal/GradientOrthogonality.lean` | `torusGradient`, integration by parts against the characters, `inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace` |
+| `Analysis/LiteralThreeTorusGradient.lean`, `Dynamics/Ideal/GradientOrthogonality.lean` | `torusGradient`, integration by parts against the characters; the distributional divergence identity for Lipschitz test functions by density (`inner_gradient_eq_zero_of_lipschitzWith`) |
+| `Analysis/LiteralL2Curve.lean` | a continuous curve in `L²` has a jointly measurable representative, and its integral is the pointwise integral of the representative |
 | `Analysis/LpCompMeasurePreserving.lean` | composition with a measure-preserving map as a continuous linear map on `Lᵖ` |
-| `Analysis/R3Assembly.lean`, `Analysis/R3BlockComplexify.lean` | maps into `ℝ³` from coordinates; block matrices and their complexification |
-| `Dynamics/Ideal/CauchyOperator.lean` | `idealTransport t` on `L²(T³;ℂ³)` from the Cauchy formula `eq:ideal-cauchy-formula`, group law, norm bounds |
-| `Dynamics/Ideal/TruncatedPlaneFlow.lean`, `Dynamics/Ideal/TruncatedFlow.lean`, `Dynamics/Ideal/TruncatedTransport.lean`, `Dynamics/Ideal/TruncatedConvergence.lean` | the flows truncated to finitely many cells (with `C^∞` lifts), their transport, and `𝒯₀^{(N)}(t)B → 𝒯₀(t)B` in `L²` |
-| `Dynamics/Ideal/SolenoidalInvariance.lean` | invariance of `L²_σ(T³)` and the corestriction `idealGroup` |
-| `Dynamics/Ideal/StrongContinuity.lean` | `t ↦ 𝒯₀(t)B` is continuous |
+| `Analysis/R3Assembly.lean`, `Analysis/R3BlockComplexify.lean` | curves in `ℝ³` from coordinates; block matrices and their complexification |
+| `Dynamics/Ideal/CauchyOperator.lean` | `idealTransport t` on `L²(T³;ℂ³)` from the Cauchy formula `eq:ideal-cauchy-formula`, group law, `‖𝒯₀(t)B‖ ≤ Lip(Φ_t)‖B‖` |
+| `Dynamics/Ideal/SolenoidalInvariance.lean` | `L²_σ(T³)` in distributional form, `∫𝒯₀(t)B·∇ψ = ∫B·∇(ψ∘Φ_t) = 0`, and the corestriction `idealGroup` |
+| `Dynamics/Ideal/FlowComposition.lean` | `B ↦ B ∘ Φ_{-t}` on `L²(T³;ℂ³)`: isometry, strongly continuous |
+| `Dynamics/Ideal/StrongContinuity.lean` | `t ↦ 𝒯₀(t)B` is continuous: `‖Φ_t − id‖ ≤ ‖u‖_∞\|t\|`, `‖DΦ_t − Id‖ ≤ e^{L\|t\|} − 1`, smooth fields, density |
 | `Dynamics/IdealWeakForm.lean` | the weak form of the ideal induction equation on `Torus 3`: `literalFDeriv`, `literalAdvection`, `literalStretch`, `IsIdealTestField`, `IsIdealWeakSolution`, `IsIdealSolutionGroup` |
 | `Dynamics/Ideal/VelocityGradient.lean` | `∇u` of the constructed velocity on `Torus 3`: the stretching operator `literalStretchL2`, `∇u` as the Fréchet derivative of the lift at every point, `div u = 0` pointwise, continuity of `∇u` along trajectories |
 | `Dynamics/Ideal/WeakSolution.lean` | the Cauchy formula `eq:ideal-cauchy-formula` solves the ideal induction equation in the weak form, for every datum in `L²(T³; ℂ³)` |
 | `Dynamics/Ideal/LipschitzTestFields.lean` | the weak identity extends from smooth test fields to Lipschitz, everywhere differentiable ones (Fourier partial sums); density of the smooth test fields in `L²` |
-| `Dynamics/Ideal/WeakSolutionUniqueness.lean` | weak solutions of the ideal induction equation in `C([−T, T]; L²)` are unique (`IsIdealWeakSolution.eq_zero`, pull-back along the flow and Grönwall), hence every solution group is `idealGroup` |
+| `Dynamics/Ideal/CharacteristicIdentity.lean` | `W(t,Φ_t(a)) = ∫₀ᵗ ∇u(Φ_s(a))W(s,Φ_s(a)) ds` for weak solutions with `W(0) = 0`, in `L²` and for almost every `a` |
+| `Dynamics/Ideal/WeakSolutionUniqueness.lean` | weak solutions of the ideal induction equation in `C([−T, T]; L²)` are unique (`IsIdealWeakSolution.eq_zero`, the characteristic identity and Grönwall), hence every solution group is `idealGroup` |
 | `Dynamics/IdealWeakFormRescaling.lean` | weak solutions and solution groups of `v` give those of `c v` under `t ↦ c t` |
-| `Dynamics/Ideal/IdealGroup.lean` | `isIdealInductionGroup_idealGroup`, the two-sided bounds and the per-datum rate at `dynamicalCL = 24(1 + slope)` |
+| `Dynamics/Ideal/IdealGroup.lean` | `isIdealInductionGroup_idealGroup`, the two-sided bounds and the per-datum rate at `flowCL = 4(1 + slope)` |
 
 `Dynamics/MainLagrangianClauses.lean` (§1 table) assembles both towers at the constructed
 velocity: `mainLagrangianClauses_literalVelocity`, then the endpoints listed there, among them

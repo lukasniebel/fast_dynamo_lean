@@ -1113,6 +1113,8 @@ release gate checks that the two agree.
 #print axioms FastDynamo.coverEntropy_iterate
 #print axioms FastDynamo.coverEntropy_le_three_mul_log
 #print axioms FastDynamo.inner_gradient_eq_zero_of_mem_literalSolenoidalSubspace
+#print axioms FastDynamo.inner_gradient_eq_zero_of_lipschitzWith
+#print axioms FastDynamo.mem_literalSolenoidalSubspace_iff_forall_integral_gradient_eq_zero
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.literalFlow
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.flowCL
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.isParticleFlow_literalFlow
@@ -1132,8 +1134,13 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.measurePreserving_literalFlow
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.flowFDeriv
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.idealTransport
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.norm_idealTransport_apply_le_of_lipschitzWith_lift
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.integral_gradient_idealTransport_eq
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.idealTransport_mem_literalSolenoidalSubspace
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.norm_flowFDeriv_sub_id_le
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.sq_norm_idealTransport_sub
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.strongly_continuous_idealTransport
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.idealGroup
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.dynamicalCL
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.isIdealInductionGroup_idealGroup
 #print axioms FastDynamo.mainLiteralFlow
 #print axioms FastDynamo.mainIdealGroup
@@ -1340,11 +1347,16 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.idealWeakIdentity_of_isIdealTestField
 #print axioms FastDynamo.IdealWeakIdentity.of_tendsto
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.weakIdentity_of_lipschitz
--- Uniqueness: a weak solution vanishing at time 0 vanishes on `[−T, T]` (the tested
--- characteristic identity and Grönwall), so the Cauchy group is the only solution group,
--- in particular at the theorem's velocity.
+-- Uniqueness: a weak solution vanishing at time 0 satisfies the characteristic identity
+-- `W(t, Φ_t a) = ∫₀ᵗ ∇u(Φ_s a) W(s, Φ_s a) ds`, hence vanishes on `[−T, T]` by Grönwall, so the
+-- Cauchy group is the only solution group, in particular at the theorem's velocity.
 #print axioms FastDynamo.eq_zero_of_le_mul_abs_intervalIntegral
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.inner_flowCompL2_eq_intervalIntegral
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.flowCompL2_neg_eq_intervalIntegral
+#print axioms FastDynamo.exists_measurable_uncurry_of_continuousOn
+#print axioms FastDynamo.intervalIntegral_literalC3L2_coe_ae
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.ae_eq_intervalIntegral_literalFlow
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.exists_characteristic_identity
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.norm_le_mul_abs_intervalIntegral
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealWeakSolution.eq_zero
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.IsIdealSolutionGroup.eq_idealGroup

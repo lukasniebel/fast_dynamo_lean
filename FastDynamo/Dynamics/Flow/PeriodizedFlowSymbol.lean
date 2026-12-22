@@ -55,17 +55,6 @@ theorem flowFDerivC_apply (t : ℝ) (x : Torus 3) (v : C3) (i : Fin 3) :
       ∑ j : Fin 3, ((D.flowFDeriv t x (EuclideanSpace.single j (1 : ℝ)) i : ℝ) : ℂ) * v j :=
   r3Complexify_apply _ v i
 
-/-- **The uniform bound on the complexified derivative flow**, the `L^∞` symbol bound.  The factor
-`6` is the coordinate count of a matrix row times the Euclidean assembly factor `2`. -/
-theorem norm_flowFDerivC_le {C t : ℝ}
-    (hA : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.flow t) y‖ ≤ C)
-    (hphi : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.shift t) y‖ + 1 ≤ C) (x : Torus 3) :
-    ‖D.flowFDerivC t x‖ ≤ 6 * (2 * C) := by
-  have hbase := D.norm_flowFDeriv_le hA hphi x
-  have hc := norm_r3Complexify_le (D.flowFDeriv t x)
-  rw [flowFDerivC]
-  linarith
-
 /-- The complexified derivative flow is measurable. -/
 theorem measurable_flowFDerivC (t : ℝ) : Measurable (D.flowFDerivC t) :=
   continuous_r3Complexify.measurable.comp (D.measurable_flowFDeriv t)
@@ -294,16 +283,6 @@ theorem transport_neg_transport {t : ℝ}
   rw [hzero, D.transport_zero] at hgroup
   have happ := congrArg (fun f : LiteralC3L2 →L[ℂ] LiteralC3L2 ↦ f B) hgroup
   exact happ.symm
-
-/-- **The per-datum lower bound**: `‖B‖₂ = ‖𝒯₀(-t)𝒯₀(t)B‖₂ ≤ C ‖𝒯₀(t)B‖₂`. -/
-theorem norm_le_mul_norm_transport {C t : ℝ} (hC : 0 ≤ C)
-    (ht : MemLp (D.symbol t) ∞ (volume : Measure (Torus 3)))
-    (hneg : MemLp (D.symbol (-t)) ∞ (volume : Measure (Torus 3)))
-    (h : ∀ x : Torus 3, ‖D.symbol (-t) x‖ ≤ C) (B : LiteralC3L2) :
-    ‖B‖ ≤ C * ‖D.transport t B‖ := by
-  calc ‖B‖ = ‖D.transport (-t) (D.transport t B)‖ := by
-        rw [D.transport_neg_transport ht hneg B]
-    _ ≤ C * ‖D.transport t B‖ := D.norm_transport_apply_le hC h _
 
 end PeriodizedPlaneFlowData
 

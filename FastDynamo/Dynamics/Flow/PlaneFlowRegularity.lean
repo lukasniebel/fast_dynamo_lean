@@ -553,14 +553,6 @@ theorem planePeriodizedAxialShift_planePeriodizedTransverseFlow_add (s t : ℝ) 
     planePeriodizedAxialShift_eq h P axialSpeed tau (s + t) x,
     planeAxialShift_planeTransverseFlow_add]
 
-/-- The periodised flow at `-t` undoes the periodised flow at `t`. -/
-@[simp] theorem planePeriodizedTransverseFlow_neg_planePeriodizedTransverseFlow
-    (t : ℝ) (x : ℝ × ℝ) :
-    planePeriodizedTransverseFlow h P angularSpeed (-t)
-      (planePeriodizedTransverseFlow h P angularSpeed t x) = x := by
-  rw [planePeriodizedTransverseFlow_planePeriodizedTransverseFlow, neg_add_cancel,
-    planePeriodizedTransverseFlow_zero]
-
 end ScaleFamily.TorusCellPlacement
 
 end
