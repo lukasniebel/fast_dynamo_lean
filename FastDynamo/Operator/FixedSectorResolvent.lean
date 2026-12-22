@@ -6,9 +6,10 @@ public import FastDynamo.Operator.FixedSectorBasic
 /-!
 # A Neumann construction of a fixed-sector resolvent
 
-This module isolates the last perturbative step in the formalisation's
-large-real-part resolvent construction for Paper Lemma 5.1 (`lem:torus-sector-basic`); the
-paper instead obtains a resolvent point from Fredholm index zero and injectivity by coercivity.
+This module isolates the last perturbative step in the large-real-part resolvent construction for
+the three-component reduced induction operator, which the discrete-time part uses.  The
+two-component operator of Paper Lemma 5.1 (`lem:torus-sector-basic`) is treated in
+`FastDynamo/Operator/HorizontalSectorBasic.lean`.
 The reduced induction pencil is written exactly as
 
 `diffusion pencil - lower-order part`.
@@ -153,31 +154,6 @@ theorem boundedPerturbedInverse_left_inv
     (boundedPerturbedInverse_right_inv P B T₀ hright hunit)
   simpa only [ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.id_apply] using hright'
-
-/--
-Fibre-blind Neumann step.  If the pencil of `A` at `z` splits exactly as `P - B`, with `P`
-inverted two-sidedly by `T₀` and `‖B ∘ T₀‖ < 1`, then `A` has a resolvent at `z`.
-
-This is the velocity-free core of the fixed-sector resolvent construction: it is generic in the
-ambient and domain spaces, so the three-component
-`reducedInductionHasResolventOnSingletonOfDiffusionInverse` below and the two-component
-horizontal torus operator of the paper are both instances of it.
--/
-def hasResolventOnSingletonOfPencilSplitting
-    (A : DomainOperator X D) (z : ℂ) (P B : D →L[ℂ] X)
-    (hsplit : A.pencil z = P - B)
-    (T₀ : X →L[ℂ] D)
-    (hleft : T₀.comp P = ContinuousLinearMap.id ℂ D)
-    (hright : P.comp T₀ = ContinuousLinearMap.id ℂ X)
-    (hsmall : ‖B.comp T₀‖ < 1) :
-    HasResolventOn A {z} := by
-  have hunit : IsUnit (boundedPerturbationCorrection B T₀) :=
-    isUnit_boundedPerturbationCorrection_of_norm_lt_one B T₀ hsmall
-  refine A.hasResolventOnSingleton z (boundedPerturbedInverse B T₀) ?_ ?_
-  · rw [hsplit]
-    exact boundedPerturbedInverse_left_inv P B T₀ hleft hright hunit
-  · rw [hsplit]
-    exact boundedPerturbedInverse_right_inv P B T₀ hright hunit
 
 end DomainOperator
 

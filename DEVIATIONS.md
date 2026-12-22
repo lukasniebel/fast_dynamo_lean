@@ -1033,18 +1033,6 @@ then weakens to the common constant `dynamicalCL`. \
 
 #### Statements
 
-**C5.1. Lemma 5.1 without `div⊥ w⊥ = 0`.**  (`lem:torus-sector-basic`) \
-**Paper:** for `w ∈ W^{1,∞}(T²;ℝ³)` with `div⊥ w⊥ = 0`: `A_{ε,K}[w]` is closed, has non-empty
-resolvent set, graph norm equivalent to the `H²` norm, compact resolvent, and `z − A` is
-Fredholm of index zero `H² → L²` for every `z`. \
-**Lean:** `horizontalInductionOperator_basic u ε K hε : HorizontalTorusSectorBasic u ε K`
-(`FastDynamo/Operator/HorizontalSectorBasic.lean`) for an arbitrary `u : TransverseRealW1Inf`, with
-no divergence hypothesis.  The graph-norm clause is bundled one way, `‖b‖_{H²} ≤ ‖(z−A)⁻¹‖(|z|‖b‖ +
-‖Ab‖)` at every resolvent point (the converse is continuity of the embedding and of the action);
-compactness is stated for every available resolvent; index zero for every `z`
-(`isFredholm_horizontalInductionPencil`, `index_horizontalInductionPencil_eq_zero`). \
-**Effect:** **stronger** (no divergence hypothesis).
-
 **C5.2. Lemma 5.2.**  (`lem:exact-renormalization`, `eq:scaling`) \
 **Paper:** `U_n⁻¹A^{(n)}_{ε,n}U_n = 𝓛_{δ_n} − iτ` as operators with domain `H²`, with
 `K_nℓ_n = 1`. \
@@ -1055,22 +1043,6 @@ of the pencil (`exactScalingC2_selectedOperator_pencil_conjugated`,
 `FastDynamo/Reduction/ExactScalingC2.lean`), not an equality of `DomainOperator`s.  The
 eigenpair correspondence `exactScalingC2_eigenpair_iff` is added. \
 **Effect:** **different form**, more general (A9), with an extra clause.
-
-#### Arguments
-
-**C5.3. Route of Lemma 5.1.**  (proof of `lem:torus-sector-basic`) \
-**Paper:** `z − A` differs from the isomorphism `id − εΔ⊥ : H² → L²` by an `H¹ → L²`-bounded,
-hence compact, operator, so index zero; injectivity of `z₀ − A` for real
-`z₀ > ‖∇⊥w⊥‖_∞` by a coercivity estimate that uses `div⊥ w⊥ = 0` and real `w₃`;
-surjectivity from index zero; bounded inverse theorem; compact embedding. \
-**Lean:** a resolvent point from a Neumann series along the real ray around the exact
-Fourier-diagonal inverse of the diffusion part (the lower-order terms composed with it decay
-like `σ^{−1/2}` and `σ^{−1}`; `FastDynamo/Operator/HorizontalSectorBasic.lean`,
-`FastDynamo/Operator/FixedSectorLowerOrderDecay.lean`); index zero at
-every `z` from the compact-base-point factorisation `z − A = [1 + (z−z₀)(z₀−A)⁻¹](z₀−A)` on the
-ambient `L²` (`FastDynamo/Operator/CompactBaseFredholm.lean`).  Neither coercivity nor
-`div⊥ w⊥ = 0` is used. \
-**Effect:** **different route**, giving C5.1.
 
 ### §6 — The background resolvent
 

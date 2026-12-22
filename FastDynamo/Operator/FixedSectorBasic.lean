@@ -1,8 +1,8 @@
 module
 
+public import FastDynamo.Operator.DiagonalCompact
 public import FastDynamo.Operator.FixedSector
 public import FastDynamo.Operator.ResolventPropagation
-public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 
 /-!
 # Basic closed-graph and compact-resolvent facts for a fixed torus sector
@@ -16,13 +16,13 @@ pencil `z - A` has three immediate consequences:
 * if the domain embedding `D -> X` is compact, every available state
   resolvent is compact.
 
-These statements apply to every operator whose domain is the transverse
-Fourier-graph `H²`.  The remaining analytic input in Lemma 5.1 is the construction of one such
-inverse.  For the horizontal operator it is built by a Neumann series along the real ray
-(`FastDynamo/Operator/HorizontalSectorBasic.lean`); the paper instead obtains it from Fredholm
-index zero and injectivity by coercivity (proof of `lem:torus-sector-basic`).
-The transverse `H^2 -> L^2` Rellich embedding is proved below by explicit
-finite-frequency approximation.
+For the horizontal operator the inverse comes from Fredholm index zero and coercivity
+(`FastDynamo/Operator/HorizontalSectorBasic.lean`).
+
+The module also proves the Rellich theorem on the transverse torus: the embedding
+`H²(T²) ↪ L²(T²)` and the first derivatives `∂_j : H²(T²) → L²(T²)` are compact, that is,
+`H²(T²) ↪ H¹(T²)` is compact.  On the Fourier side both maps are diagonal with a multiplier
+tending to zero (`FastDynamo/Operator/DiagonalCompact.lean`).
 -/
 
 @[expose] public section
@@ -268,20 +268,19 @@ lemma transverseH2InverseWeight_czero :
   have hmul := mul_lt_mul_of_pos_left hweight hδ
   simpa [hδ.ne'] using hmul
 
+/-- The inverse `H²` weight has norm at most one. -/
+lemma norm_transverseH2InverseWeight_le (n : TransverseFrequency) :
+    ‖(transverseH2Weight n : ℂ)⁻¹‖ ≤ 1 := by
+  rw [norm_inv, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos (transverseH2Weight_pos n)]
+  exact (inv_le_one₀ (transverseH2Weight_pos n)).2 (one_le_transverseH2Weight n)
+
 /-- The scalar diagonal which divides Fourier coefficients by the
 inhomogeneous `H²` weight. -/
 def transverseH2InverseWeightCoeffMap :
     TransverseScalarFourierL2 →L[ℂ] TransverseScalarFourierL2 :=
-  lp.mapCLM 2
-    (fun n ↦ (ContinuousLinearMap.lsmul ℂ ℂ)
-      (transverseH2Weight n : ℂ)⁻¹)
-    zero_le_one
-    (fun n ↦ (ContinuousLinearMap.opNorm_lsmul_apply_le
-      (E := ℂ) (transverseH2Weight n : ℂ)⁻¹).trans (by
-        rw [norm_inv, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_pos (transverseH2Weight_pos n)]
-        exact (inv_le_one₀ (transverseH2Weight_pos n)).2
-          (one_le_transverseH2Weight n)))
+  lpDiagonal (fun n ↦ (transverseH2Weight n : ℂ)⁻¹) 1 zero_le_one
+    norm_transverseH2InverseWeight_le
 
 /-- The inverse-weight diagonal divides the `n`-th Fourier coefficient by `transverseH2Weight n`. -/
 @[simp] theorem transverseH2InverseWeightCoeffMap_apply
@@ -290,138 +289,11 @@ def transverseH2InverseWeightCoeffMap :
       (transverseH2Weight n : ℂ)⁻¹ * a n :=
   rfl
 
-/-- Finite-frequency truncation of the inverse-weight diagonal. -/
-def transverseH2InverseWeightFiniteCoeffMap
-    (s : Finset TransverseFrequency) :
-    TransverseScalarFourierL2 →L[ℂ] TransverseScalarFourierL2 :=
-  ∑ n ∈ s,
-    (lp.singleContinuousLinearMap ℂ
-      (fun _ : TransverseFrequency ↦ ℂ) 2 n).comp
-        (((ContinuousLinearMap.lsmul ℂ ℂ)
-          (transverseH2Weight n : ℂ)⁻¹).comp
-            (lp.evalCLM ℂ (fun _ : TransverseFrequency ↦ ℂ) 2 n))
-
-/--
-The truncated inverse-weight diagonal divides by the weight on the finite frequency set `s` and
-returns zero off it.
--/
-@[simp] theorem transverseH2InverseWeightFiniteCoeffMap_apply
-    (s : Finset TransverseFrequency) (a : TransverseScalarFourierL2)
-    (n : TransverseFrequency) :
-    transverseH2InverseWeightFiniteCoeffMap s a n =
-      if n ∈ s then (transverseH2Weight n : ℂ)⁻¹ * a n else 0 := by
-  classical
-  simp only [transverseH2InverseWeightFiniteCoeffMap, sum_apply,
-    ContinuousLinearMap.comp_apply,
-    lp.singleContinuousLinearMap_apply,
-    ContinuousLinearMap.lsmul_apply, smul_eq_mul]
-  change ((∑ i ∈ s, lp.single 2 i
-    ((transverseH2Weight i : ℂ)⁻¹ * a i)) :
-      TransverseScalarFourierL2) n = _
-  rw [show ((∑ i ∈ s, lp.single 2 i
-      ((transverseH2Weight i : ℂ)⁻¹ * a i)) :
-        TransverseScalarFourierL2) n =
-      ∑ i ∈ s, (lp.single 2 i
-        ((transverseH2Weight i : ℂ)⁻¹ * a i)) n by
-    simpa only [Finset.sum_apply] using congrFun (lp.coeFn_sum
-      (fun i ↦ lp.single 2 i
-        ((transverseH2Weight i : ℂ)⁻¹ * a i)) s) n]
-  by_cases hn : n ∈ s
-  · rw [ite_eq_left hn, Finset.sum_eq_single n]
-    · exact lp.single_apply_self 2 n _
-    · intro i hi hin
-      have hni : n ≠ i := Ne.symm hin
-      exact lp.single_apply_ne 2 i _ hni
-    · exact fun h ↦ (h hn).elim
-  · rw [ite_eq_right hn]
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hni : n ≠ i := by
-      intro h
-      apply hn
-      simpa [h] using hi
-    exact lp.single_apply_ne 2 i _ hni
-
-/--
-Each finite truncation of the inverse-weight diagonal is compact, being a finite sum of
-rank-one maps.
--/
-lemma isCompactOperator_transverseH2InverseWeightFiniteCoeffMap
-    (s : Finset TransverseFrequency) :
-    IsCompactOperator (transverseH2InverseWeightFiniteCoeffMap s) := by
-  classical
-  unfold transverseH2InverseWeightFiniteCoeffMap
-  induction s using Finset.induction_on with
-  | empty =>
-      simpa using (isCompactOperator_zero :
-        IsCompactOperator
-          (0 : TransverseScalarFourierL2 → TransverseScalarFourierL2))
-  | @insert n s hn ih =>
-      rw [Finset.sum_insert hn]
-      have hscalar : IsCompactOperator
-          (((ContinuousLinearMap.lsmul ℂ ℂ)
-            (transverseH2Weight n : ℂ)⁻¹).comp
-              (lp.evalCLM ℂ
-                (fun _ : TransverseFrequency ↦ ℂ) 2 n)) :=
-        isCompactOperator_of_locallyCompactSpace_dom _
-      exact (hscalar.clm_comp
-        (lp.singleContinuousLinearMap ℂ
-          (fun _ : TransverseFrequency ↦ ℂ) 2 n)).add ih
-
 /-- Division by the inhomogeneous order-two weight is compact on scalar
 `ℓ²` Fourier coefficients. -/
 theorem isCompactOperator_transverseH2InverseWeightCoeffMap :
-    IsCompactOperator transverseH2InverseWeightCoeffMap := by
-  apply (isClosed_setOfPred_isCompactOperator :
-    IsClosed {T : TransverseScalarFourierL2 →L[ℂ]
-      TransverseScalarFourierL2 | IsCompactOperator T}).closure_subset
-  rw [Metric.mem_closure_iff]
-  intro ε hε
-  obtain ⟨s, hs⟩ := transverseH2InverseWeight_czero (ε / 2) (by linarith)
-  let c : TransverseFrequency → ℂ := fun n ↦
-    if n ∈ s then 0 else (transverseH2Weight n : ℂ)⁻¹
-  have hc : ∀ n, ‖c n‖ ≤ ε / 2 := by
-    intro n
-    by_cases hn : n ∈ s
-    · have hhalf : 0 ≤ ε / 2 := by linarith
-      simpa [c, hn] using hhalf
-    · simp only [c, ite_eq_right hn]
-      exact (hs n hn).le
-  let tail : TransverseScalarFourierL2 →L[ℂ]
-      TransverseScalarFourierL2 :=
-    lp.mapCLM 2
-      (fun n ↦ (ContinuousLinearMap.lsmul ℂ ℂ) (c n))
-      (by linarith)
-      (fun n ↦ (ContinuousLinearMap.opNorm_lsmul_apply_le
-        (E := ℂ) (c n)).trans (hc n))
-  have htail : ‖tail‖ ≤ ε / 2 :=
-    lp.norm_mapCLM_le 2
-      (fun n ↦ (ContinuousLinearMap.lsmul ℂ ℂ) (c n))
-      (by linarith)
-      (fun n ↦ (ContinuousLinearMap.opNorm_lsmul_apply_le
-        (E := ℂ) (c n)).trans (hc n))
-  have heq : transverseH2InverseWeightFiniteCoeffMap s -
-      transverseH2InverseWeightCoeffMap = -tail := by
-    apply ContinuousLinearMap.ext
-    intro a
-    apply lp.ext
-    funext n
-    by_cases hn : n ∈ s <;>
-      simp [transverseH2InverseWeightFiniteCoeffMap_apply,
-        transverseH2InverseWeightCoeffMap_apply, tail, c, hn]
-  have heq' : transverseH2InverseWeightCoeffMap -
-      transverseH2InverseWeightFiniteCoeffMap s = tail := by
-    calc
-      transverseH2InverseWeightCoeffMap -
-          transverseH2InverseWeightFiniteCoeffMap s =
-          -(transverseH2InverseWeightFiniteCoeffMap s -
-            transverseH2InverseWeightCoeffMap) := by abel
-      _ = -(-tail) := by rw [heq]
-      _ = tail := neg_neg _
-  refine ⟨transverseH2InverseWeightFiniteCoeffMap s,
-    isCompactOperator_transverseH2InverseWeightFiniteCoeffMap s, ?_⟩
-  simpa only [dist_eq_norm, heq'] using
-    htail.trans_lt (show ε / 2 < ε by linarith)
+    IsCompactOperator transverseH2InverseWeightCoeffMap :=
+  isCompactOperator_lpDiagonal _ _ _ _ transverseH2InverseWeight_czero
 
 /-- Scalar synthesis after division by the order-two weight. -/
 def transverseH2InverseWeightSynthesis :
@@ -467,35 +339,32 @@ theorem transverseCoeffCLM_transverseH2InverseWeightVecSynthesis
     transverseH2InverseWeightCoeffMap_apply]
 
 /--
-The coordinatewise inverse-weight synthesis into vector-valued `L²` is compact, being a finite
-sum of compositions of the compact scalar version.  The induction is over the fibre index set,
-so the statement is uniform in `ι`.
+A coordinatewise coefficient-to-`L²` map is compact as soon as its scalar map is, being a finite
+sum of compositions of the scalar map with coordinate projections and injections.
 -/
-lemma isCompactOperator_transverseH2InverseWeightVecSynthesis
-    (ι : Type*) [Fintype ι] [DecidableEq ι] :
-    IsCompactOperator (transverseH2InverseWeightVecSynthesis ι) := by
-  have hEq : transverseH2InverseWeightVecSynthesis ι =
-      ∑ i : ι,
-        (scalarToVecCoordL2 i).comp
-          (transverseH2InverseWeightSynthesis.comp
-            (PiLp.proj 2
-              (fun _ : ι ↦ TransverseScalarFourierL2) i)) := by
+lemma isCompactOperator_mapWeightedTransverseCoords
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : TransverseScalarFourierL2 →L[ℂ] TransverseScalarL2} (hT : IsCompactOperator T) :
+    IsCompactOperator (transverseVecOfCoordsL2.comp
+      (mapWeightedTransverseCoords (ι := ι) T)) := by
+  have hEq : transverseVecOfCoordsL2.comp (mapWeightedTransverseCoords (ι := ι) T) =
+      ∑ i : ι, (scalarToVecCoordL2 i).comp
+        (T.comp (PiLp.proj 2 (fun _ : ι ↦ TransverseScalarFourierL2) i)) := by
     apply ContinuousLinearMap.ext
     intro a
-    simp [transverseH2InverseWeightVecSynthesis,
-      transverseVecOfCoordsL2]
+    simp [transverseVecOfCoordsL2]
   rw [hEq]
-  induction (Finset.univ : Finset ι) using Finset.induction_on with
-  | empty =>
-      simpa using (isCompactOperator_zero :
-        IsCompactOperator
-          (0 : WeightedTransverseCoeffs ι → TransverseVecL2 ι))
-  | @insert i s hi ih =>
-      rw [Finset.sum_insert hi]
-      exact ((isCompactOperator_transverseH2InverseWeightSynthesis.comp_clm
-        (PiLp.proj 2
-          (fun _ : ι ↦ TransverseScalarFourierL2) i)).clm_comp
-            (scalarToVecCoordL2 i)).add ih
+  exact isCompactOperator_finsetSum _ _ fun i ↦
+    (hT.comp_clm (PiLp.proj 2 (fun _ : ι ↦ TransverseScalarFourierL2) i)).clm_comp
+      (scalarToVecCoordL2 i)
+
+/-- The coordinatewise inverse-weight synthesis into vector-valued `L²` is compact, uniformly in
+the fibre index `ι`. -/
+lemma isCompactOperator_transverseH2InverseWeightVecSynthesis
+    (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    IsCompactOperator (transverseH2InverseWeightVecSynthesis ι) :=
+  isCompactOperator_mapWeightedTransverseCoords
+    isCompactOperator_transverseH2InverseWeightSynthesis
 
 /-- Fourier-series proof of the Rellich input needed in Lemma 5.1: the
 closed Fourier-graph realization of periodic `H²(T²; ℂ^ι)` embeds compactly
@@ -520,39 +389,56 @@ theorem isCompactOperator_transverseVecH2Embedding
   exact (isCompactOperator_transverseH2InverseWeightVecSynthesis ι).comp_clm
     transverseH2WeightedCoeffs
 
-/-! ## Fibre-generic form of the functional-analytic clauses of Lemma 5.1
+/-- The derivative multiplier relative to the `H²` weight is bounded by the square root of the
+inverse weight: `|2πn_j| ≤ (1 + 4π²|n|²)^{1/2}`. -/
+lemma norm_transverseDerivFourierMultiplier_sq_le (j : Fin 2) (n : TransverseFrequency) :
+    ‖transverseDerivFourierMultiplier j n‖ ^ 2 ≤ ‖(transverseH2Weight n : ℂ)⁻¹‖ := by
+  have hw := transverseH2Weight_pos n
+  have hsq : (2 * Real.pi * (n j : ℝ)) ^ 2 ≤ transverseH2Weight n := by
+    have hj : (n j : ℝ) ^ 2 ≤ ∑ i, (n i : ℝ) ^ 2 :=
+      Finset.single_le_sum (fun i _ ↦ sq_nonneg (n i : ℝ)) (Finset.mem_univ j)
+    have hmul := mul_le_mul_of_nonneg_left hj (sq_nonneg (2 * Real.pi))
+    unfold transverseH2Weight transverseFrequencyEnergy
+    nlinarith [hmul]
+  have hnum : ‖(2 * Real.pi * Complex.I * (n j : ℂ))‖ ^ 2 = (2 * Real.pi * (n j : ℝ)) ^ 2 := by
+    rw [show (2 * Real.pi * Complex.I * (n j : ℂ)) =
+      ((2 * Real.pi * (n j : ℝ) : ℝ) : ℂ) * Complex.I by push_cast; ring, norm_mul,
+      Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  rw [transverseDerivFourierMultiplier, norm_div, div_pow, hnum, norm_inv, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos hw, div_le_iff₀ (by positivity)]
+  calc (2 * Real.pi * (n j : ℝ)) ^ 2 ≤ transverseH2Weight n := hsq
+    _ = (transverseH2Weight n)⁻¹ * transverseH2Weight n ^ 2 := by field_simp
 
-The three clauses of Lemma 5.1 (`lem:torus-sector-basic`) that do not mention the
-velocity — closed graph, graph norm equivalent to the `H²` norm, and compact resolvent — hold
-for *any* domain operator whose bundled domain is the transverse Fourier-graph `H²` of a finite
-fibre `ℂ^ι` and whose domain embedding is the graph inclusion.  The two-component
-horizontal operator of the paper is an instance.
--/
+/-- The derivative multiplier relative to the `H²` weight tends to zero off finite frequency
+sets. -/
+lemma transverseDerivFourierMultiplier_czero (j : Fin 2) :
+    ∀ δ : ℝ, 0 < δ → ∃ s : Finset TransverseFrequency,
+      ∀ n ∉ s, ‖transverseDerivFourierMultiplier j n‖ < δ := by
+  intro δ hδ
+  obtain ⟨s, hs⟩ := transverseH2InverseWeight_czero (δ ^ 2) (by positivity)
+  exact ⟨s, fun n hn ↦ lt_of_pow_lt_pow_left₀ 2 hδ.le
+    ((norm_transverseDerivFourierMultiplier_sq_le j n).trans_lt (hs n hn))⟩
+
+/-- First derivatives `∂_j : H²(T²; ℂ^ι) → L²(T²; ℂ^ι)` are compact.  Together with
+`isCompactOperator_transverseVecH2Embedding` this is the compactness of the embedding
+`H²(T²) ↪ H¹(T²)` used in the proof of Lemma 5.1. -/
+theorem isCompactOperator_transverseVecDerivFromH2
+    (ι : Type*) [Fintype ι] [DecidableEq ι] (j : Fin 2) :
+    IsCompactOperator (transverseVecDerivFromH2 ι j) := by
+  have hdiag : IsCompactOperator (transverseDerivCoeffMap j) :=
+    isCompactOperator_lpDiagonal _ _ zero_le_one (norm_transverseDerivFourierMultiplier_le_one j)
+      (transverseDerivFourierMultiplier_czero j)
+  exact (isCompactOperator_mapWeightedTransverseCoords
+    (hdiag.clm_comp transverseScalarFourierSynthesis)).comp_clm transverseH2WeightedCoeffs
+
+/-! ## Compact resolvents -/
 
 section FibreGeneric
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-omit [DecidableEq ι] in
-/-- A bounded resolvent at one point already closes the ambient graph. -/
-theorem transverseGraphOperator_isClosedGraph_of_hasResolventOn
-    (A : DomainOperator (TransverseVecL2 ι) (TransverseVecH2 ι))
-    {S : Set ℂ} (h : HasResolventOn A S) (z : ℂ) (hz : z ∈ S) :
-    A.IsClosedGraph :=
-  DomainOperator.isClosedGraph_of_leftInverse A z (h.inv z) (h.left_inv z hz)
-
-omit [DecidableEq ι] in
-/-- A bounded resolvent at one point makes the Fourier-graph `H²` norm dominated by the
-ordinary graph norm `‖z‖‖b‖ + ‖A b‖`. -/
-theorem norm_transverseVecH2_le_graph_of_hasResolventOn
-    (A : DomainOperator (TransverseVecL2 ι) (TransverseVecH2 ι))
-    {S : Set ℂ} (h : HasResolventOn A S) (z : ℂ) (hz : z ∈ S)
-    (b : TransverseVecH2 ι) :
-    ‖b‖ ≤ ‖h.inv z‖ * (‖z‖ * ‖A.embedding b‖ + ‖A.op b‖) :=
-  DomainOperator.norm_domain_le_of_leftInverse A z (h.inv z) (h.left_inv z hz) b
-
-/-- Every available state resolvent of such an operator is compact on transverse `L²`,
-by the Rellich embedding `isCompactOperator_transverseVecH2Embedding`. -/
+/-- Every available state resolvent of an operator with domain `H²(T²; ℂ^ι)` is compact on
+`L²(T²; ℂ^ι)`, by the Rellich embedding `isCompactOperator_transverseVecH2Embedding`. -/
 theorem isCompactOperator_transverseGraphOperator_stateResolvent
     (A : DomainOperator (TransverseVecL2 ι) (TransverseVecH2 ι))
     (hemb : A.embedding = transverseH2Embedding)

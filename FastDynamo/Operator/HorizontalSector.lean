@@ -335,6 +335,48 @@ theorem horizontalInductionAction_apply
     transverseVecDiffusion, horizontalInductionTransport,
     horizontalInductionAxialTransport, horizontalInductionStretching]
 
+/--
+The pencil `z - A_{ε,K}` written as five terms: the zeroth-order multiplier `z + ε(2πK)²`, the
+diffusion `ε(-Δ_⊥)`, the transport `u_⊥·∇_⊥`, the axial multiplier `+2πiK u₃` and the
+stretching `-(h·∇_⊥)u_⊥`.
+-/
+theorem horizontalInductionPencil_apply_eq
+    (u : TransverseRealW1Inf) (ε : ℝ) (K : ℤ) (z : ℂ) (h : TransverseC2H2) :
+    (horizontalInductionOperator u ε K).pencil z h =
+      ((z + ((ε * (2 * Real.pi * (K : ℝ)) ^ 2 : ℝ) : ℂ)) • transverseH2Embedding h +
+          (ε : ℂ) • (-transverseVecLaplacianFromH2 (Fin 2) h) +
+          horizontalInductionTransport u h +
+          (((2 * Real.pi * (K : ℝ) : ℝ) : ℂ) * Complex.I) •
+            scalarVectorMulTransverseC2
+              (transverseW1InfComplexValueCoordLInf 2 u)
+              (transverseH2Embedding h)) -
+        horizontalInductionStretching u h := by
+  have hop : (horizontalInductionOperator u ε K).pencil z h =
+      z • transverseH2Embedding h - horizontalInductionAction u ε K h := rfl
+  have hax : axialMultiplier K = (((2 * Real.pi * (K : ℝ) : ℝ)) : ℂ) * Complex.I := by
+    rw [axialMultiplier]
+    push_cast
+    ring
+  have hc : ((ε * (2 * Real.pi * (K : ℝ)) ^ 2 : ℝ) : ℂ) =
+      (ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2 := by
+    push_cast
+    ring
+  rw [hop, horizontalInductionAction]
+  simp only [add_apply, sub_apply, smul_apply, horizontalInductionDiffusion_apply,
+    horizontalInductionAxialTransport_apply]
+  rw [hax, hc]
+  have e1 : (ε : ℂ) • (transverseVecLaplacianFromH2 (Fin 2) h -
+      (2 * Real.pi * K : ℂ) ^ 2 • transverseH2Embedding h) =
+      -((ε : ℂ) • (-transverseVecLaplacianFromH2 (Fin 2) h)) -
+        ((ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2) • transverseH2Embedding h := by
+    rw [smul_sub, smul_smul, smul_neg, neg_neg]
+  have e2 : (z + (ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2) • transverseH2Embedding h =
+      z • transverseH2Embedding h +
+        ((ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2) • transverseH2Embedding h :=
+    add_smul _ _ _
+  rw [e1, e2]
+  abel
+
 /-! ## The block relation: `A₂` is the quotient of `A₃`
 
 Write `ℂ³ = ℂ²_⊥ ⊕ ℂ₃`, `π⊥ : ℂ³ → ℂ²`.  In block form with respect to that splitting the

@@ -590,37 +590,6 @@ private theorem tendsto_derivative_inverse_bound_zero
       Filter.atTop (nhds 0) :=
   tendsto_vecDerivative_inverse_bound_zero (Fin 3) ε hε
 
-/-- The physical `L²` norm of the diffusion inverse tends to zero along the exponential ray,
-at every fibre.  This is the fibre-blind half of the lower-order decay estimates: every
-zeroth-order coefficient term of a torus sector operator is dominated by it. -/
-theorem tendsto_norm_transverseH2Embedding_comp_transverseVecDiffusionInverseRay_zero
-    (ι : Type*) [Fintype ι] [DecidableEq ι] (ε : ℝ) (K : ℤ) (hε : 0 < ε) :
-    Filter.Tendsto
-      (fun t : ℝ ↦ ‖transverseH2Embedding.comp
-        (transverseVecDiffusionInverseRay ι ε K hε t)‖)
-      Filter.atTop (nhds 0) := by
-  apply squeeze_zero'
-  · exact Filter.Eventually.of_forall fun t ↦ norm_nonneg _
-  · filter_upwards with t
-    exact norm_transverseH2Embedding_comp_transverseVecDiffusionInverse_le
-      ε (Real.exp t) K hε (Real.exp_pos t)
-  · exact tendsto_vecPhysical_inverse_bound_zero ι
-
-/-- One transverse derivative of the diffusion inverse tends to zero along the exponential ray,
-at every fibre.  This is the fibre-blind half of the first-order decay estimate. -/
-theorem tendsto_norm_transverseVecDerivFromH2_comp_transverseVecDiffusionInverseRay_zero
-    (ι : Type*) [Fintype ι] [DecidableEq ι] (j : Fin 2) (ε : ℝ) (K : ℤ) (hε : 0 < ε) :
-    Filter.Tendsto
-      (fun t : ℝ ↦ ‖(transverseVecDerivFromH2 ι j).comp
-        (transverseVecDiffusionInverseRay ι ε K hε t)‖)
-      Filter.atTop (nhds 0) := by
-  apply squeeze_zero'
-  · exact Filter.Eventually.of_forall fun t ↦ norm_nonneg _
-  · filter_upwards with t
-    exact norm_transverseVecDerivFromH2_comp_transverseVecDiffusionInverse_le
-      j ε (Real.exp t) K hε (Real.exp_pos t)
-  · exact tendsto_vecDerivative_inverse_bound_zero ι ε hε
-
 /-- Transverse transport is relatively small along the positive exponential
 diffusion ray, with the Fourier `O(\sigma^{-1/2})` derivative estimate. -/
 theorem tendsto_norm_reducedInductionTransport_comp_diffusionInverseRay_zero
@@ -777,39 +746,6 @@ theorem eventually_hasResolventOn_reducedInductionOperator_expRay
     (reducedInductionDiffusionInverseRay ε K hε t)
     (diffusionInverseRay_left_inverse ε K hε t)
     (diffusionInverseRay_right_inverse ε K hε t) ht⟩
-
-/-! ## Fibre-generic large-real-point resolvent -/
-
-/--
-Fibre-generic large-real-point resolvent.  If the pencil of a torus sector operator `A` on the
-fibre `ℂ^ι` splits, at every point `σ = eᵗ` of the positive exponential ray, as the fixed-sector
-diffusion pencil minus one lower-order part `B`, and if the normalized correction
-`B ∘ D(eᵗ)` tends to zero, then every sufficiently far point of the ray is a resolvent point
-of `A`.
-
-Together with the Rellich embedding and the fibre-generic clauses of
-`FastDynamo/Operator/FixedSectorBasic.lean` this supplies, for any fibre, the four
-velocity-free clauses of Paper Lemma 5.1 (`lem:torus-sector-basic`).
--/
-theorem eventually_hasResolventOn_of_transverseVecDiffusionSplitting
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : DomainOperator (TransverseVecL2 ι) (TransverseVecH2 ι))
-    (ε : ℝ) (K : ℤ) (hε : 0 < ε)
-    (B : TransverseVecH2 ι →L[ℂ] TransverseVecL2 ι)
-    (hsplit : ∀ t : ℝ, A.pencil ((Real.exp t : ℝ) : ℂ) =
-      transverseVecDiffusionPencil ι ε K ((Real.exp t : ℝ) : ℂ) - B)
-    (hdecay : Filter.Tendsto
-      (fun t : ℝ ↦ ‖B.comp (transverseVecDiffusionInverseRay ι ε K hε t)‖)
-      Filter.atTop (nhds 0)) :
-    ∀ᶠ t : ℝ in Filter.atTop,
-      Nonempty (HasResolventOn A {((Real.exp t : ℝ) : ℂ)}) := by
-  filter_upwards [(tendsto_order.1 hdecay).2 (1 : ℝ) zero_lt_one] with t ht
-  exact ⟨DomainOperator.hasResolventOnSingletonOfPencilSplitting A
-    ((Real.exp t : ℝ) : ℂ)
-    (transverseVecDiffusionPencil ι ε K ((Real.exp t : ℝ) : ℂ)) B (hsplit t)
-    (transverseVecDiffusionInverseRay ι ε K hε t)
-    (transverseVecDiffusionInverseRay_left_inverse ε K hε t)
-    (transverseVecDiffusionInverseRay_right_inverse ε K hε t) ht⟩
 
 end
 

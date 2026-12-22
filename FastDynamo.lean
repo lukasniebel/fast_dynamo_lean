@@ -286,10 +286,11 @@ public import FastDynamo.Global.TorusCellSeedCoefficientBridge
 public import FastDynamo.Global.TorusCellAxialPlateauBridge
 public import FastDynamo.Global.TorusChartMultiplierDescent
 public import FastDynamo.Global.WholePlaneCutoffCommutator
-public import FastDynamo.Operator.CompactBaseInjectiveResolvent
 public import FastDynamo.Global.TorusGlobalVelocityQualitative
 public import FastDynamo.Main
 public import FastDynamo.Operator.CompactBaseFredholm
+public import FastDynamo.Operator.DiagonalCompact
+public import FastDynamo.Operator.HorizontalSectorCoercivity
 public import FastDynamo.Operator.HorizontalSectorBasic
 public import FastDynamo.Finish.AxialRecoveryDivergence
 public import FastDynamo.Finish.AxialRecoveryRegularity

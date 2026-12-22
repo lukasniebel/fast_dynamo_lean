@@ -216,7 +216,6 @@ release gate checks that the two agree.
 -- --------------------------------------------------------------------------
 
 #print axioms FastDynamo.DomainOperator.adjointRealization_and_closedGraph_of_formalAdjoint_reference
-#print axioms FastDynamo.DomainOperator.hasResolventAt_of_compactStateResolvent_of_pencil_injective
 #print axioms FastDynamo.exists_wholePlaneH2_of_laplacian_eq_l2
 
 -- --------------------------------------------------------------------------
@@ -817,7 +816,7 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.axialPlateau_eq_axialPlateauRadial
 -- `lem:torus-sector-basic`: the two-component horizontal induction operator (§5)
 #print axioms FastDynamo.horizontalProjL2_reducedInductionAction
-#print axioms FastDynamo.eventually_hasResolventOn_horizontalInductionOperator_expRay
+#print axioms FastDynamo.re_inner_horizontalInductionPencil_ge
 #print axioms FastDynamo.pencilFredholmIndexZeroOn_horizontalInductionOperator
 #print axioms FastDynamo.horizontalInductionOperator_basic
 -- `lem:exact-renormalization`: the two-component scaling `eq:scaling` on `H²(ℝ²;ℂ²)` (§5)

@@ -314,7 +314,8 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Operator/FixedSector.lean` | the reduced operator `A^{(3)}_{ε,K}` on one axial Fourier sector |
 | `Operator/HorizontalProjection.lean` | the pointwise projection `ℂ³ → ℂ²` and its isometric right inverse |
 | `Operator/HorizontalSector.lean` | `horizontalInductionOperator u ε K` = `eq:torus-sector`; the intertwining `π⊥ ∘ A₃ = A₂ ∘ π⊥` |
-| `Operator/HorizontalSectorBasic.lean` | `lem:torus-sector-basic` for an arbitrary `u ∈ W^{1,∞}(T²;ℝ³)`, with no `div⊥ u⊥ = 0` hypothesis; resolvent point by a Neumann series, index zero from a compact base point |
+| `Operator/HorizontalSectorBasic.lean` | `lem:torus-sector-basic`: `z − A_{ε,K}[w]` is a compact perturbation of `id − εΔ⊥`, hence Fredholm of index zero; coercivity gives a resolvent point |
+| `Operator/HorizontalSectorCoercivity.lean` | the coercivity estimate of the proof of `lem:torus-sector-basic`, under `div⊥ w⊥ = 0` |
 | `Reduction/ExactScalingC2.lean` | `lem:exact-renormalization`: `U_n⁻¹ A^{(n)} U_n = 𝓛_{δ_n} − iτ` (`eq:scaling`) |
 | `Reduction/ExactScalingParameters.lean` | the scaling record `WholePlaneExactScalingParameters`, the rescaled velocity coefficients and the scaling arithmetic |
 
@@ -543,17 +544,17 @@ Operator theory, `Operator/` and `Analysis/`:
 | `Operator/RieszSpectralMomentCalculus.lean` | the Riesz projection commutes with its first spectral moment |
 | `Operator/RieszEigenvalueLocalization.lean` | eigenvalue localisation by a Riesz contour |
 | `Operator/CompactOperatorSum.lean` | finite sums of compact operators |
+| `Operator/DiagonalCompact.lean` | diagonal operators on `ℓ²` with a multiplier tending to zero are compact |
 | `Operator/CompactAdjoint.lean` | Schauder's theorem on a Hilbert space |
 | `Operator/CompactAtkinson.lean`, `Operator/CompactAtkinsonIndexZero.lean` | compact perturbations of the identity; index zero |
-| `Operator/CompactBaseFredholm.lean` | the compact-base Fredholm and index-zero bridge |
-| `Operator/CompactBaseInjectiveResolvent.lean` | resolvents from a compact base resolvent and injectivity |
+| `Operator/CompactBaseFredholm.lean` | isomorphism minus compact is Fredholm of index zero; injectivity at index zero gives the resolvent |
 | `Operator/AnalyticFredholm.lean`, `Operator/AnalyticFredholmContinuation.lean` | analytic Fredholm theory and its continuation |
 | `Operator/FredholmIsolation.lean` | Fredholm and finite-rank spectral bridges |
 | `Operator/DomainPencilFredholm.lean` | Fredholm bridges for bundled-domain pencils |
 | `Operator/DomainOperatorClosedRangeAdjoint.lean` | closed range and adjoint criteria |
 | `Operator/AdjointRealizationFromResolvent.lean` | maximal adjoint realisations from one resolvent pair |
 | `Operator/FiniteDimensionalDeterminant.lean` | determinants on finite-dimensional ranges and the finite-dimensional invertibility criterion for scalar reductions |
-| `Operator/FixedSectorBasic.lean` | closed graph and compact resolvent in a fixed sector |
+| `Operator/FixedSectorBasic.lean` | closed graph and compact resolvent in a fixed sector; `H²(T²) ↪ H¹(T²)` is compact |
 | `Operator/FixedSectorDiffusionInverse.lean` | the positive-real fixed-sector diffusion inverse |
 | `Operator/FixedSectorLowerOrderDecay.lean` | Fourier decay of the lower-order terms |
 | `Operator/FixedSectorResolvent.lean` | a Neumann construction of a fixed-sector resolvent |

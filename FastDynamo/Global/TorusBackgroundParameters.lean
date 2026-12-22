@@ -589,9 +589,7 @@ def coercivity (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ)
     linarith [B.diffusion_small]
 
 /-- The background operator `A^bg_{eps,n}` has injective pencil at every point of `cG_tau`.
-This is the hypothesis of
-`DomainOperator.hasResolventAt_of_compactStateResolvent_of_pencil_injective`; it is the first
-of the two consequences of `eq:background-coercivity`. -/
+It is the first of the two consequences of `eq:background-coercivity`. -/
 theorem pencil_injective (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ)
     {ε : ℝ} (heps : 0 < ε) (hlow : B.diffusivityLower * P.scaleFamily.ell n ^ 2 ≤ ε)
     (hupp : ε ≤ B.diffusivityUpper * P.scaleFamily.ell n ^ 2)

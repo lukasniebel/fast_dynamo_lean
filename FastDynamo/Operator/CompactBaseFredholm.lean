@@ -1,32 +1,24 @@
 module
 
 public import FastDynamo.Operator.CompactAtkinsonIndexZero
+public import FastDynamo.Operator.PointwiseResolvent
 
 /-!
-# Ambient compact-base Fredholm and index-zero bridge
+# Compact perturbations of an isomorphism onto a Hilbert space
 
-Atkinson's theorem and its index computation are available here only on a
-Hilbert space.  A factorization of the affine pencil through an
-identity-minus-compact endomorphism **of the graph domain** would therefore
-demand `InnerProductSpace ℂ D`; the torus graph domains are closed submodules
-of sup-normed products and carry no such instance.
+The Fredholm step of the proof of Paper Lemma 5.1 (`lem:torus-sector-basic`): if `U : D → X` is an
+isomorphism and `K : D → X` is compact, then `U - K` is Fredholm of index zero.  Since
 
-The paper's own argument (proof of `lem:torus-sector-basic`) is
-ambient-sided: `z - A` differs from the isomorphism `id - ε Δ⊥ : H² → L²` by
-an operator bounded `H¹ → L²`, hence compact `H² → L²`.  This file records the corresponding
-base-point factorization on the ambient side,
+`U - K = (id - K U⁻¹) ∘ U`,
 
-`pencil z = (1 + (z - z₀) • stateResolvent z₀) ∘ pencil z₀`,
+the statement reduces to an identity-minus-compact endomorphism of `X`, for which
+`CompactAtkinson` and `CompactAtkinsonIndexZero` apply.  Only the ambient space `X` has to be a
+Hilbert space; the domain `D` is an arbitrary Banach space, as is needed for the Fourier-graph
+realisation of `H²(T²)`.
 
-whose first factor is an identity-minus-compact endomorphism of `X`.  Only
-`InnerProductSpace ℂ X` is then needed, and the ambient space of the torus
-problem, `TransverseC3L2 = Lp C3 2 transverseMeasure`, is a Hilbert space.
-
-The setwise package is exposed as `PencilFredholmIndexZeroOn`, stated under
-weak `NormedSpace` typeclass assumptions.
-
-No left parametrix, no orthogonal projection on `D`, and no cokernel
-identification is used.
+The second half draws the consequence used in the proofs of Lemma 5.1 and
+`prop:background-resolvent`: where a pencil `z - A` is Fredholm of index zero, injectivity gives
+surjectivity, and the inverse mapping theorem gives a bounded inverse `X → D`.
 -/
 
 @[expose] public section
@@ -60,7 +52,7 @@ structure PencilFredholmIndexZeroOn (A : DomainOperator X D) (S : Set ℂ) :
 
 end Interface
 
-/-! ## Ambient base-point factorization -/
+/-! ## Isomorphism minus compact -/
 
 section AmbientHilbert
 
@@ -68,64 +60,12 @@ variable {X : Type u} {D : Type v}
   [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
   [NormedAddCommGroup D] [NormedSpace ℂ D]
 
-/-- The ambient correction in the base-point factorization.  It is the
-`DomainOperator.resolventCorrection` of the base state resolvent, written out
-here so that this module depends only on the compact Atkinson chain. -/
-def ambientBaseCorrection (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀}) (z : ℂ) : X →L[ℂ] X :=
-  ContinuousLinearMap.id ℂ X + (z - z₀) • h₀.stateResolvent z₀
-
 omit [CompleteSpace X] in
-/-- Exact ambient base-point factorization of every value of the affine
-pencil.  The correction acts on the ambient space, after the base pencil. -/
-theorem ambientBaseCorrection_comp_pencil
-    (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀}) (z : ℂ) :
-    (ambientBaseCorrection A h₀ z).comp (A.pencil z₀) = A.pencil z := by
-  apply ContinuousLinearMap.ext
-  intro d
-  have hleft := DFunLike.congr_fun (h₀.left_inv z₀ (by simp)) d
-  simp only [ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.id_apply] at hleft
-  have hp := DFunLike.congr_fun (A.pencil_sub_pencil z z₀) d
-  simp only [sub_apply, smul_apply] at hp
-  simp only [ambientBaseCorrection, HasResolventOn.stateResolvent,
-    ContinuousLinearMap.comp_apply, add_apply, smul_apply,
-    ContinuousLinearMap.id_apply, hleft]
-  exact ((eq_add_of_sub_eq hp).trans (add_comm _ _)).symm
-
-/-- The ambient correction is identity minus a compact endomorphism of the
-ambient space. -/
-theorem isFredholm_ambientBaseCorrection
-    (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀})
-    (hcompact : IsCompactOperator (h₀.stateResolvent z₀)) (z : ℂ) :
-    ContinuousLinearMap.IsFredholm (ambientBaseCorrection A h₀ z) := by
-  let K : X →L[ℂ] X := -(z - z₀) • h₀.stateResolvent z₀
-  have hK : IsCompactOperator K := hcompact.smul (-(z - z₀))
-  have hcorr : ambientBaseCorrection A h₀ z =
-      ContinuousLinearMap.id ℂ X - K := by
-    ext x
-    simp [ambientBaseCorrection, K]
-  rw [hcorr]
-  exact CompactAtkinson.isFredholm_id_sub_of_isCompact hK
-
-/-- The ambient correction has algebraic Fredholm index zero. -/
-theorem index_ambientBaseCorrection_eq_zero
-    (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀})
-    (hcompact : IsCompactOperator (h₀.stateResolvent z₀)) (z : ℂ) :
-    (ambientBaseCorrection A h₀ z).toLinearMap.index = 0 := by
-  let K : X →L[ℂ] X := -(z - z₀) • h₀.stateResolvent z₀
-  have hK : IsCompactOperator K := hcompact.smul (-(z - z₀))
-  have hcorr : ambientBaseCorrection A h₀ z =
-      ContinuousLinearMap.id ℂ X - K := by
-    ext x
-    simp [ambientBaseCorrection, K]
-  rw [hcorr]
-  exact CompactAtkinsonIndexZero.index_id_sub_of_isCompact hK
-
-/-! ## Transport through the invertible base pencil -/
+/-- The factorisation `U - K = (id - K U⁻¹) ∘ U` through the ambient space. -/
+theorem id_sub_comp_inverse_comp {U K : D →L[ℂ] X} (hU : U.IsInvertible) :
+    (ContinuousLinearMap.id ℂ X - K.comp U.inverse).comp U = U - K := by
+  ext d
+  simp [hU.inverse_apply_self]
 
 omit [CompleteSpace X] in
 /-- Right composition with an invertible map preserves Fredholmness.  The
@@ -148,87 +88,103 @@ theorem isFredholm_comp_of_isInvertible_right
       exact Setoid.refl _
   simpa only [ContinuousLinearMap.toLinearMap_comp] using hUq.comp hq
 
-omit [CompleteSpace X] in
-/-- The base pencil is invertible as a bounded map from the graph domain. -/
-theorem isInvertible_pencil_base
-    (A : DomainOperator X D) {z₀ : ℂ} (h₀ : HasResolventOn A {z₀}) :
-    (A.pencil z₀).IsInvertible :=
-  ContinuousLinearMap.IsInvertible.of_inverse
-    (h₀.right_inv z₀ (by simp)) (h₀.left_inv z₀ (by simp))
-
-/-- Compactness of one ambient base state resolvent makes every pencil value
-Fredholm.  Only the ambient space is assumed Hilbert. -/
-theorem pencil_isFredholm_of_compact_ambient_base_stateResolvent
-    (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀})
-    (hcompact : IsCompactOperator (h₀.stateResolvent z₀)) (z : ℂ) :
-    ContinuousLinearMap.IsFredholm (A.pencil z) := by
-  rw [← ambientBaseCorrection_comp_pencil A h₀ z]
-  exact isFredholm_comp_of_isInvertible_right (isInvertible_pencil_base A h₀)
-    (isFredholm_ambientBaseCorrection A h₀ hcompact z)
+/-- An isomorphism `D → X` minus a compact map is Fredholm. -/
+theorem isFredholm_sub_of_isInvertible_of_isCompact {U K : D →L[ℂ] X}
+    (hU : U.IsInvertible) (hK : IsCompactOperator K) :
+    ContinuousLinearMap.IsFredholm (U - K) := by
+  rw [← id_sub_comp_inverse_comp hU]
+  exact isFredholm_comp_of_isInvertible_right hU
+    (CompactAtkinson.isFredholm_id_sub_of_isCompact (hK.comp_clm U.inverse))
 
 set_option linter.style.haveILetI false in
-/-- Compactness of one ambient base state resolvent makes every pencil value
-have algebraic Fredholm index zero. -/
-theorem pencil_index_eq_zero_of_compact_ambient_base_stateResolvent
-    (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀})
-    (hcompact : IsCompactOperator (h₀.stateResolvent z₀)) (z : ℂ) :
-    (A.pencil z).toLinearMap.index = 0 := by
-  let C : X →L[ℂ] X := ambientBaseCorrection A h₀ z
-  let U : D →L[ℂ] X := A.pencil z₀
-  have hU : U.IsInvertible := isInvertible_pencil_base A h₀
+/-- An isomorphism `D → X` minus a compact map has Fredholm index zero. -/
+theorem index_sub_eq_zero_of_isInvertible_of_isCompact {U K : D →L[ℂ] X}
+    (hU : U.IsInvertible) (hK : IsCompactOperator K) :
+    (U - K).toLinearMap.index = 0 := by
+  let C : X →L[ℂ] X := ContinuousLinearMap.id ℂ X - K.comp U.inverse
+  have hKU : IsCompactOperator (K.comp U.inverse) := hK.comp_clm U.inverse
   have hCFred : ContinuousLinearMap.IsFredholm C :=
-    isFredholm_ambientBaseCorrection A h₀ hcompact z
+    CompactAtkinson.isFredholm_id_sub_of_isCompact hKU
   have hUFred : ContinuousLinearMap.IsFredholm U :=
     FredholmIsolation.IsInvertible.isFredholm hU
   letI : FiniteDimensional ℂ C.ker := hCFred.finite_ker
   letI : FiniteDimensional ℂ (X ⧸ C.range) := hCFred.finite_coker
   letI : FiniteDimensional ℂ U.ker := hUFred.finite_ker
   letI : FiniteDimensional ℂ (X ⧸ U.range) := hUFred.finite_coker
-  have hfactor : C.comp U = A.pencil z :=
-    ambientBaseCorrection_comp_pencil A h₀ z
-  rw [← hfactor]
+  rw [← id_sub_comp_inverse_comp hU]
   change (C.toLinearMap.comp U.toLinearMap).index = 0
-  rw [LinearMap.index_comp]
   have hUindex : U.toLinearMap.index = 0 := by
     rcases hU with ⟨e, he⟩
     rw [← he]
     exact e.toLinearEquiv.index_eq_zero
-  rw [hUindex, index_ambientBaseCorrection_eq_zero A h₀ hcompact z]
-  simp
+  have hCindex : C.toLinearMap.index = 0 :=
+    CompactAtkinsonIndexZero.index_id_sub_of_isCompact hKU
+  rw [LinearMap.index_comp, hUindex, hCindex, add_zero]
 
-/-- Setwise packaging of the two Fredholm inputs, as a pair of universally
-quantified statements. -/
-theorem pencil_fredholm_index_zero_on_of_compact_ambient_base_stateResolvent
-    (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀})
-    (hcompact : IsCompactOperator (h₀.stateResolvent z₀)) (S : Set ℂ) :
-    (∀ z ∈ S, ContinuousLinearMap.IsFredholm (A.pencil z)) ∧
-      ∀ z ∈ S, (A.pencil z).toLinearMap.index = 0 := by
-  constructor
-  · intro z _hz
-    exact pencil_isFredholm_of_compact_ambient_base_stateResolvent
-      A h₀ hcompact z
-  · intro z _hz
-    exact pencil_index_eq_zero_of_compact_ambient_base_stateResolvent
-      A h₀ hcompact z
-
-/-- A compact state resolvent at one base point constructs the setwise
-Fredholm/index-zero package, with the Hilbert assumption on the **ambient**
-space only.  A graph-domain Hilbert structure is not available at the
-two-component fibre, which is why this is the constructor the route uses. -/
-theorem PencilFredholmIndexZeroOn.ofCompactAmbientBase
-    (A : DomainOperator X D) {z₀ : ℂ}
-    (h₀ : HasResolventOn A {z₀})
-    (hcompact : IsCompactOperator (h₀.stateResolvent z₀))
-    (S : Set ℂ) : PencilFredholmIndexZeroOn A S := by
-  obtain ⟨hFredholm, hindex⟩ :=
-    pencil_fredholm_index_zero_on_of_compact_ambient_base_stateResolvent
-      A h₀ hcompact S
-  exact ⟨hFredholm, hindex⟩
+/-- A pencil which at every point of `S` differs from an isomorphism `D → X` by a compact map is
+Fredholm of index zero on `S`. -/
+theorem PencilFredholmIndexZeroOn.of_isCompactOperator_sub
+    (A : DomainOperator X D) (S : Set ℂ) {U : D →L[ℂ] X} (hU : U.IsInvertible)
+    (hK : ∀ z ∈ S, IsCompactOperator (U - A.pencil z)) :
+    PencilFredholmIndexZeroOn A S where
+  isFredholm z hz := by
+    simpa only [sub_sub_cancel] using isFredholm_sub_of_isInvertible_of_isCompact hU (hK z hz)
+  index_eq_zero z hz := by
+    simpa only [sub_sub_cancel] using
+      index_sub_eq_zero_of_isInvertible_of_isCompact hU (hK z hz)
 
 end AmbientHilbert
+
+/-! ## Injectivity at index zero gives the resolvent -/
+
+section Resolvent
+
+variable {X : Type u} {D : Type v}
+  [NormedAddCommGroup X] [NormedSpace ℂ X]
+  [NormedAddCommGroup D] [NormedSpace ℂ D]
+
+/-- An injective Fredholm map of index zero is bijective. -/
+theorem bijective_of_injective_of_index_eq_zero {T : D →L[ℂ] X}
+    (hT : ContinuousLinearMap.IsFredholm T) (hindex : T.toLinearMap.index = 0)
+    (hinj : Function.Injective T) : Function.Bijective T := by
+  have hfin : FiniteDimensional ℂ (X ⧸ T.range) := hT.finite_coker
+  have hcoker : Module.finrank ℂ (X ⧸ T.range) = 0 := by
+    have h := LinearMap.index_of_injective (f := T.toLinearMap) hinj
+    rw [hindex] at h
+    exact_mod_cast (neg_eq_zero.mp h.symm)
+  have hrange : T.range = ⊤ :=
+    Submodule.Quotient.subsingleton_iff.mp (Module.finrank_zero_iff.mp hcoker)
+  exact ⟨hinj, LinearMap.range_eq_top.mp hrange⟩
+
+/-- **From injectivity to the resolvent.**  If the pencil `z - A` is Fredholm of index zero and
+injective at every point of `S`, then `S` lies in the resolvent set: the pencil is surjective by
+the index, its inverse `X → D` is bounded by the inverse mapping theorem, and the pointwise
+inverses form one norm-continuous family. -/
+theorem PencilFredholmIndexZeroOn.nonempty_hasResolventOn
+    [CompleteSpace X] [CompleteSpace D] {A : DomainOperator X D} {S : Set ℂ}
+    (hA : PencilFredholmIndexZeroOn A S)
+    (hinj : ∀ z ∈ S, Function.Injective (A.pencil z)) :
+    Nonempty (HasResolventOn A S) := by
+  have hpoint : ∀ z ∈ S, ∃ T : X →L[ℂ] D,
+      T.comp (A.pencil z) = ContinuousLinearMap.id ℂ D ∧
+        (A.pencil z).comp T = ContinuousLinearMap.id ℂ X := by
+    intro z hz
+    have hbij := bijective_of_injective_of_index_eq_zero (hA.isFredholm z hz)
+      (hA.index_eq_zero z hz) (hinj z hz)
+    let e := ContinuousLinearEquiv.ofBijective (A.pencil z)
+      (LinearMap.ker_eq_bot.mpr hbij.injective) (LinearMap.range_eq_top.mpr hbij.surjective)
+    refine ⟨e.symm.toContinuousLinearMap, ?_, ?_⟩
+    · ext d
+      exact e.symm_apply_apply d
+    · ext x
+      exact e.apply_symm_apply x
+  rcases S.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
+  · exact ⟨⟨fun _ ↦ 0, by simp, by simp, continuousOn_const⟩⟩
+  · obtain ⟨T₀, hleft₀, hright₀⟩ := hpoint z₀ hz₀
+    exact ⟨DomainOperator.hasResolventOnOfPointwiseTwoSidedInverses A z₀ T₀ hleft₀ hright₀ S
+      hpoint⟩
+
+end Resolvent
 
 end CompactBaseFredholm
 

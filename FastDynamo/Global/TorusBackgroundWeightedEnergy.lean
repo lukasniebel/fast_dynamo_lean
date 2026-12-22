@@ -32,8 +32,8 @@ those hypotheses for the concrete placed velocity and multiplier.
 The weighted test field is used **only** as an a-priori estimate at
 `H²`, so no Lax–Milgram, no `H¹` form domain and no periodic elliptic regularity is needed.
 As in the paper, the resolvent itself is obtained downstream from injectivity plus Fredholm
-index zero (`lem:torus-sector-basic`), here the compact-base Fredholm package
-`Operator/HorizontalSectorBasic.pencilFredholmIndexZeroOn_horizontalInductionOperator`.
+index zero (`lem:torus-sector-basic`,
+`Operator/HorizontalSectorBasic.pencilFredholmIndexZeroOn_horizontalInductionOperator`).
 
 ## Relation to the proof in the paper
 
@@ -249,49 +249,6 @@ theorem horizontalInductionTransport_eq_transverseCoefficientTransport
         (fun j ↦ transverseW1InfComplexValueCoordLInf j.castSucc u) h := by
   rw [horizontalInductionTransport_apply]
   rfl
-
-/--
-The pencil `z - A^bg_{ε,n}` written as the five terms of `𝔞_z` (the form the paper pairs
-with `(1 + iβ_n)h` in `eq:background-testing`): the zeroth-order multiplier `z + ε k_n²`, the
-diffusion `ε(-Δ_⊥)`, the transport `w·∇_⊥`, the axial multiplier `+ i k_n a` and the
-stretching `-(h·∇_⊥)w`.
--/
-theorem horizontalInductionPencil_apply_eq
-    (u : TransverseRealW1Inf) (ε : ℝ) (K : ℤ) (z : ℂ) (h : TransverseC2H2) :
-    (horizontalInductionOperator u ε K).pencil z h =
-      ((z + ((ε * (2 * Real.pi * (K : ℝ)) ^ 2 : ℝ) : ℂ)) • transverseH2Embedding h +
-          (ε : ℂ) • (-transverseVecLaplacianFromH2 (Fin 2) h) +
-          horizontalInductionTransport u h +
-          (((2 * Real.pi * (K : ℝ) : ℝ) : ℂ) * Complex.I) •
-            scalarVectorMulTransverseVec (Fin 2)
-              (transverseW1InfComplexValueCoordLInf 2 u)
-              (transverseH2Embedding h)) -
-        horizontalInductionStretching u h := by
-  have hop : (horizontalInductionOperator u ε K).pencil z h =
-      z • transverseH2Embedding h - horizontalInductionAction u ε K h := rfl
-  have hax : axialMultiplier K = (((2 * Real.pi * (K : ℝ) : ℝ)) : ℂ) * Complex.I := by
-    rw [axialMultiplier]
-    push_cast
-    ring
-  have hc : ((ε * (2 * Real.pi * (K : ℝ)) ^ 2 : ℝ) : ℂ) =
-      (ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2 := by
-    push_cast
-    ring
-  rw [hop, horizontalInductionAction]
-  simp only [add_apply, sub_apply, smul_apply, horizontalInductionDiffusion_apply,
-    horizontalInductionAxialTransport_apply]
-  rw [hax, hc]
-  have e1 : (ε : ℂ) • (transverseVecLaplacianFromH2 (Fin 2) h -
-      (2 * Real.pi * K : ℂ) ^ 2 • transverseH2Embedding h) =
-      -((ε : ℂ) • (-transverseVecLaplacianFromH2 (Fin 2) h)) -
-        ((ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2) • transverseH2Embedding h := by
-    rw [smul_sub, smul_smul, smul_neg, neg_neg]
-  have e2 : (z + (ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2) • transverseH2Embedding h =
-      z • transverseH2Embedding h +
-        ((ε : ℂ) * (2 * Real.pi * K : ℂ) ^ 2) • transverseH2Embedding h :=
-    add_smul _ _ _
-  rw [e1, e2]
-  abel
 
 /-- Pure scalar form of the Young absorption of the transport term
 (the estimate of `I₃` in the proof of `prop:background-resolvent`): with `q = √ε`, `C = C_w`,
@@ -678,14 +635,7 @@ theorem eq_zero_of_pencil_eq_zero (D : BackgroundCoercivity β u ε K z S)
 `eq:background-coercivity` under the parameter choices `eq:axial-separation-choice`
 and `eq:background-diffusion-small`.
 
-This is exactly the hypothesis of
-`DomainOperator.hasResolventAt_of_compactStateResolvent_of_pencil_injective`
-(`Operator/CompactBaseInjectiveResolvent.lean`), whose other hypothesis — a base point with
-compact state resolvent — is
-`exists_positiveReal_compactStateResolvent_horizontalInductionOperator` of
-`Operator/HorizontalSectorBasic.lean`.
-The two are assembled over `z ∈ 𝒢_τ` through
-`Operator/PointwiseResolvent.hasResolventOnOfPointwiseTwoSidedInverses` in
+Together with Fredholm index zero (`lem:torus-sector-basic`) it gives the resolvent, in
 `Global/TorusBackgroundResolvent.lean`.
 -/
 theorem pencil_injective (D : BackgroundCoercivity β u ε K z S) :
