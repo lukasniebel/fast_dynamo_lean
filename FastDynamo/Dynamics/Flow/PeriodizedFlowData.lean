@@ -1,59 +1,49 @@
 module
 
-public import FastDynamo.Dynamics.ParticleFlow
-public import FastDynamo.Global.TransverseFundamentalBox
-public import FastDynamo.Analysis.PlaneJacobian
+public import FastDynamo.Dynamics.Flow.AreaFormula
+public import FastDynamo.Analysis.R3BlockComplexify
 
 /-!
-# The periodised plane-flow datum, and the torus tower it generates
+# The periodised plane flow, and the torus tower it generates
 
 The paper's particle flow `Φ_t : T³ → T³` (the flow defined at the start of §4, given in closed
 form by `eq:explicit-particle-flow`) is assembled from two maps of the plane: a
-`ℤ²`-equivariant transverse flow and a `ℤ²`-periodic axial shift.  The development needs the flow
-**twice**: once for the full displacement `∑' n, d_n` and once for the truncation
-`∑ n ∈ Finset.range N, d_n` that `FastDynamo/Dynamics/Ideal/TruncatedPlaneFlow.lean` builds, and
-the two plane-level families differ only in the index set.  Everything above the periodisation —
-the descent to `TransverseTorus`, the skew product on `Torus 3`, the periodic lift, measure
-preservation, the block differential, the complexified symbol and the Cauchy transport — uses
-nothing about the index set.
-
-This module isolates what those constructions consume: a `PeriodizedPlaneFlowData`, the
-bundle of the two plane maps together with the twelve facts the tower is built from.  The tower
-itself is developed once, generically in `D : PeriodizedPlaneFlowData`, and the two towers of the
-development are specialisations:
-
-* `fullFlowData` (`FastDynamo/Dynamics/Flow/TorusFlow.lean`), at `planePeriodizedTransverseFlow`
-  and `planePeriodizedAxialShift`;
-* `truncatedFlowData` (`FastDynamo/Dynamics/Ideal/TruncatedFlow.lean`), at
-  `planePeriodizedTruncatedFlow` and `planePeriodizedTruncatedShift`.
+`ℤ²`-equivariant transverse flow and a `ℤ²`-periodic axial shift.  This module isolates what the
+construction of the torus objects from the two plane maps consumes, a `PeriodizedPlaneFlow`, and
+develops the torus tower generically over it.  The flow of the paper is the instance `fullFlow`
+(`FastDynamo/Dynamics/Flow/TorusFlow.lean`), at `planePeriodizedTransverseFlow` and
+`planePeriodizedAxialShift`.
 
 ## Contents
 
-* `PeriodizedPlaneFlowData` and the plane-level consequences of its fields (the inverse, the
+* `PeriodizedPlaneFlow` and the plane-level consequences of its fields (the inverse, the
   continuity of both maps, the descent hypothesis `isPeriodic_transverseTorusPoint_flow`).
 * `torusFlow`, `torusShift` — the descents along `transverseTorusPoint`, with the descent
-  identities, the time origin, the group law, the axial cocycle, the inverse and continuity.
+  identities, the time origin, the group law, the axial cocycle and continuity.
 * `literalFlow`, `literalFlowLift` — the flow of `Torus 3` and its periodic lift, with
   `isLiteralTorusLift_literalFlow` (`IsLiteralTorusLift` of
   `FastDynamo/Dynamics/ParticleFlow.lean`), `literalFlow_zero`, `literalFlow_comp`,
   `literalFlow_neg` (`Φ_t⁻¹ = Φ_{-t}`, proof of `prop:particle-flow`), `literalFlow_iterate`,
-  continuity, the group law of the lift itself, and the two comparison lemmas `literalFlow_eq_of`,
-  `literalFlow_eq_self` that a consumer comparing two towers needs.
-* `measurePreserving_literalFlow` (measure preservation, proof of `cor:ideal-growth`) by the
-  three-step route: unit Jacobian on the plane, invariance of the fundamental box
-  `pairUnitIocBox`, and `MeasureTheory.MeasurePreserving.skew_product` for the axial shear; then the
-  transport corollaries `literalFlowMeasurableEquiv`, `measurableEmbedding_literalFlow` and
-  `quasiMeasurePreserving_literalFlow`.
+  continuity, the group law and the injectivity of the lift, and the two comparison lemmas
+  `literalFlow_eq_of`, `literalFlow_eq_self`.
+* `flowFDerivPlane`, `flowFDeriv` — the differential `DΦ_t`: the block matrix
+  `[[D(flow t)(y), 0], [D(shift t)(y), 1]]` of `FastDynamo/Analysis/R3BlockComplexify.lean`, read
+  at the canonical `(0,1]³` representative of the torus point
+  (`FastDynamo/Analysis/LiteralTorusRepresentative.lean`), with
+  `hasFDerivAt_literalFlowLift`, which makes it the Fréchet derivative of the periodic lift at
+  *every* point of `ℝ³`, the chain rule `flowFDeriv_add` (proof of `cor:ideal-growth`) and
+  measurability.
+* `PeriodizedPlaneFlowData` — a periodised plane flow whose Jacobian determinant is `1`.  For the
+  flow of the paper this is Liouville's formula and `div u = 0`
+  (`FastDynamo/Dynamics/Flow/Liouville.lean`).
+* `det_flowFDeriv` (`det DΦ_t = 1`) and `measurePreserving_literalFlow` (measure preservation, proof
+  of `cor:ideal-growth`), by the area formula for the periodic lift
+  (`FastDynamo/Dynamics/Flow/AreaFormula.lean`); then `quasiMeasurePreserving_literalFlow`.
 
-The differential `DΦ_t`, its complexification and the Cauchy transport are the second half of the
-generic tower and live in `FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`.
-
-Liouville's formula is *not* proved anywhere: the datum carries `det_fderiv_flow` as a field, and
-each instance discharges it pointwise from the closed rank-one derivative formula of
-`FastDynamo/Dynamics/Flow/CellFlowMap.lean`.  (The proof of `cor:ideal-growth` obtains
-`det DΦ_t = 1` almost everywhere from Liouville's formula and `div u = 0`, and measure
-preservation from the area formula for the bi-Lipschitz map `Φ_t`.)
+The complexification of `DΦ_t` and the Cauchy transport live in
+`FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`.
 -/
+
 
 @[expose] public section
 
@@ -63,8 +53,37 @@ noncomputable section
 
 open MeasureTheory
 
-/-- **A periodised plane-flow datum**: the pair of plane maps the particle flow of the literal
-three-torus is assembled from, together with the facts the assembly consumes.
+/-- The determinant of the block matrix `[[A, 0], [φ, 1]]` is `det A`. -/
+theorem det_flowBlockCLM (A : (ℝ × ℝ) →L[ℝ] ℝ × ℝ) (phi : (ℝ × ℝ) →L[ℝ] ℝ) :
+    (flowBlockCLM A phi).det = LinearMap.det (A : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ) := by
+  have hblock : LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+      (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis (flowBlockCLM A phi : R3 →ₗ[ℝ] R3) =
+      !![(A (1, 0)).1, (A (0, 1)).1, 0; (A (1, 0)).2, (A (0, 1)).2, 0;
+        phi (1, 0), phi (0, 1), 1] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [LinearMap.toMatrix_apply, flowBlockCLM_apply_zero, flowBlockCLM_apply_one,
+        flowBlockCLM_apply_two, ← Prod.zero_eq_mk]
+  have hplane : LinearMap.toMatrix (Module.Basis.finTwoProd ℝ) (Module.Basis.finTwoProd ℝ)
+      (A : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ) =
+      !![(A (1, 0)).1, (A (0, 1)).1; (A (1, 0)).2, (A (0, 1)).2] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [LinearMap.toMatrix_apply, Module.Basis.coe_finTwoProd_repr]
+  rw [ContinuousLinearMap.det, ← LinearMap.det_toMatrix (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis,
+    hblock, ← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), hplane, Matrix.det_fin_three,
+    Matrix.det_fin_two_of]
+  simp
+
+/-- Two lifts of the same point of the literal three-torus differ by an integer in every
+coordinate. -/
+theorem exists_intCast_add_of_literalTorusPoint_eq {a b : R3}
+    (hab : literalTorusPoint a = literalTorusPoint b) (j : Fin 3) : ∃ k : ℤ, a j = b j + k := by
+  have hj : ((a j : ℝ) : UnitAddCircle) = ((b j : ℝ) : UnitAddCircle) := congrFun hab j
+  exact LatticePeriodic.unitAddCircle_coe_eq_iff.1 hj
+
+/-- **A periodised plane flow**: the pair of plane maps the particle flow of the literal three-torus
+is assembled from, together with the facts the assembly consumes.
 
 `flow t` is the `ℤ²`-equivariant transverse flow of the plane and `shift t` the `ℤ²`-periodic
 axial shift, so that the flow of `Torus 3` is the skew product
@@ -73,14 +92,11 @@ axial shift, so that the flow of `Torus 3` is the skew product
   Φ_t(y, x₃) = (descent of flow t at y, x₃ + descent of shift t at y).
 ```
 
-The fields are exactly what the torus tower uses: equivariance and periodicity (for the descent),
-the group law and the axial cocycle (for `Φ_s ∘ Φ_t = Φ_{s+t}`), differentiability of both maps
-(for the block differential and, through it, for continuity), the unit Jacobian and the
-invariance of the fundamental box `pairUnitIocBox` (for measure preservation).  No bound on the
-differentials is a field: the two towers carry different hypotheses on their parameters, so the
-uniform bounds are generic *lemmas* with the constant as a variable
-(`FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`). -/
-structure PeriodizedPlaneFlowData where
+The fields are equivariance and periodicity (for the descent), the group law and the axial cocycle
+(for `Φ_s ∘ Φ_t = Φ_{s+t}`), and differentiability of both maps (for `DΦ_t` and, through it, for
+continuity).  No bound on the differentials is a field: the bounds hold under hypotheses on the
+parameters, so they are generic *lemmas* with the constant as a variable. -/
+structure PeriodizedPlaneFlow where
   /-- The `ℤ²`-equivariant transverse flow of the plane. -/
   flow : ℝ → (ℝ × ℝ) → ℝ × ℝ
   /-- The `ℤ²`-periodic axial shift of the plane. -/
@@ -102,26 +118,16 @@ structure PeriodizedPlaneFlowData where
   differentiable_flow : ∀ t : ℝ, Differentiable ℝ (flow t)
   /-- The axial shift is differentiable everywhere. -/
   differentiable_shift : ∀ t : ℝ, Differentiable ℝ (shift t)
-  /-- **`det Dflow_t = 1`**, the pointwise replacement of Liouville's formula. -/
-  det_fderiv_flow : ∀ (t : ℝ) (x : ℝ × ℝ),
-    LinearMap.det ((fderiv ℝ (flow t) x : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1
-  /-- **The fundamental box `(0,1]²` is invariant.** -/
-  flow_mem_pairUnitIocBox : ∀ (t : ℝ) {x : ℝ × ℝ},
-    x ∈ pairUnitIocBox → flow t x ∈ pairUnitIocBox
 
-namespace PeriodizedPlaneFlowData
+namespace PeriodizedPlaneFlow
 
-variable (D : PeriodizedPlaneFlowData)
+variable (D : PeriodizedPlaneFlow)
 
 /-! ## The plane level -/
 
 /-- The flow at `-t` undoes the flow at `t`. -/
 @[simp] theorem flow_neg (t : ℝ) (x : ℝ × ℝ) : D.flow (-t) (D.flow t x) = x := by
   rw [D.flow_comp, neg_add_cancel, D.flow_zero]
-
-/-- The flow at `t` undoes the flow at `-t`. -/
-theorem flow_neg' (t : ℝ) (x : ℝ × ℝ) : D.flow t (D.flow (-t) x) = x := by
-  rw [D.flow_comp, add_neg_cancel, D.flow_zero]
 
 /-- The plane flow is continuous at every time. -/
 theorem continuous_flow (t : ℝ) : Continuous (D.flow t) :=
@@ -229,20 +235,6 @@ theorem literalFlow_castSucc_eq (t : ℝ) (x : Torus 3) :
       D.torusFlow t (fun i : Fin 2 ↦ x i.castSucc) :=
   funext fun j ↦ D.literalFlow_apply_castSucc t x j
 
-/-- **The flow in the product coordinates** of `productToLiteral`: it is the skew product of the
-transverse flow of the two-torus with the axial translation by `torusShift`, which is the shape
-`MeasureTheory.MeasurePreserving.skew_product` consumes in `measurePreserving_literalFlow`. -/
-theorem literalFlow_productToLiteral (t : ℝ) (y : TransverseTorus) (s : AxialCircle) :
-    D.literalFlow t (productToLiteral (y, s)) =
-      productToLiteral (D.torusFlow t y, s + ((D.torusShift t y : ℝ) : UnitAddCircle)) := by
-  have hinit : (fun j : Fin 2 ↦ (productToLiteral (y, s)) j.castSucc) = y := by
-    funext j
-    simp
-  have hlast : (productToLiteral (y, s)) (Fin.last 2) = s := by
-    rw [productToLiteral_apply]
-    rfl
-  rw [literalFlow, hinit, hlast, productToLiteral_apply]
-
 /-- First coordinate of the lift. -/
 @[simp] theorem literalFlowLift_apply_zero (t : ℝ) (a : R3) :
     D.literalFlowLift t a 0 = (D.flow t (a 0, a 1)).1 := rfl
@@ -270,6 +262,18 @@ theorem literalFlowLift_comp (s t : ℝ) (a : R3) :
   · rw [D.literalFlowLift_apply_two, hpair, D.literalFlowLift_apply_two,
       D.literalFlowLift_apply_two, add_assoc, ← hco]
     ring
+
+/-- At time zero the lift is the identity. -/
+@[simp] theorem literalFlowLift_zero (a : R3) : D.literalFlowLift 0 a = a := by
+  refine r3_ext ?_ ?_ ?_
+  · rw [D.literalFlowLift_apply_zero, D.flow_zero]
+  · rw [D.literalFlowLift_apply_one, D.flow_zero]
+  · rw [D.literalFlowLift_apply_two, D.shift_zero, add_zero]
+
+/-- The lift is injective, its inverse being the lift at `-t`. -/
+theorem injective_literalFlowLift (t : ℝ) : Function.Injective (D.literalFlowLift t) := by
+  refine Function.LeftInverse.injective (g := D.literalFlowLift (-t)) fun a ↦ ?_
+  rw [D.literalFlowLift_comp, neg_add_cancel, D.literalFlowLift_zero]
 
 /-- `literalFlowLift D t` is a periodic lift of `literalFlow D t` (`IsLiteralTorusLift`,
 `FastDynamo/Dynamics/ParticleFlow.lean`). -/
@@ -304,7 +308,7 @@ theorem literalTorusPoint_literalFlowLift (t : ℝ) (a : R3) :
 /-- **Two data with the same transverse action at a point agree there.**  The flow of `Torus 3`
 sees the datum only through the two descents at the transverse block of `x`, so this is what a
 consumer comparing two towers — the full one and a truncation — needs. -/
-theorem literalFlow_eq_of (D' : PeriodizedPlaneFlowData) {s t : ℝ} {x : Torus 3}
+theorem literalFlow_eq_of (D' : PeriodizedPlaneFlow) {s t : ℝ} {x : Torus 3}
     (hflow : D.torusFlow t (fun j : Fin 2 ↦ x j.castSucc) =
       D'.torusFlow s (fun j : Fin 2 ↦ x j.castSucc))
     (hshift : D.torusShift t (fun j : Fin 2 ↦ x j.castSucc) =
@@ -369,105 +373,6 @@ theorem continuous_literalFlow (t : ℝ) : Continuous (D.literalFlow t) := by
     simp only [literalFlow_apply_castSucc]
     exact (continuous_apply i).comp ((D.continuous_torusFlow t).comp hdrop)
 
-/-! ## Step 1 of measure preservation: the plane -/
-
-/-- **The plane flow preserves Lebesgue measure**: its inverse is the flow at `-t`, which is
-differentiable with unit Jacobian (cf. the proof of `cor:ideal-growth`). -/
-theorem measurePreserving_flow (t : ℝ) :
-    MeasurePreserving (D.flow t) (volume : Measure (ℝ × ℝ)) volume :=
-  planeMeasurePreserving_of_det_fderiv_eq_one (D.continuous_flow t).measurable
-    (D.differentiable_flow (-t)) (D.flow_neg t) (D.flow_neg' t) (D.det_fderiv_flow (-t))
-
-/-- The fundamental box is its own preimage: the flow maps it *bijectively* onto itself, the
-backward inclusion coming from the flow at `-t`. -/
-theorem preimage_pairUnitIocBox_flow (t : ℝ) :
-    D.flow t ⁻¹' pairUnitIocBox = pairUnitIocBox := by
-  ext x
-  constructor
-  · intro hx
-    have hback := D.flow_mem_pairUnitIocBox (-t) hx
-    rwa [D.flow_neg] at hback
-  · intro hx
-    exact D.flow_mem_pairUnitIocBox t hx
-
-/-- The plane flow preserves Lebesgue measure *restricted to the fundamental box*, because the
-box is its own preimage. -/
-theorem measurePreserving_flow_pairUnitIocBox (t : ℝ) :
-    MeasurePreserving (D.flow t) (volume.restrict pairUnitIocBox)
-      (volume.restrict pairUnitIocBox) := by
-  have hmp := (D.measurePreserving_flow t).restrict_preimage measurableSet_pairUnitIocBox
-  rwa [D.preimage_pairUnitIocBox_flow] at hmp
-
-/-! ## Step 2: descent to the transverse two-torus -/
-
-/-- The descended transverse flow of the two-torus is measurable, being continuous. -/
-theorem measurable_torusFlow (t : ℝ) : Measurable (D.torusFlow t) :=
-  (D.continuous_torusFlow t).measurable
-
-/-- **The transverse flow of the two-torus preserves the transverse volume.**  Conjugate step 1
-through the measure-preserving quotient map `transverseTorusPoint` of the invariant fundamental
-box (cf. the proof of `cor:ideal-growth`). -/
-theorem measurePreserving_torusFlow (t : ℝ) :
-    MeasurePreserving (D.torusFlow t) transverseMeasure transverseMeasure := by
-  have hcomp := measurePreserving_transverseTorusPoint.comp
-    (D.measurePreserving_flow_pairUnitIocBox t)
-  have hfun : transverseTorusPoint ∘ D.flow t = D.torusFlow t ∘ transverseTorusPoint :=
-    funext fun x ↦ (D.torusFlow_transverseTorusPoint t x).symm
-  rw [hfun] at hcomp
-  refine ⟨D.measurable_torusFlow t, ?_⟩
-  calc Measure.map (D.torusFlow t) transverseMeasure
-      = Measure.map (D.torusFlow t)
-          (Measure.map transverseTorusPoint (volume.restrict pairUnitIocBox)) := by
-        rw [measurePreserving_transverseTorusPoint.map_eq]
-    _ = Measure.map (D.torusFlow t ∘ transverseTorusPoint)
-          (volume.restrict pairUnitIocBox) :=
-        Measure.map_map (D.measurable_torusFlow t)
-          measurePreserving_transverseTorusPoint.measurable
-    _ = transverseMeasure := hcomp.map_eq
-
-/-! ## Step 3: the axial shear, and the flow on the literal three-torus -/
-
-/-- The descended axial shift of the two-torus is measurable, being continuous. -/
-theorem measurable_torusShift (t : ℝ) : Measurable (D.torusShift t) :=
-  (D.continuous_torusShift t).measurable
-
-/-- **The skew product preserves the product volume.**  The base map is the transverse flow of
-step 2 and each fibre map is a translation of the axial circle, which preserves the axial Haar
-measure; `MeasureTheory.MeasurePreserving.skew_product` assembles the two. -/
-theorem measurePreserving_torusSkewFlow (t : ℝ) :
-    MeasurePreserving
-      (fun q : ProductTorus3 =>
-        (D.torusFlow t q.1, q.2 + ((D.torusShift t q.1 : ℝ) : AxialCircle)))
-      productMeasure productMeasure := by
-  refine (D.measurePreserving_torusFlow t).skew_product
-    (g := fun y s => s + ((D.torusShift t y : ℝ) : AxialCircle)) ?_ ?_
-  · exact measurable_snd.add
-      ((AddCircle.measurable_mk'.comp (D.measurable_torusShift t)).comp measurable_fst)
-  · filter_upwards with y
-    exact (measurePreserving_add_right axialMeasure
-      ((D.torusShift t y : ℝ) : AxialCircle)).map_eq
-
-/-- **The particle flow preserves the volume of the literal three-torus.**  The flow is the skew
-product of step 3 read through the measure-preserving identification `productToLiteral` of the
-product model with `Torus 3`.  This is the `measurePreserving` field of `IsIdealInductionGroup`
-(proof of `cor:ideal-growth`). -/
-theorem measurePreserving_literalFlow (t : ℝ) :
-    MeasurePreserving (D.literalFlow t) (volume : Measure (Torus 3)) volume := by
-  have hcomp := measurePreserving_productToLiteral.comp (D.measurePreserving_torusSkewFlow t)
-  have hfun : (⇑productToLiteral ∘ fun q : ProductTorus3 =>
-      (D.torusFlow t q.1, q.2 + ((D.torusShift t q.1 : ℝ) : AxialCircle))) =
-      D.literalFlow t ∘ ⇑productToLiteral :=
-    funext fun q ↦ (D.literalFlow_productToLiteral t q.1 q.2).symm
-  rw [hfun] at hcomp
-  have hback := hcomp.comp (measurePreserving_productToLiteral.symm productToLiteral)
-  have hid : (D.literalFlow t ∘ ⇑productToLiteral) ∘ ⇑productToLiteral.symm =
-      D.literalFlow t := by
-    funext x
-    simp only [Function.comp_apply, MeasurableEquiv.apply_symm_apply]
-  rwa [hid] at hback
-
-/-! ## Transport corollaries -/
-
 /-- The particle flow is measurable, being continuous. -/
 theorem measurable_literalFlow (t : ℝ) : Measurable (D.literalFlow t) :=
   (D.continuous_literalFlow t).measurable
@@ -487,6 +392,192 @@ inverse. -/
 theorem measurableEmbedding_literalFlow (t : ℝ) :
     MeasurableEmbedding (D.literalFlow t) :=
   (D.literalFlowMeasurableEquiv t).measurableEmbedding
+
+/-! ## `ℤ²`-invariance of the two differentials -/
+
+/-- The differential of the plane flow is `ℤ²`-periodic. -/
+theorem fderiv_flow_add_int (t : ℝ) (x : ℝ × ℝ) (m n : ℤ) :
+    fderiv ℝ (D.flow t) (x.1 + m, x.2 + n) = fderiv ℝ (D.flow t) x := by
+  have hxv : ((x.1 + (m : ℝ), x.2 + (n : ℝ)) : ℝ × ℝ) = x + ((m : ℝ), (n : ℝ)) := rfl
+  have hfun : (fun z : ℝ × ℝ ↦ D.flow t (z + ((m : ℝ), (n : ℝ)))) =
+      fun z : ℝ × ℝ ↦ D.flow t z + ((m : ℝ), (n : ℝ)) :=
+    funext fun z ↦ D.flow_add_int t z m n
+  rw [hxv, ← fderiv_comp_add_right, hfun, fderiv_add_const]
+
+/-- The differential of the axial shift is `ℤ²`-periodic. -/
+theorem fderiv_shift_add_int (t : ℝ) (x : ℝ × ℝ) (m n : ℤ) :
+    fderiv ℝ (D.shift t) (x.1 + m, x.2 + n) = fderiv ℝ (D.shift t) x := by
+  have hxv : ((x.1 + (m : ℝ), x.2 + (n : ℝ)) : ℝ × ℝ) = x + ((m : ℝ), (n : ℝ)) := rfl
+  have hfun : (fun z : ℝ × ℝ ↦ D.shift t (z + ((m : ℝ), (n : ℝ)))) = D.shift t :=
+    funext fun z ↦ D.isPeriodic_shift t z m n
+  rw [hxv, ← fderiv_comp_add_right, hfun]
+
+/-! ## The derivative flow -/
+
+/-- **The derivative flow read at a point of the plane**: the block matrix
+`[[D(flow t)(y), 0], [D(shift t)(y), 1]]`: the derivative `DΦ_t` of
+`eq:flow-variational-equation`, in closed form. -/
+def flowFDerivPlane (t : ℝ) (y : ℝ × ℝ) : R3 →L[ℝ] R3 :=
+  flowBlockCLM (fderiv ℝ (D.flow t) y) (fderiv ℝ (D.shift t) y)
+
+/-- **The derivative flow `DΦ_t`** (proof of `cor:ideal-growth`): the block matrix of the plane
+differentials, read at the canonical `(0,1]³` representative of the torus point.  By
+`flowFDeriv_literalTorusPoint` the representative is immaterial, and by
+`hasFDerivAt_literalFlowLift` this is the Fréchet derivative of the periodic lift at every
+point. -/
+def flowFDeriv (t : ℝ) (x : Torus 3) : R3 →L[ℝ] R3 :=
+  D.flowFDerivPlane t (literalIocPair x)
+
+/-- **The derivative flow is `ℤ²`-invariant on the plane**, so it descends to the torus. -/
+theorem flowFDerivPlane_add_int (t : ℝ) (x : ℝ × ℝ) (m n : ℤ) :
+    D.flowFDerivPlane t (x.1 + m, x.2 + n) = D.flowFDerivPlane t x := by
+  rw [flowFDerivPlane, flowFDerivPlane, D.fderiv_flow_add_int t x m n,
+    D.fderiv_shift_add_int t x m n]
+
+/-- **The derivative flow at the class of `a` is the block matrix at `a`**: the defining choice of
+representative is immaterial.  This is the identity a consumer uses to compute `flowFDeriv` from
+an explicit lift. -/
+theorem flowFDeriv_literalTorusPoint (t : ℝ) (a : R3) :
+    D.flowFDeriv t (literalTorusPoint a) = D.flowFDerivPlane t (a 0, a 1) := by
+  obtain ⟨k0, hk0⟩ := exists_intCast_add_of_literalTorusPoint_eq
+    (literalTorusPoint_literalIocRepresentative (literalTorusPoint a)) 0
+  obtain ⟨k1, hk1⟩ := exists_intCast_add_of_literalTorusPoint_eq
+    (literalTorusPoint_literalIocRepresentative (literalTorusPoint a)) 1
+  rw [flowFDeriv, literalIocPair, hk0, hk1]
+  exact D.flowFDerivPlane_add_int t (a 0, a 1) k0 k1
+
+/-- `flowFDeriv D t (π a)` is the Fréchet derivative at `a` of the periodic lift
+`literalFlowLift D t` of `Φ_t`, at *every* point of `ℝ³`, with no appeal to Rademacher's
+theorem (which the proof of `cor:ideal-growth` uses to define `DΦ_t` almost everywhere). -/
+theorem hasFDerivAt_literalFlowLift (t : ℝ) (a : R3) :
+    HasFDerivAt (D.literalFlowLift t) (D.flowFDeriv t (literalTorusPoint a)) a := by
+  have hpair : HasFDerivAt (fun x : R3 ↦ ((x 0, x 1) : ℝ × ℝ)) flowPairProjection a :=
+    flowPairProjection.hasFDerivAt
+  have hF := (D.differentiable_flow t ((a 0, a 1) : ℝ × ℝ)).hasFDerivAt
+  have hG := (D.differentiable_shift t ((a 0, a 1) : ℝ × ℝ)).hasFDerivAt
+  have hFc := hF.comp a hpair
+  have hGc := hG.comp a hpair
+  have hthird := ((EuclideanSpace.proj (2 : Fin 3) : R3 →L[ℝ] ℝ).hasFDerivAt (x := a)).add hGc
+  have hg : HasFDerivAt
+      (fun x : R3 ↦ (![(D.flow t (x 0, x 1)).1, (D.flow t (x 0, x 1)).2,
+        x 2 + D.shift t (x 0, x 1)] : Fin 3 → ℝ))
+      (ContinuousLinearMap.pi
+        ![(ContinuousLinearMap.fst ℝ ℝ ℝ).comp
+            ((fderiv ℝ (D.flow t) ((a 0, a 1) : ℝ × ℝ)).comp flowPairProjection),
+          (ContinuousLinearMap.snd ℝ ℝ ℝ).comp
+            ((fderiv ℝ (D.flow t) ((a 0, a 1) : ℝ × ℝ)).comp flowPairProjection),
+          (EuclideanSpace.proj 2 : R3 →L[ℝ] ℝ) +
+            (fderiv ℝ (D.shift t) ((a 0, a 1) : ℝ × ℝ)).comp flowPairProjection]) a := by
+    rw [hasFDerivAt_pi']
+    intro i
+    rw [ContinuousLinearMap.proj_pi]
+    fin_cases i
+    · exact hFc.fst
+    · exact hFc.snd
+    · exact hthird
+  have hfinal := ((EuclideanSpace.equiv (Fin 3) ℝ).symm.hasFDerivAt (x := _)).comp a hg
+  rw [D.flowFDeriv_literalTorusPoint, flowFDerivPlane, flowBlockCLM]
+  exact hfinal
+
+/-! ## The uniform bound -/
+
+/-- **The block bound at every point of the plane.**  The constant is a variable: each instance of
+the development supplies its own pointwise bounds on the two blocks, under its own hypotheses. -/
+theorem norm_flowFDerivPlane_le {C t : ℝ}
+    (hA : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.flow t) y‖ ≤ C)
+    (hphi : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.shift t) y‖ + 1 ≤ C) (y : ℝ × ℝ) :
+    ‖D.flowFDerivPlane t y‖ ≤ 2 * C :=
+  norm_flowBlockCLM_le (hA y) (hphi y)
+
+/-- **The uniform bound on the derivative flow** at every point of the torus. -/
+theorem norm_flowFDeriv_le {C t : ℝ}
+    (hA : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.flow t) y‖ ≤ C)
+    (hphi : ∀ y : ℝ × ℝ, ‖fderiv ℝ (D.shift t) y‖ + 1 ≤ C) (x : Torus 3) :
+    ‖D.flowFDeriv t x‖ ≤ 2 * C :=
+  D.norm_flowFDerivPlane_le hA hphi _
+
+/-! ## The group law -/
+
+/-- `DΦ_0 = id`. -/
+theorem flowFDeriv_zero : D.flowFDeriv 0 = fun _ ↦ ContinuousLinearMap.id ℝ R3 := by
+  funext x
+  have hF : D.flow 0 = fun z : ℝ × ℝ ↦ z := funext D.flow_zero
+  have hG : D.shift 0 = fun _ : ℝ × ℝ ↦ (0 : ℝ) := funext D.shift_zero
+  rw [flowFDeriv, flowFDerivPlane, hF, hG, fderiv_fun_id, fderiv_fun_const]
+  exact flowBlockCLM_id
+
+/-- **The chain rule** `DΦ_{s+t}(a) = DΦ_s(Φ_t a) DΦ_t(a)` (proof of `cor:ideal-growth`, where it
+holds almost everywhere; here everywhere): both sides are the
+derivative at a lift of the composite lift, and the derivative is unique. -/
+theorem flowFDeriv_add (s t : ℝ) (x : Torus 3) :
+    D.flowFDeriv (s + t) x = (D.flowFDeriv s (D.literalFlow t x)).comp (D.flowFDeriv t x) := by
+  obtain ⟨a, rfl⟩ := literalTorusPoint_surjective x
+  have hinner := D.hasFDerivAt_literalFlowLift t a
+  have houter := D.hasFDerivAt_literalFlowLift s (D.literalFlowLift t a)
+  rw [D.literalTorusPoint_literalFlowLift t a] at houter
+  have hcomp := houter.comp a hinner
+  have hsum : HasFDerivAt (D.literalFlowLift (s + t))
+      (D.flowFDeriv (s + t) (literalTorusPoint a)) a :=
+    D.hasFDerivAt_literalFlowLift (s + t) a
+  have hfun : (D.literalFlowLift s ∘ D.literalFlowLift t) = D.literalFlowLift (s + t) :=
+    funext fun b ↦ D.literalFlowLift_comp s t b
+  rw [hfun] at hcomp
+  exact hsum.unique hcomp
+
+/-! ## Measurability in the space variable -/
+
+/-- The derivative flow is a measurable function of the plane point: both blocks are measurable
+differentials of everywhere-differentiable maps, and the block matrix is continuous in them. -/
+theorem measurable_flowFDerivPlane (t : ℝ) : Measurable (D.flowFDerivPlane t) := by
+  have hfun : D.flowFDerivPlane t = fun y : ℝ × ℝ ↦
+      flowBlockCLM (fderiv ℝ (D.flow t) y) (fderiv ℝ (D.shift t) y) := rfl
+  rw [hfun]
+  exact measurable_flowBlockCLM_comp (measurable_fderiv ℝ (D.flow t))
+    (measurable_fderiv ℝ (D.shift t))
+
+/-- **The derivative flow is measurable on the torus.**  It is the measurable block matrix read at
+the measurable canonical section of the quotient. -/
+theorem measurable_flowFDeriv (t : ℝ) : Measurable (D.flowFDeriv t) :=
+  (D.measurable_flowFDerivPlane t).comp measurable_literalIocPair
+
+end PeriodizedPlaneFlow
+
+/-! ## Measure preservation -/
+
+/-- **A periodised plane flow with unit Jacobian**: the datum over which the particle flow preserves
+the volume and the Cauchy transport is defined. -/
+structure PeriodizedPlaneFlowData extends PeriodizedPlaneFlow where
+  /-- **`det Dflow_t = 1`.**  For the flow of the paper this is Liouville's formula
+  (`FastDynamo/Dynamics/Flow/Liouville.lean`). -/
+  det_fderiv_flow : ∀ (t : ℝ) (x : ℝ × ℝ),
+    LinearMap.det ((fderiv ℝ (flow t) x : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1
+  /-- The fundamental box `(0,1]²` is invariant. -/
+  flow_mem_pairUnitIocBox : ∀ (t : ℝ) {x : ℝ × ℝ},
+    x ∈ pairUnitIocBox → flow t x ∈ pairUnitIocBox
+
+/-- The underlying periodised plane flow of a datum. -/
+instance : Coe PeriodizedPlaneFlowData PeriodizedPlaneFlow :=
+  ⟨PeriodizedPlaneFlowData.toPeriodizedPlaneFlow⟩
+
+namespace PeriodizedPlaneFlowData
+
+variable (D : PeriodizedPlaneFlowData)
+
+/-- **`det DΦ_t = 1`** at every point of the torus: the determinant of the block matrix `DΦ_t` is
+that of its transverse block. -/
+theorem det_flowFDeriv (t : ℝ) (x : Torus 3) : (D.flowFDeriv t x).det = 1 := by
+  rw [PeriodizedPlaneFlow.flowFDeriv, PeriodizedPlaneFlow.flowFDerivPlane, det_flowBlockCLM]
+  exact D.det_fderiv_flow t _
+
+/-- **The particle flow preserves the volume of the three-torus** (proof of `cor:ideal-growth`):
+its periodic lift is a differentiable bijection of `ℝ³` with `det DΦ_t = 1`, and the area formula
+applies (`measurePreserving_of_isLiteralTorusLift`). -/
+theorem measurePreserving_literalFlow (t : ℝ) :
+    MeasurePreserving (D.literalFlow t) (volume : Measure (Torus 3)) volume :=
+  measurePreserving_of_isLiteralTorusLift (D.measurable_literalFlow t)
+    (D.literalFlowMeasurableEquiv t).bijective (D.isLiteralTorusLift_literalFlow t)
+    (D.injective_literalFlowLift t) (D.hasFDerivAt_literalFlowLift t)
+    fun a ↦ by rw [D.det_flowFDeriv, abs_one]
 
 /-- The particle flow is quasi measure preserving.  This is the form in which almost-everywhere
 statements are pulled back along `Φ_t` in the Cauchy formula `eq:ideal-cauchy-formula`. -/

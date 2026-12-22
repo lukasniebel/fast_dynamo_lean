@@ -21,15 +21,12 @@ module supplies `R_alpha` and the rotation `J` by a right angle on the chart coo
 * the group law `R_alpha ∘ R_beta = R_{alpha + beta}` and the inverse `R_{-alpha}`;
 * invariance of the Euclidean radius `‖pairToWholePlane z‖`, which is what makes the cell
   profiles `omega_n` and `g_n` constant along a trajectory (proof of `prop:particle-flow`);
-* the `t`-derivative `d/dt R_{t omega} z = omega J (R_{t omega} z)`, the ODE verification in
-  the proof of `prop:particle-flow`;
+* the `t`-derivative `d/dt R_{t omega} z = omega J (R_{t omega} z)`;
 * the `z`-derivative as the continuous linear map `planeRotateCLM`, entering the differential
   `D_y (R_{t omega_n(r)} z) = R_{t omega_n(r)} [id + t omega_n'(r) J z ⊗ e_r]` of the proof of
   `prop:particle-flow`;
-* the determinants needed for `det D Phi_t = 1`: `det R_alpha = 1` and
-  `det (id + phi ⊗ u) = 1` for a rank-one perturbation with `phi u = 0`.  The paper obtains
-  `det D Phi_t = 1` in the proof of `cor:ideal-growth` from Liouville's formula and `Div u = 0`;
-  the Lean computes the determinant of the explicit differential instead.
+* the determinants `det R_alpha = 1` and `det (id + phi ⊗ u) = 1` for a rank-one perturbation with
+  `phi u = 0`.
 
 **Metric warning.**  `ℝ × ℝ` carries the product (sup) metric, so `‖·‖` on `ℝ × ℝ` is *not*
 the Euclidean radius of the chart; the Euclidean radius is `‖pairToWholePlane z‖`
@@ -148,9 +145,7 @@ theorem norm_pairToWholePlane_perp (z : ℝ × ℝ) :
 /-! ## Differentiability in the angle -/
 
 /-- The time derivative of the rotating trajectory:
-`d/ds R_{s omega} z = omega · J (R_{s omega} z)`.  This is the transverse half of the ODE
-verification in the proof of `prop:particle-flow`.  Consumed by
-`hasDerivAt_cellTransverseFlow` (`Flow/CellFlowMap.lean`). -/
+`d/ds R_{s omega} z = omega · J (R_{s omega} z)`. -/
 theorem hasDerivAt_planeRotate_mul (ω : ℝ) (z : ℝ × ℝ) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ planeRotate (s * ω) z)
       (ω • perp (planeRotate (t * ω) z)) t := by
@@ -262,8 +257,7 @@ theorem linearFunctional_pair_apply (φ : (ℝ × ℝ) →L[ℝ] ℝ) (u : ℝ �
     _ = u.1 * φ (1, 0) + u.2 * φ (0, 1) := by
         rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
 
-/-- **Liouville, rotation part** (proof of `cor:ideal-growth`): a plane rotation has
-determinant `1`. -/
+/-- A plane rotation has determinant `1`. -/
 theorem det_planeRotateCLM (α : ℝ) :
     LinearMap.det ((planeRotateCLM α : (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1 := by
   have hmat : LinearMap.toMatrix (Module.Basis.finTwoProd ℝ) (Module.Basis.finTwoProd ℝ)
@@ -275,7 +269,7 @@ theorem det_planeRotateCLM (α : ℝ) :
   rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), hmat, Matrix.det_fin_two_of]
   linear_combination Real.sin_sq_add_cos_sq α
 
-/-- **Liouville, shear part** (proof of `cor:ideal-growth`): a rank-one perturbation
+/-- A rank-one perturbation
 `w ↦ phi w • u` of the identity has determinant `1` as soon as `phi u = 0`.  This is the shape
 in which the differential `id + t omega_n'(r) J z ⊗ e_r` of the proof of `prop:particle-flow`
 occurs, with `u = J z` and
@@ -294,9 +288,8 @@ theorem det_id_add_smulRight (φ : (ℝ × ℝ) →L[ℝ] ℝ) (u : ℝ × ℝ) 
   rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), hmat, Matrix.det_fin_two_of]
   linear_combination hexp
 
-/-- **Liouville for the cell flow** (proof of `cor:ideal-growth`): the differential
-`R_alpha [id + phi ⊗ u]` of the proof of `prop:particle-flow` has determinant `1` whenever
-`phi u = 0`.  This is the composite shape in which the transverse Jacobian of `Phi_t` occurs. -/
+/-- The differential `R_alpha [id + phi ⊗ u]` of the proof of `prop:particle-flow` has determinant
+`1` whenever `phi u = 0`. -/
 theorem det_planeRotateCLM_comp_id_add_smulRight
     (α : ℝ) (φ : (ℝ × ℝ) →L[ℝ] ℝ) (u : ℝ × ℝ) (hu : φ u = 0) :
     LinearMap.det (((planeRotateCLM α).comp

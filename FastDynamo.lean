@@ -33,7 +33,7 @@ public import FastDynamo.Analysis.ProductTransportEnergy
 public import FastDynamo.Analysis.InductionDivergence
 public import FastDynamo.Analysis.TransverseW1Inf
 public import FastDynamo.Analysis.TransverseChart
-public import FastDynamo.Analysis.PlaneJacobian
+public import FastDynamo.Analysis.LiouvilleFormula
 public import FastDynamo.Analysis.R3Assembly
 public import FastDynamo.Analysis.R3BlockComplexify
 public import FastDynamo.Analysis.Realification
@@ -266,10 +266,12 @@ public import FastDynamo.Dynamics.Flow.PlaneFlowRegularity
 public import FastDynamo.Dynamics.Flow.PlaneFlowLipschitz
 public import FastDynamo.Dynamics.Flow.PeriodizedFlowData
 public import FastDynamo.Dynamics.Flow.PeriodizedFlowSymbol
+public import FastDynamo.Dynamics.Flow.AreaFormula
 public import FastDynamo.Dynamics.Flow.TorusFlow
 public import FastDynamo.Dynamics.Flow.Trajectory
 public import FastDynamo.Dynamics.Flow.Entropy
 public import FastDynamo.Dynamics.Flow.FlowDerivative
+public import FastDynamo.Dynamics.Flow.Liouville
 public import FastDynamo.Dynamics.Flow.MeasurePreserving
 public import FastDynamo.Dynamics.Flow.ParticleFlowProof
 public import FastDynamo.Dynamics.Flow.ParticleFlowUniqueness

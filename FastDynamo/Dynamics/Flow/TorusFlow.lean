@@ -10,7 +10,7 @@ public import FastDynamo.Dynamics.Flow.PeriodizedFlowData
 `planePeriodizedTransverseFlow` together with the `ℤ²`-periodic axial shift
 `planePeriodizedAxialShift` of `prop:particle-flow` (`eq:explicit-particle-flow`), and
 `FastDynamo/Dynamics/Flow/PlaneFlowLipschitz.lean` supplies their uniform Lipschitz constants.
-This module packages the two as a `PeriodizedPlaneFlowData`
+This module packages the two as a `PeriodizedPlaneFlow`
 (`FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean`) and reads off the flow `Φ_t : T³ → T³`
 defined at the start of §4,
 
@@ -24,15 +24,10 @@ differentiate maps of the torus ("the periodic lift of `u` and the corresponding
 
 ## Contents
 
-* The two plane-level facts the datum needs and no other module states: the unit Jacobian
-  `det_fderiv_planePeriodizedTransverseFlow` (`det DΦ_t = 1`, which the proof of
-  `cor:ideal-growth` obtains almost everywhere from Liouville's formula and `div u = 0`; here it
-  is computed pointwise from the closed rank-one derivative formula of
-  `FastDynamo/Dynamics/Flow/CellFlowMap.lean`, and Liouville's formula is not used) and the
-  invariance `planePeriodizedTransverseFlow_mem_pairUnitIocBox` of the fundamental box.
-* `fullFlowData` — the datum itself, and with it `torusTransverseFlow`, `torusAxialShift`,
-  `literalFlow` and `literalFlowLift` as the instantiations of `torusFlow`, `torusShift`,
-  `PeriodizedPlaneFlowData.literalFlow` and `PeriodizedPlaneFlowData.literalFlowLift`.  The
+* `planePeriodizedTransverseFlow_mem_pairUnitIocBox` — the fundamental box `(0,1]²` is invariant.
+* `fullFlow` — the periodised plane flow itself, and with it `torusTransverseFlow`,
+  `torusAxialShift`, `literalFlow` and `literalFlowLift` as the instantiations of `torusFlow`,
+  `torusShift`, `PeriodizedPlaneFlow.literalFlow` and `PeriodizedPlaneFlow.literalFlowLift`.  The
   descent identities, the time origin, the inverse (`literalFlow_neg_literalFlow`,
   `Φ_t⁻¹ = Φ_{-t}`, proof of `prop:particle-flow`), the iterate law, continuity and
   `isLiteralTorusLift_literalFlow` (`IsLiteralTorusLift` of
@@ -41,16 +36,16 @@ differentiate maps of the torus ("the periodic lift of `u` and the corresponding
   `literalFlow_eq_self_of_accumulationPoint` — `eq:explicit-particle-flow` and the fixed points of
   `prop:particle-flow` read at torus level (the statement of `prop:particle-flow`: "Every point
   outside the cells, on their boundaries, and of the accumulation circle `{p_∞} × T` is fixed", the
-  cells being the buffer discs `D(p_n, R_n)`).  The development *defines* the flow cell by cell, so
-  the display is proved rather than assumed; since the flow is *the* particle flow of the velocity
-  (`Flow/ParticleFlowUniqueness.lean`), these are statements about the paper's `Φ_t`.  The paper
+  cells being the buffer discs `D(p_n, R_n)`).  They unfold the definition of `literalFlow`; since
+  `literalFlow` is *the* particle flow of the velocity (`Flow/ParticleFlowProof.lean`,
+  `Flow/ParticleFlowUniqueness.lean`), they are statements about the paper's `Φ_t`.  The paper
   states the cell formula for `y ∈ D(p_n, R_n)` in its coordinate chart; the Lean statement takes
   `y` to be the representative of the horizontal block in the fundamental box `(0,1]²` (where all
   buffer discs lie).  The fixed-point hypothesis is that every integer translate of the chosen
   horizontal representative misses every buffer disc, which is what "outside the discs" means on the
   torus; boundary points are covered because `bufferDisk` is the open disc.
 * `lipschitzWith_literalFlow` — the descent of the plane constant, the one part of the torus
-  tower that is *not* generic: the truncated tower carries no Lipschitz constant.  The
+  tower that is *not* generic.  The
   transverse coordinates inherit `flowLipschitzBound … t` unchanged, because
   `transverseTorusPoint` is `1`-Lipschitz and
   `lipschitzWith_of_factorsThrough_transverseTorusPoint` transfers the constant with no loss; the
@@ -92,32 +87,7 @@ variable (h : PonomarenkoSmoothingWidth)
 variable (P : TorusCellPlacement (r := r) (1 + (h : ℝ)))
 variable (angularSpeed axialSpeed tau : ℝ)
 
-/-! ## The unit Jacobian and the invariant fundamental box -/
-
-/-- **`det DΦ_t = 1` on the plane** (cf. the proof of `cor:ideal-growth`, which obtains it almost
-everywhere from Liouville's formula).  Inside a buffer disc the
-derivative is `FastDynamo/Dynamics/Flow/CellFlowMap.lean`'s
-`R_{tω} ∘ (id + (t ∇ω) ⊗ J(x - p_n))`, whose determinant is `1` because `∇ω (J(x - p_n)) = 0`;
-outside every buffer disc the flow is the identity. -/
-theorem det_fderiv_planeTransverseFlow (t : ℝ) (x : ℝ × ℝ) :
-    LinearMap.det ((fderiv ℝ (planeTransverseFlow h P angularSpeed t) x :
-      (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1 := by
-  by_cases hbuf : ∃ n : ℕ, x ∈ P.scaleFamily.bufferDisk n
-  · obtain ⟨n, hn⟩ := hbuf
-    rw [fderiv_planeTransverseFlow_eq_cell_of_mem_bufferDisk h P angularSpeed t hn]
-    exact det_fderiv_cellTransverseFlow h P angularSpeed n t x
-  · push Not at hbuf
-    rw [fderiv_planeTransverseFlow_eq_id_of_outside_buffers h P angularSpeed t hbuf]
-    simp
-
-/-- **`det DΦ_t = 1` for the `ℤ²`-equivariant plane flow.**  The periodisation has, near every
-point, the differential of a single integer translate of the chart-side flow
-(`fderiv_planePeriodizedTransverseFlow`), so its Jacobian determinant is again `1`. -/
-theorem det_fderiv_planePeriodizedTransverseFlow (t : ℝ) (x : ℝ × ℝ) :
-    LinearMap.det ((fderiv ℝ (planePeriodizedTransverseFlow h P angularSpeed t) x :
-      (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ)) = 1 := by
-  rw [fderiv_planePeriodizedTransverseFlow h P angularSpeed t x]
-  exact det_fderiv_planeTransverseFlow h P angularSpeed _ _
+/-! ## The invariant fundamental box -/
 
 /-- On the fundamental box the periodisation is a single translate — the trivial one — so the
 `ℤ²`-equivariant flow agrees there with the chart-side flow. -/
@@ -147,16 +117,14 @@ theorem planePeriodizedTransverseFlow_mem_pairUnitIocBox (t : ℝ) {x : ℝ × �
     rw [planeTransverseFlow_eq_self_of_outside_buffers h P angularSpeed t hbuf]
     exact hx
 
-/-! ## The periodised plane-flow datum of the full flow -/
+/-! ## The periodised plane flow of the paper -/
 
-/-- **The periodised plane-flow datum of the paper's particle flow**: the `ℤ²`-equivariant
-transverse flow `planePeriodizedTransverseFlow` together with the `ℤ²`-periodic axial shift
-`planePeriodizedAxialShift`.  Every torus-level construction of the development —
-`literalFlow`, its lift, measure preservation, `flowFDeriv`, `idealSymbol`, `idealTransport` —
-is the corresponding generic construction of
-`FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean` at this datum.  The truncated tower of
-`FastDynamo/Dynamics/Ideal/TruncatedFlow.lean` is the same constructions at `truncatedFlowData`. -/
-def fullFlowData : PeriodizedPlaneFlowData where
+/-- **The periodised plane flow of the paper's particle flow**: the `ℤ²`-equivariant transverse flow
+`planePeriodizedTransverseFlow` together with the `ℤ²`-periodic axial shift
+`planePeriodizedAxialShift`.  `literalFlow`, its lift and `flowFDeriv` are the generic constructions
+of `FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean` at this instance; the constructions that need
+the unit Jacobian are those at `fullFlowData` (`FastDynamo/Dynamics/Flow/Liouville.lean`). -/
+def fullFlow : PeriodizedPlaneFlow where
   flow := planePeriodizedTransverseFlow h P angularSpeed
   shift := planePeriodizedAxialShift h P axialSpeed tau
   flow_add_int := planePeriodizedTransverseFlow_add_int h P angularSpeed
@@ -168,9 +136,6 @@ def fullFlowData : PeriodizedPlaneFlowData where
     planePeriodizedAxialShift_planePeriodizedTransverseFlow_add h P angularSpeed axialSpeed tau
   differentiable_flow := differentiable_planePeriodizedTransverseFlow h P angularSpeed
   differentiable_shift := differentiable_planePeriodizedAxialShift h P axialSpeed tau
-  det_fderiv_flow := det_fderiv_planePeriodizedTransverseFlow h P angularSpeed
-  flow_mem_pairUnitIocBox := fun t _ hx ↦
-    planePeriodizedTransverseFlow_mem_pairUnitIocBox h P angularSpeed t hx
 
 /-! ## The transverse flow and the axial shift of the two-torus -/
 
@@ -178,7 +143,7 @@ def fullFlowData : PeriodizedPlaneFlowData where
 along `transverseTorusPoint`.  It is the periodised flow that descends — the chart-side
 `planeTransverseFlow` is supported in `placementChart` and is *not* `ℤ²`-equivariant.
 
-It is written out rather than read off `fullFlowData` only so that it keeps the axial parameters
+It is written out rather than read off `fullFlow` only so that it keeps the axial parameters
 out of its signature; the two agree by definition. -/
 def torusTransverseFlow (t : ℝ) : TransverseTorus → TransverseTorus :=
   transverseDescent fun x ↦
@@ -210,18 +175,18 @@ theorem torusAxialShift_transverseTorusPoint (t : ℝ) (x : ℝ × ℝ) :
 flow `Φ_t` defined at the start of §4): the transverse block flows by `torusTransverseFlow` and the
 axial coordinate is translated by `torusAxialShift`, the translation being taken modulo one. -/
 abbrev literalFlow (t : ℝ) (x : Torus 3) : Torus 3 :=
-  (fullFlowData h P angularSpeed axialSpeed tau).literalFlow t x
+  (fullFlow h P angularSpeed axialSpeed tau).literalFlow t x
 
 /-- **The periodic lift of the flow** (proof of `cor:ideal-growth`): the plane flow in the first two
 coordinates, the plane axial shift added to the third. -/
 abbrev literalFlowLift (t : ℝ) (a : R3) : R3 :=
-  (fullFlowData h P angularSpeed axialSpeed tau).literalFlowLift t a
+  (fullFlow h P angularSpeed axialSpeed tau).literalFlowLift t a
 
 /-- Transverse coordinates of the flow. -/
 theorem literalFlow_apply_castSucc (t : ℝ) (x : Torus 3) (j : Fin 2) :
     literalFlow h P angularSpeed axialSpeed tau t x j.castSucc =
       torusTransverseFlow h P angularSpeed t (fun i : Fin 2 ↦ x i.castSucc) j :=
-  (fullFlowData h P angularSpeed axialSpeed tau).literalFlow_apply_castSucc t x j
+  (fullFlow h P angularSpeed axialSpeed tau).literalFlow_apply_castSucc t x j
 
 /-- Axial coordinate of the flow. -/
 theorem literalFlow_apply_last (t : ℝ) (x : Torus 3) :
@@ -242,39 +207,39 @@ theorem literalFlowLift_pair (t : ℝ) (a : R3) :
 theorem isLiteralTorusLift_literalFlow (t : ℝ) :
     IsLiteralTorusLift (literalFlow h P angularSpeed axialSpeed tau t)
       (literalFlowLift h P angularSpeed axialSpeed tau t) :=
-  (fullFlowData h P angularSpeed axialSpeed tau).isLiteralTorusLift_literalFlow t
+  (fullFlow h P angularSpeed axialSpeed tau).isLiteralTorusLift_literalFlow t
 
 /-- The lift read through the quotient is the flow, in the direction the chain rule uses. -/
 theorem literalTorusPoint_literalFlowLift (t : ℝ) (a : R3) :
     literalTorusPoint (literalFlowLift h P angularSpeed axialSpeed tau t a) =
       literalFlow h P angularSpeed axialSpeed tau t (literalTorusPoint a) :=
-  (fullFlowData h P angularSpeed axialSpeed tau).literalTorusPoint_literalFlowLift t a
+  (fullFlow h P angularSpeed axialSpeed tau).literalTorusPoint_literalFlowLift t a
 
 /-! ## The group laws of the flow -/
 
 /-- `Φ_0 = id` (the initial condition of the flow equation at the start of §4). -/
 theorem literalFlow_zero (x : Torus 3) :
     literalFlow h P angularSpeed axialSpeed tau 0 x = x :=
-  (fullFlowData h P angularSpeed axialSpeed tau).literalFlow_zero x
+  (fullFlow h P angularSpeed axialSpeed tau).literalFlow_zero x
 
 /-- **`Φ_t⁻¹ = Φ_{-t}`** (proof of `prop:particle-flow`), the clause `MainLagrangianClauses` asks
 for. -/
 theorem literalFlow_neg_literalFlow (t : ℝ) (x : Torus 3) :
     literalFlow h P angularSpeed axialSpeed tau (-t)
         (literalFlow h P angularSpeed axialSpeed tau t x) = x :=
-  (fullFlowData h P angularSpeed axialSpeed tau).literalFlow_neg t x
+  (fullFlow h P angularSpeed axialSpeed tau).literalFlow_neg t x
 
 /-- The iterate law `(Φ_t)^[m] = Φ_{m t}`, used with the power rule for the entropy in
 `FastDynamo/Dynamics/Flow/Entropy.lean`. -/
 theorem literalFlow_iterate (t : ℝ) (m : ℕ) :
     (literalFlow h P angularSpeed axialSpeed tau t)^[m] =
       literalFlow h P angularSpeed axialSpeed tau (m * t) :=
-  (fullFlowData h P angularSpeed axialSpeed tau).literalFlow_iterate t m
+  (fullFlow h P angularSpeed axialSpeed tau).literalFlow_iterate t m
 
 /-- The flow is continuous at every time. -/
 theorem continuous_literalFlow (t : ℝ) :
     Continuous (literalFlow h P angularSpeed axialSpeed tau t) :=
-  (fullFlowData h P angularSpeed axialSpeed tau).continuous_literalFlow t
+  (fullFlow h P angularSpeed axialSpeed tau).continuous_literalFlow t
 
 /-! ## `eq:explicit-particle-flow` and the fixed points, at torus level -/
 
@@ -301,7 +266,7 @@ buffer disc (the paper states the formula for `y ∈ D(p_n, R_n)` in its coordin
 buffer disc lies in the fundamental box, so this is the same set of points); the profiles `ω_n`,
 `g_n` are `cellAngularSpeed`, `cellAxialSpeed`, which are `eq:particle-cell-profiles`.
 
-The development *defines* the flow cell by cell, so this is a chain of the four reductions:
+The definition of `literalFlow` is unfolded by four reductions:
 the descent identities of `torusTransverseFlow`/`torusAxialShift`, the agreement of the
 periodisation with the chart-side maps on the fundamental box, the single-cell reductions
 `planeTransverseFlow_eq_cell_of_mem_bufferDisk`/`planeAxialShift_eq_cell_of_mem_bufferDisk`,
@@ -348,7 +313,7 @@ theorem literalFlow_eq_self_of_forall_not_mem_bufferDisk (t : ℝ) {x : Torus 3}
     (hout : ∀ (k : ℤ × ℤ) (n : ℕ),
       (y - ((k.1 : ℝ), (k.2 : ℝ))) ∉ P.scaleFamily.bufferDisk n) :
     literalFlow h P angularSpeed axialSpeed tau t x = x := by
-  refine (fullFlowData h P angularSpeed axialSpeed tau).literalFlow_eq_self ?_ ?_
+  refine (fullFlow h P angularSpeed axialSpeed tau).literalFlow_eq_self ?_ ?_
   · show torusTransverseFlow h P angularSpeed t (fun j : Fin 2 ↦ x j.castSucc) =
       fun j : Fin 2 ↦ x j.castSucc
     rw [← hy, torusTransverseFlow_transverseTorusPoint]
