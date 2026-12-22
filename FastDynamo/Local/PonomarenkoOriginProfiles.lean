@@ -16,10 +16,9 @@ across `r = 0`.  This module supplies the ingredients of that computation, which
 mode without dividing by the polar radius.
 
 The scalar layer shows that the two transverse squared-radius coefficients of the interior
-branches are entire, hence smooth on real squared radii, and computes their values at the
-origin.  A generic calculus layer differentiates a smooth function of `|y|²` and its product
+branches are entire, hence smooth on real squared radii.  A generic calculus layer differentiates a smooth function of `|y|²` and its product
 with `z²` on the whole plane.  The last part packages the real squared-radius profiles `Φ₋`,
-`Φ₊` with their smoothness and their values at the origin.
+`Φ₊` with their smoothness.
 
 No exterior, interface, Sobolev, or eigenmode claim is made here.
 
@@ -27,12 +26,12 @@ No exterior, interface, Sobolev, or eigenmode claim is made here.
 
 * Regular squared-radius coefficients at the Ponomarenko axis: the entire hypergeometric
   building block, analyticity of the two transverse squared-radius coefficients, their real
-  restrictions and smoothness, and their exact origin values.
+  restrictions and smoothness.
 * Cartesian regularity for squared-radius profiles: the generic radial scalar
   `radialScalar` and the degree-two factor `degreeTwoFactor`, their Fréchet derivatives,
   explicit first derivatives, values at the origin, and smoothness.
-* The real squared-radius profiles `minusOriginProfile`, `plusOriginProfile`, their
-  smoothness and their values at the origin.
+* The real squared-radius profiles `minusOriginProfile`, `plusOriginProfile` and their
+  smoothness.
 -/
 
 @[expose] public section
@@ -43,7 +42,7 @@ No exterior, interface, Sobolev, or eigenmode claim is made here.
 The interior scalar branches have already been factored into powers of the polar radius
 times functions of `r²`.  The two transverse coefficient functions are recorded here as
 entire in their squared-radius argument, hence real analytic (and smooth) after
-restriction to real squared radii.  Their exact values at the origin are also computed.
+restriction to real squared radii.
 
 These are scalar regularity facts only.  No Cartesian extension or Sobolev claim is made
 in this part.
@@ -56,6 +55,7 @@ namespace PonomarenkoOriginCoefficients
 
 open Complex Set
 open ModifiedBesselBoundaryBehavior
+open PonomarenkoRadialJump
 
 /-! ## Entire squared-radius coefficients -/
 
@@ -65,7 +65,7 @@ private theorem squaredRadiusArgument_analyticAt (kappa s : ℂ) :
     AnalyticAt ℂ (fun t : ℂ ↦ kappa ^ 2 * t / 4) s := by
   fun_prop
 
-/-- The signed order-zero squared-radius coefficient is entire. -/
+/-- The order-zero squared-radius coefficient is entire. -/
 theorem minusInsideSquaredRadiusCoefficient_analyticAt (kappa s : ℂ) :
     AnalyticAt ℂ (minusInsideSquaredRadiusCoefficient kappa) s := by
   have hhyper : AnalyticAt ℂ
@@ -77,11 +77,11 @@ theorem minusInsideSquaredRadiusCoefficient_analyticAt (kappa s : ℂ) :
       (squaredRadiusArgument_analyticAt kappa s)
   let f : ℂ → ℂ := fun t ↦ regularizedHGFun 0 {(1 : ℂ)} (kappa ^ 2 * t / 4)
   have hfun : minusInsideSquaredRadiusCoefficient kappa =
-      (-ModifiedBessel.K0 kappa) • f := by
+      (minusAmplitude kappa / ModifiedBessel.I0 kappa) • f := by
     funext t
     simp [minusInsideSquaredRadiusCoefficient, f]
   rw [hfun]
-  exact hhyper.const_smul (c := -ModifiedBessel.K0 kappa)
+  exact hhyper.const_smul (c := minusAmplitude kappa / ModifiedBessel.I0 kappa)
 
 /-- The order-two squared-radius coefficient is entire. -/
 theorem plusInsideSquaredRadiusCoefficient_analyticAt (kappa s : ℂ) :
@@ -95,15 +95,15 @@ theorem plusInsideSquaredRadiusCoefficient_analyticAt (kappa s : ℂ) :
       (squaredRadiusArgument_analyticAt kappa s)
   let f : ℂ → ℂ := fun t ↦ regularizedHGFun 0 {(3 : ℂ)} (kappa ^ 2 * t / 4)
   have hfun : plusInsideSquaredRadiusCoefficient kappa =
-      (ModifiedBessel.K2 kappa * (kappa ^ 2 / 4)) • f := by
+      (plusAmplitude kappa / ModifiedBessel.I2 kappa * (kappa ^ 2 / 4)) • f := by
     funext t
     simp [plusInsideSquaredRadiusCoefficient, f, mul_assoc]
   rw [hfun]
-  exact hhyper.const_smul (c := ModifiedBessel.K2 kappa * (kappa ^ 2 / 4))
+  exact hhyper.const_smul (c := plusAmplitude kappa / ModifiedBessel.I2 kappa * (kappa ^ 2 / 4))
 
 /-! ## Real squared-radius restrictions -/
 
-/-- The signed order-zero coefficient restricted to real squared radii is real analytic. -/
+/-- The order-zero coefficient restricted to real squared radii is real analytic. -/
 theorem minusInsideSquaredRadiusCoefficient_real_analyticAt (kappa : ℂ) (s : ℝ) :
     AnalyticAt ℝ (fun t : ℝ ↦ minusInsideSquaredRadiusCoefficient kappa (t : ℂ)) s :=
   (minusInsideSquaredRadiusCoefficient_analyticAt kappa (s : ℂ)).restrictScalars.comp
@@ -115,7 +115,7 @@ theorem plusInsideSquaredRadiusCoefficient_real_analyticAt (kappa : ℂ) (s : �
   (plusInsideSquaredRadiusCoefficient_analyticAt kappa (s : ℂ)).restrictScalars.comp
     (Complex.ofRealCLM.analyticAt s)
 
-/-- The signed order-zero coefficient is real analytic on the whole real line. -/
+/-- The order-zero coefficient is real analytic on the whole real line. -/
 theorem minusInsideSquaredRadiusCoefficient_real_analyticOnNhd (kappa : ℂ) :
     AnalyticOnNhd ℝ
       (fun t : ℝ ↦ minusInsideSquaredRadiusCoefficient kappa (t : ℂ)) univ :=
@@ -127,7 +127,7 @@ theorem plusInsideSquaredRadiusCoefficient_real_analyticOnNhd (kappa : ℂ) :
       (fun t : ℝ ↦ plusInsideSquaredRadiusCoefficient kappa (t : ℂ)) univ :=
   fun s _ ↦ plusInsideSquaredRadiusCoefficient_real_analyticAt kappa s
 
-/-- The signed order-zero coefficient is `C∞` along real squared radii. -/
+/-- The order-zero coefficient is `C∞` along real squared radii. -/
 theorem minusInsideSquaredRadiusCoefficient_real_contDiff (kappa : ℂ) :
     ContDiff ℝ (⊤ : ℕ∞)
       (fun t : ℝ ↦ minusInsideSquaredRadiusCoefficient kappa (t : ℂ)) :=
@@ -138,38 +138,6 @@ theorem plusInsideSquaredRadiusCoefficient_real_contDiff (kappa : ℂ) :
     ContDiff ℝ (⊤ : ℕ∞)
       (fun t : ℝ ↦ plusInsideSquaredRadiusCoefficient kappa (t : ℂ)) :=
   (plusInsideSquaredRadiusCoefficient_real_analyticOnNhd kappa).contDiff
-
-/-! ## Exact origin values -/
-
-/-- Value at the origin of the regularized `₀F₁` with denominator parameter `1`, the series behind
-`I₀`: it equals `1`. -/
-private theorem regularizedHGFun_zero_one :
-    regularizedHGFun 0 {(1 : ℂ)} 0 = 1 := by
-  simpa [ModifiedBessel.I0] using ModifiedBessel.I0_zero
-
-/-- Value at the origin of the regularized `₀F₁` with denominator parameter `3`, the series behind
-`I₂`: it equals `1/2`. -/
-private theorem regularizedHGFun_zero_three :
-    regularizedHGFun 0 {(3 : ℂ)} 0 = 1 / 2 := by
-  unfold regularizedHGFun regularizedHGFunSeries
-  change FormalMultilinearSeries.ofScalarsSum (E := ℂ)
-    (regularizedHGFunCoeff (0 : Multiset ℂ) {(3 : ℂ)}) 0 = 1 / 2
-  rw [FormalMultilinearSeries.ofScalarsSum_zero]
-  norm_num [regularizedHGFunCoeff, Complex.Gamma_nat_eq_factorial]
-
-/-- Exact axis value of the signed order-zero squared-radius coefficient. -/
-@[simp] theorem minusInsideSquaredRadiusCoefficient_zero (kappa : ℂ) :
-    minusInsideSquaredRadiusCoefficient kappa 0 = -ModifiedBessel.K0 kappa := by
-  simp only [minusInsideSquaredRadiusCoefficient, mul_zero, zero_div]
-  rw [regularizedHGFun_zero_one, mul_one]
-
-/-- Exact axis value of the order-two squared-radius coefficient. -/
-@[simp] theorem plusInsideSquaredRadiusCoefficient_zero (kappa : ℂ) :
-    plusInsideSquaredRadiusCoefficient kappa 0 =
-      ModifiedBessel.K2 kappa * (kappa ^ 2 / 8) := by
-  simp only [plusInsideSquaredRadiusCoefficient, mul_zero, zero_div]
-  rw [regularizedHGFun_zero_three]
-  ring
 
 end PonomarenkoOriginCoefficients
 end FastDynamo
@@ -368,11 +336,12 @@ namespace PonomarenkoOriginProfiles
 open Complex
 open PonomarenkoOriginCoefficients
 open ModifiedBesselBoundaryBehavior
+open PonomarenkoRadialJump
 open CartesianRadialRegularity
 
 /-! ## The two real squared-radius profiles -/
 
-/-- The signed order-zero coefficient restricted to the real squared-radius variable. -/
+/-- The order-zero coefficient restricted to the real squared-radius variable. -/
 def minusOriginProfile (kappa : ℂ) (s : ℝ) : ℂ :=
   minusInsideSquaredRadiusCoefficient kappa (s : ℂ)
 
@@ -394,18 +363,6 @@ theorem plusOriginProfile_contDiff (kappa : ℂ) :
   change ContDiff ℝ (⊤ : ℕ∞)
     (fun s : ℝ ↦ plusInsideSquaredRadiusCoefficient kappa (s : ℂ))
   exact (plusInsideSquaredRadiusCoefficient_real_contDiff kappa).of_le (by simp)
-
-/-- Value of the order-zero squared-radius profile on the polar axis: `Φ₋(0) = -K₀(κ)`, which is
-`B₋(0)` since `I₀(0) = 1`. -/
-@[simp] theorem minusOriginProfile_zero (kappa : ℂ) :
-    minusOriginProfile kappa 0 = -ModifiedBessel.K0 kappa := by
-  simp [minusOriginProfile]
-
-/-- Value of the order-two squared-radius profile on the polar axis: `Φ₊(0) = K₂(κ) κ²/8`, the
-leading power-series coefficient of `I₂`. -/
-@[simp] theorem plusOriginProfile_zero (kappa : ℂ) :
-    plusOriginProfile kappa 0 = ModifiedBessel.K2 kappa * (kappa ^ 2 / 8) := by
-  simp [plusOriginProfile]
 
 end PonomarenkoOriginProfiles
 end FastDynamo

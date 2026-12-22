@@ -311,10 +311,8 @@ theorem norm_exteriorPlusSecondPartialValue_le_exp
     ‖exteriorPlusSecondPartialValue kappa y j k‖ ≤
       Real.exp (-kappa.re * (‖y‖ - 1)) * plusHessianConstant kappa := by
   have hzero := norm_plusOutside_le_exp hkappa hy
-  have hfirst := (exterior_branch_derivative_exponential_bounds
-    (0 : ℝ) hkappa hy).1
-  have hsecond := (exterior_branch_secondDerivative_exponential_bounds
-    (0 : ℝ) hkappa hy).1
+  have hfirst := (exterior_branch_derivative_exponential_bounds hkappa hy).1
+  have hsecond := (exterior_branch_secondDerivative_exponential_bounds hkappa hy).1
   have hpolar := norm_phaseSquaredRadialSecondPartialValue_le hy
     (plusOutsideReal kappa ‖y‖)
     (deriv (plusOutsideReal kappa) ‖y‖)
@@ -343,13 +341,12 @@ theorem norm_exteriorPlusSecondPartialValue_le_exp
 /-- Exponential decay of the second Cartesian partial of the radial `B₋` contribution, with
 envelope `minusHessianConstant κ`. -/
 theorem norm_exteriorMinusSecondPartialValue_le_exp
-    (N : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
     {y : WholePlane} (hy : 1 ≤ ‖y‖) (j k : Fin 2) :
     ‖exteriorMinusSecondPartialValue kappa y j k‖ ≤
       Real.exp (-kappa.re * (‖y‖ - 1)) * minusHessianConstant kappa := by
-  have hfirst := (exterior_branch_derivative_exponential_bounds N hkappa hy).2.1
-  have hsecond :=
-    (exterior_branch_secondDerivative_exponential_bounds N hkappa hy).2.1
+  have hfirst := (exterior_branch_derivative_exponential_bounds hkappa hy).2
+  have hsecond := (exterior_branch_secondDerivative_exponential_bounds hkappa hy).2
   have hpolar := norm_radialCompositionSecondPartialValue_le_unitExterior hy
     (deriv (minusOutsideReal kappa) ‖y‖)
     (deriv (deriv (minusOutsideReal kappa)) ‖y‖) j k

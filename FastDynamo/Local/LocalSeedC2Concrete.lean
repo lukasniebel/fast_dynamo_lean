@@ -1,7 +1,6 @@
 module
 
 public import FastDynamo.Local.LocalSeedC2
-public import FastDynamo.Local.HorizontalSeedWitness
 public import FastDynamo.Local.HorizontalModeEigenpair
 
 /-!
@@ -23,14 +22,15 @@ The ingredients, in the order of the proof of `prop:local-seed`:
   `g_* > 0`);
 * `HorizontalMode.exists_seedThresholds` and `HorizontalMode.exists_seedNeumannData`
   supply the thresholds `h₁`, `η₁` and the uniform `L² → H¹` bound `K_res`;
-* `HorizontalMode.exists_horizontalSeedWitness` supplies `L_*` and `f_*` with
+* `HorizontalMode.exists_horizontalSeedWitness` supplies `L_*` and `f_* ∈ C_c^∞(ℝ²; ℂ²)` with
   `Re⟨P⁰ f_*, f_*⟩ > 3/4`;
 * `Local/HorizontalSeedUniformResolvent.lean` turns the `δ`-dependent pieces into
   one `δ`-uniform `L² → H²` bound `L` and identifies the Riesz projection of the strong
   generator with that of the form generator.
 
-The smoothing width is `h = min(h₀, h₁, 1/2)` and the diffusivity interval is
-`I = [1 - η, 1 + η]` with `η = min(η₀, η₁, 1/2)`, so that `0 < 1/2 ≤ δ₋ < 1 < δ₊ ≤ 3/2`.
+The smoothing width is `h = min(h₀, h₁, 1/4)`, so that `h < 1/2` as in the paper, and the
+diffusivity interval is `I = [1 - η, 1 + η]` with `η = min(η₀, η₁, 1/2)`, so that
+`0 < 1/2 ≤ δ₋ < 1 < δ₊ ≤ 3/2`.
 
 ## Main results
 
@@ -72,7 +72,7 @@ theorem exists_localSeedC2_two_pi :
       seedGrowthFloorBound ≤ s.growthFloor ∧ 0 < s.angularSpeed := by
   obtain ⟨Omega, kappa, hd, -, hfloor⟩ := exists_certifiedInterfaceData_two_pi
   have hweak := horizontalModeWeakIdentity_holds hd
-  obtain ⟨Lstar, f, hLstar, hf, hsupp, hwitness⟩ := exists_horizontalSeedWitness hd hweak
+  obtain ⟨Lstar, φ, f, hLstar, hf, hwitness⟩ := exists_horizontalSeedWitness hd hweak
   obtain ⟨h0, eta0, _K, _Kdiff, Kres, hh0, heta0, _hK0, _hKd0, hKres0, hmain⟩ :=
     exists_seedNeumannData hd
   obtain ⟨h1, eta1, hh1, heta1, hthr⟩ := exists_seedThresholds hd
@@ -85,7 +85,7 @@ theorem exists_localSeedC2_two_pi :
       le_trans (min_le_left _ _) (min_le_right _ _)⟩
   obtain ⟨hw, hhw0, hhw1⟩ :
       ∃ hw : PonomarenkoSmoothingWidth, (hw : ℝ) ≤ h0 ∧ (hw : ℝ) ≤ h1 :=
-    ⟨⟨min (min h0 h1) (1 / 2), lt_min (lt_min hh0 hh1) (by norm_num),
+    ⟨⟨min (min h0 h1) (1 / 4), lt_min (lt_min hh0 hh1) (by norm_num),
         lt_of_le_of_lt (min_le_right _ _) (by norm_num)⟩,
       le_trans (min_le_left _ _) (min_le_left _ _),
       le_trans (min_le_left _ _) (min_le_right _ _)⟩
@@ -152,7 +152,7 @@ theorem exists_localSeedC2_two_pi :
       hne (smoothedModeCoefficients_hasWeakGradient (2 * Real.pi) Omega hw)
       (fun _ _ => rfl) nd.contourResolvent (hPle delta hlo hup) hP0 hCz le_rfl, ?_⟩
     have hgt : (1 : ℝ) / 2 < (inner ℂ (nd.projection f) f).re :=
-      re_inner_gt_half_of_lt_quarter hwitness (hndinner f hf)
+      re_inner_gt_half_of_lt_quarter hwitness (hndinner f hf.norm_eq_one)
     have hproj : (horizontalLocalResolventBoundOfBounds (2 * Real.pi) delta
         (smoothedModeCoefficients (2 * Real.pi) Omega hw)
         (horizontalWeakFormDelta (2 * Real.pi) delta
@@ -169,13 +169,13 @@ theorem exists_localSeedC2_two_pi :
     calc (1 : ℝ) / 2 < (inner ℂ (nd.projection f) f).re := hgt
       _ = _ := congrArg
           (fun T : WholePlaneC2L2 →L[ℂ] WholePlaneC2L2 => (inner ℂ (T f) f).re) hproj.symm
-  obtain ⟨s, hk, hN, -, -, hG, -, hOmega, -, -, -, -⟩ :=
+  obtain ⟨s, hk, hN, -, -, hG, -, hOmega, -, -, -, -, -⟩ :=
     LocalSeedC2.exists_localSeedC2_of_data 1 one_pos (N := 2 * Real.pi) (by norm_num)
       (1 - eta) (1 + eta) (by linarith) (by linarith) (by linarith)
       (modeIsolation hd).contour (modeIsolation hd).growthFloor_pos hw Omega
       (jumpAxialSpeed (2 * Real.pi) Omega) rfl (‖wholePlaneH2OfPair C2‖ * (P * C))
       (mul_nonneg (ContinuousLinearMap.opNorm_nonneg (wholePlaneH2OfPair C2))
-        (mul_nonneg hP0 hC0)) Lstar hLstar f hf hsupp hresult
+        (mul_nonneg hP0 hC0)) Lstar hLstar φ f hf hresult
   refine ⟨s, hk, hN, ?_, ?_⟩
   · have hgf : s.growthFloor = (modeIsolation hd).contour.growthFloor := by
       show s.parameters.contour.growthFloor = _

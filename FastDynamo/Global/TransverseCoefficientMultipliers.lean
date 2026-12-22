@@ -1,7 +1,7 @@
 module
 
 public import FastDynamo.Analysis.BoundedOperatorMultiplier
-public import FastDynamo.Analysis.WholePlaneExteriorCutoff
+public import FastDynamo.Analysis.L2SetRestriction
 public import FastDynamo.Operator.FixedSector
 
 /-!

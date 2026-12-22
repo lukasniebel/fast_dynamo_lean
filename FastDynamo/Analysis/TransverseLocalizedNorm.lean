@@ -1,7 +1,7 @@
 module
 
 public import FastDynamo.Analysis.TransverseWeightedLeibniz
-public import FastDynamo.Analysis.WholePlaneExteriorCutoff
+public import FastDynamo.Analysis.L2SetRestriction
 
 /-!
 # Support-localised norms and Hölder bounds on the transverse torus

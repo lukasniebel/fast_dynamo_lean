@@ -7,18 +7,16 @@ public import Mathlib.Analysis.Complex.RealDeriv
 /-!
 # Cartesian derivatives of the exterior Ponomarenko field
 
-The exterior branch of the `m = 1` Ponomarenko field `(B_r, B_θ, B_3)` is written in Cartesian
-coordinates as modified Bessel functions of the radius times powers of the polar phase.  Its
-two transverse Cartesian components are the exterior branch of the two-component mode of
-Lemma 2.1 (`lem:jump-horizontal-mode`, `Local/HorizontalModeBranches.lean`).  Before that field
-can be placed in whole-plane `H¹`, its classical derivative must be computed away from the
+The exterior branch of the two-component mode of Lemma 2.1 (`lem:jump-horizontal-mode`,
+`Local/HorizontalModeBranches.lean`) is written in Cartesian coordinates as modified Bessel
+functions of the radius times powers of the polar phase.  Before that field can be placed in whole-plane `H¹`, its classical derivative must be computed away from the
 origin and shown to decay.  This module supplies the ingredients.
 
 The scalar layer differentiates `K0`, `K1`, and `K2` along positive real rays using the exact
 recurrences, and bounds each derivative by an explicit exponential envelope, so that all
 three tend to zero at infinity.  The Cartesian layer differentiates the radius, the
 complexified radius, and the polar phase `(y₁ + i y₂) / ‖y‖` at every nonzero point, and
-computes the exact real-radial derivatives of the three cross-normalized exterior branches.
+computes the exact real-radial derivatives of the two exterior branches.
 The physical component derivatives and the Fréchet derivative of the exterior Cartesian field
 are assembled from these in `Local/PonomarenkoCartesianExteriorPhysicalDerivative.lean`.
 
@@ -32,7 +30,7 @@ made.
 * Decay of real-radial derivatives of the exterior Bessel branches: the real-radial chain
   rules for `K0`, `K1`, `K2` and their explicit exponential bounds.
 * Cartesian derivatives of the exterior Ponomarenko field: the radius and phase
-  differentials, the exact real-radial derivatives of the three cross-normalized exterior
+  differentials, the exact real-radial derivatives of the two exterior
   branches, and the exponential `L2`-ready radial bounds.
 -/
 
@@ -54,8 +52,7 @@ namespace ModifiedBesselDerivativeDecay
 
 open Complex Filter MeasureTheory Set Topology
 open ModifiedBesselBoundaryBehavior
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 
 /-- Scaling by a positive real number preserves a strictly positive real part: if `Re κ > 0` and
 `r > 0` then `Re (κ r) > 0`, so `κ r` stays in the half-plane where `K₀`, `K₁`, `K₂` are
@@ -238,8 +235,7 @@ namespace PonomarenkoCartesianExteriorDerivative
 
 open Complex Filter MeasureTheory Set Topology
 open scoped RealInnerProductSpace
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 open ComplexRadius
 open CartesianRadialRegularity
 open ModifiedBesselBoundaryBehavior
@@ -395,7 +391,7 @@ theorem norm_exteriorPhaseDerivative_basis_le
       norm_sub_le _ _
     _ ≤ 1 / ‖y‖ + 1 / ‖y‖ := by rw [hfirst]; gcongr
     _ = 2 / ‖y‖ := by ring
-/-! ## Exact real-radial derivatives of the three exterior branches -/
+/-! ## Exact real-radial derivatives of the two exterior branches -/
 
 /-- The order-two exterior circular branch on the physical real radius. -/
 def plusOutsideReal (kappa : ℂ) (r : ℝ) : ℂ :=
@@ -405,16 +401,12 @@ def plusOutsideReal (kappa : ℂ) (r : ℝ) : ℂ :=
 def minusOutsideReal (kappa : ℂ) (r : ℝ) : ℂ :=
   minusOutside kappa (r : ℂ)
 
-/-- The axial exterior branch on the physical real radius. -/
-def axialOutsideReal (N : ℝ) (kappa : ℂ) (r : ℝ) : ℂ :=
-  axialOutside N kappa (r : ℂ)
-
 /-- Radial derivative of the order-two exterior branch on the positive real ray, from the
 second-kind recurrence for `K₂`. -/
 theorem plusOutsideReal_hasDerivAt {kappa : ℂ} (hkappa : 0 < kappa.re)
     {r : ℝ} (hr : 0 < r) :
     HasDerivAt (plusOutsideReal kappa)
-      (ModifiedBessel.I2 kappa *
+      (plusAmplitude kappa / ModifiedBessel.K2 kappa *
         (kappa * (-ModifiedBessel.K1 (kappa * (r : ℂ)) -
           2 / (kappa * (r : ℂ)) * ModifiedBessel.K2 (kappa * (r : ℂ))))) r := by
   unfold plusOutsideReal plusOutside
@@ -425,54 +417,35 @@ theorem plusOutsideReal_hasDerivAt {kappa : ℂ} (hkappa : 0 < kappa.re)
 theorem minusOutsideReal_hasDerivAt {kappa : ℂ} (hkappa : 0 < kappa.re)
     {r : ℝ} (hr : 0 < r) :
     HasDerivAt (minusOutsideReal kappa)
-      (-ModifiedBessel.I0 kappa *
+      (minusAmplitude kappa / ModifiedBessel.K0 kappa *
         (kappa * (-ModifiedBessel.K1 (kappa * (r : ℂ))))) r := by
   unfold minusOutsideReal minusOutside
   exact (K0_realRadial_hasDerivAt hkappa hr).const_mul _
 
-/-- Radial derivative of the axial exterior branch on the positive real ray, from
-`2 K₁' = -(K₀ + K₂)` and the normalization by `i N`. -/
-theorem axialOutsideReal_hasDerivAt (N : ℝ) {kappa : ℂ}
-    (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
-    HasDerivAt (axialOutsideReal N kappa)
-      ((-(ModifiedBessel.I1 kappa *
-        (kappa * (-(ModifiedBessel.K0 (kappa * (r : ℂ)) +
-          ModifiedBessel.K2 (kappa * (r : ℂ))) / 2)))) / (I * (N : ℂ))) r := by
-  unfold axialOutsideReal axialOutside
-  exact ((K1_realRadial_hasDerivAt hkappa hr).const_mul _).neg.div_const _
-
 /-! ## Exponential, `L2`-ready radial bounds -/
 
-/-- Simultaneous exponential bounds for the three cross-normalized exterior
-radial derivatives.  The constants depend only on `N` and `kappa`, while the
+/-- Simultaneous exponential bounds for the two exterior
+radial derivatives.  The constants depend only on `kappa`, while the
 entire radius dependence is the integrable exponential factor. -/
 theorem exterior_branch_derivative_exponential_bounds
-    (N : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
     {r : ℝ} (hr : 1 ≤ r) :
     ‖deriv (plusOutsideReal kappa) r‖ ≤
         Real.exp (-kappa.re * (r - 1)) *
-          (‖ModifiedBessel.I2 kappa‖ *
+          (‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ *
             (‖kappa‖ * (∫ t in Ioi (0 : ℝ),
               ‖ModifiedBessel.K1Integrand kappa t‖) +
               2 * (∫ t in Ioi (0 : ℝ),
                 ‖ModifiedBessel.K2Integrand kappa t‖))) ∧
       ‖deriv (minusOutsideReal kappa) r‖ ≤
         Real.exp (-kappa.re * (r - 1)) *
-          (‖ModifiedBessel.I0 kappa‖ * ‖kappa‖ *
-            ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K1Integrand kappa t‖) ∧
-      ‖deriv (axialOutsideReal N kappa) r‖ ≤
-        Real.exp (-kappa.re * (r - 1)) *
-          (‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-            (‖kappa‖ * ((∫ t in Ioi (0 : ℝ),
-              ‖ModifiedBessel.K0Integrand kappa t‖) +
-              ∫ t in Ioi (0 : ℝ),
-                ‖ModifiedBessel.K2Integrand kappa t‖))) := by
-  obtain ⟨h0, h1, h2⟩ :=
+          (‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ * ‖kappa‖ *
+            ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K1Integrand kappa t‖) := by
+  obtain ⟨h0, -, h2⟩ :=
     modifiedBessel_K012_realRadial_derivative_exponential_bounds hkappa hr
   have hrpos : 0 < r := lt_of_lt_of_le zero_lt_one hr
   have hp := plusOutsideReal_hasDerivAt hkappa hrpos
   have hm := minusOutsideReal_hasDerivAt hkappa hrpos
-  have ha := axialOutsideReal_hasDerivAt N hkappa hrpos
   constructor
   · rw [hp.deriv, norm_mul]
     rw [show kappa * (-ModifiedBessel.K1 (kappa * (r : ℂ)) -
@@ -480,54 +453,28 @@ theorem exterior_branch_derivative_exponential_bounds
         deriv (fun s : ℝ ↦ ModifiedBessel.K2 (kappa * (s : ℂ))) r by
           exact (deriv_K2_realRadial hkappa hrpos).symm]
     calc
-      ‖ModifiedBessel.I2 kappa‖ *
+      ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ *
           ‖deriv (fun s : ℝ ↦ ModifiedBessel.K2 (kappa * (s : ℂ))) r‖ ≤
-          ‖ModifiedBessel.I2 kappa‖ *
+          ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ *
             (Real.exp (-kappa.re * (r - 1)) *
               (‖kappa‖ * (∫ t in Ioi (0 : ℝ),
                 ‖ModifiedBessel.K1Integrand kappa t‖) +
                 2 * (∫ t in Ioi (0 : ℝ),
                   ‖ModifiedBessel.K2Integrand kappa t‖))) :=
-            mul_le_mul_of_nonneg_left h2 (norm_nonneg (ModifiedBessel.I2 kappa))
+            mul_le_mul_of_nonneg_left h2 (norm_nonneg _)
       _ = _ := by ring
-  constructor
-  · rw [hm.deriv, norm_mul, norm_neg]
+  · rw [hm.deriv, norm_mul]
     calc
-      ‖ModifiedBessel.I0 kappa‖ *
+      ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ *
           ‖kappa * -ModifiedBessel.K1 (kappa * (r : ℂ))‖ =
-          ‖ModifiedBessel.I0 kappa‖ *
+          ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ *
             ‖deriv (fun s : ℝ ↦ ModifiedBessel.K0 (kappa * (s : ℂ))) r‖ := by
               rw [deriv_K0_realRadial hkappa hrpos]
-      _ ≤ ‖ModifiedBessel.I0 kappa‖ *
+      _ ≤ ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ *
           (Real.exp (-kappa.re * (r - 1)) *
             (‖kappa‖ * ∫ t in Ioi (0 : ℝ),
               ‖ModifiedBessel.K1Integrand kappa t‖)) :=
             mul_le_mul_of_nonneg_left h0 (norm_nonneg _)
-      _ = _ := by ring
-  · rw [ha.deriv]
-    have heq :
-        ‖-(ModifiedBessel.I1 kappa *
-            deriv (fun s : ℝ ↦ ModifiedBessel.K1 (kappa * (s : ℂ))) r) /
-            (I * (N : ℂ))‖ =
-          ‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-            ‖deriv (fun s : ℝ ↦ ModifiedBessel.K1 (kappa * (s : ℂ))) r‖ := by
-      rw [norm_div, norm_neg, norm_mul, norm_div]
-      ring
-    rw [show kappa * (-(ModifiedBessel.K0 (kappa * (r : ℂ)) +
-        ModifiedBessel.K2 (kappa * (r : ℂ))) / 2) =
-        deriv (fun s : ℝ ↦ ModifiedBessel.K1 (kappa * (s : ℂ))) r by
-          exact (deriv_K1_realRadial hkappa hrpos).symm]
-    rw [heq]
-    calc
-      ‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-          ‖deriv (fun s : ℝ ↦ ModifiedBessel.K1 (kappa * (s : ℂ))) r‖ ≤
-          ‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-            (Real.exp (-kappa.re * (r - 1)) *
-              (‖kappa‖ * ((∫ t in Ioi (0 : ℝ),
-                ‖ModifiedBessel.K0Integrand kappa t‖) +
-                ∫ t in Ioi (0 : ℝ),
-                  ‖ModifiedBessel.K2Integrand kappa t‖))) :=
-            mul_le_mul_of_nonneg_left h1 (norm_nonneg _)
       _ = _ := by ring
 
 end PonomarenkoCartesianExteriorDerivative

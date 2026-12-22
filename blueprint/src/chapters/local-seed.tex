@@ -77,6 +77,7 @@ equation $\mathfrak l_w(b,\phi)=-\lambda\inner b\phi$ verbatim.  The module is
   \label{lem:local:garding}
   \lean{FastDynamo.HorizontalWeakForm.norm_horizontalWeakForm_apply_le,
     FastDynamo.HorizontalWeakForm.horizontalWeakForm_garding,
+    FastDynamo.HorizontalWeakForm.horizontalWeakForm_abs_im_le_re_add,
     FastDynamo.HorizontalWeakForm.horizontalWeakForm_abs_im_le,
     FastDynamo.HorizontalWeakForm.horizontalGardingConstant,
     FastDynamo.HorizontalWeakForm.horizontalShiftedWeakForm,
@@ -89,28 +90,22 @@ equation $\mathfrak l_w(b,\phi)=-\lambda\inner b\phi$ verbatim.  The module is
   \[
     \re\mathfrak l_w(b,b)\geq\tfrac12\norm{\nabla_\perp b}_2^2-C\norm b_2^2,
     \qquad
-    \abs{\im\mathfrak l_w(b,b)}\leq C'\bigl(\norm{\nabla_\perp b}_2^2+\norm b_2^2\bigr),
+    \abs{\im\mathfrak l_w(b,b)}\leq\re\mathfrak l_w(b,b)+2C\norm b_2^2,
   \]
-  with $C,C'$ depending only on $N$ and $\norm w_\infty$.  Consequently, for
+  with $C$ depending only on $N$ and $\norm w_\infty$.  Also, for
   $\alpha=C+\tfrac12$, the shifted form $\mathfrak l_w+\alpha\inner\cdot\cdot$ is coercive on
-  $\Hs^1$ with constant $\tfrac12$, and its imaginary part on the diagonal is at most $2C'$
-  times its real part; so $\mathfrak l_w$ is closed and sectorial.
+  $\Hs^1$ with constant $\tfrac12$; so $\mathfrak l_w$ is closed and sectorial.
 \end{lemma}
 
-The Lean constants are explicit: $C=50\norm w_\infty^2+\abs N\norm w_\infty$
-(\texttt{horizontalGardingConstant}), $C'=(5+\abs N)\norm w_\infty$, and the sectoriality
-slope is $2C'$; all are generous, and no later step uses their value.  The first inequality
-is the paper's \texttt{eq:sectorial-estimate-b}.  \textbf{Deviation (shape of the
-imaginary-part bound).}  The paper's second display is
-$\abs{\im\mathfrak l_w(b,b)}\leq\re\mathfrak l_w(b,b)+C\norm b_2^2$ for every $b\in\Hs^1$,
-after increasing $C$ if necessary: a sector of slope one about the shifted real part.  Lean
-bounds the imaginary part by the full $\Hs^1$ norm instead and obtains, after the shift by
-$\alpha$, a sector of slope $2C'$, which depends on $N$ and $\norm w_\infty$.  Both say that
-$\mathfrak l_w$ is sectorial, which is all the paper uses (Kato's representation theorem);
-the slope-one form is not formalised.  The coercivity after the shift is stated in the
-$\Hs^1$ graph norm rather than in the paper's split form, which is the same statement because
-$\norm b_{\Hs^1}^2=\norm b_2^2+\norm{\nabla_\perp b}_2^2$ by construction of the graph
-space.
+The Lean constant is explicit: $C=50\norm w_\infty^2+\abs N\norm w_\infty$
+(\texttt{horizontalGardingConstant}); it is generous, and no later step uses its value.  The
+two inequalities are the paper's \texttt{eq:sectorial-estimate-b} and the display after it.
+Lean also records the variant
+$\abs{\im\mathfrak l_w(b,b)}\leq C'\norm b_{\Hs^1}^2$ with $C'=(5+\abs N)\norm w_\infty$
+and the resulting sector of slope $2C'$ of the shifted form.  The coercivity after the shift
+is stated in the $\Hs^1$ graph norm rather than in the paper's split form, which is the same
+statement because $\norm b_{\Hs^1}^2=\norm b_2^2+\norm{\nabla_\perp b}_2^2$ by
+construction of the graph space.
 
 \begin{proof}
   \leanok
@@ -119,12 +114,11 @@ space.
   $5\norm w_\infty\norm b_2\bigl(\norm{\partial_1b}_2+\norm{\partial_2b}_2\bigr)$ and the
   axial term by $\abs N\norm w_\infty\norm b_2^2$; Young's inequality
   $5Mm(G_0+G_1)\leq\tfrac14(G_0^2+G_1^2)+50M^2m^2$ absorbs the first into the diffusion
-  term and leaves $\tfrac34$ of it, which is more than the claimed $\tfrac12$.  The
-  imaginary part is estimated by the same three bounds without absorption, and
-  $2\norm{\partial_jb}_2\norm b_2\leq\norm{\partial_jb}_2^2+\norm b_2^2$.  Adding a large
-  real multiple of the $\Lp^2$ inner product makes the real part dominate, which is
-  coercivity, and the quotient of imaginary by real part is then bounded, which is
-  sectoriality.
+  term and leaves $\tfrac34$ of it, which is more than the claimed $\tfrac12$.  The same
+  bounds give $\abs{\im\mathfrak l_w(b,b)}\leq\tfrac12\norm{\nabla_\perp b}_2^2
+  +C\norm b_2^2$, and the first inequality turns the right-hand side into
+  $\re\mathfrak l_w(b,b)+2C\norm b_2^2$.  Adding a large real multiple of the $\Lp^2$ inner
+  product makes the real part dominate, which is coercivity.
 \end{proof}
 
 \section{An unstable eigenvalue for the discontinuous screw flow}
@@ -161,7 +155,12 @@ argument needs.
 \begin{definition}[The dispersion relation and its certificate]
   \label{def:local:dispersion}
   \lean{FastDynamo.ponomarenkoDispersion_analyticOnNhd,
-    FastDynamo.ModifiedBessel.ponomarenkoDispersion_eq_neg_two_div_mul_deriv_I1_mul_K1,
+    FastDynamo.PonomarenkoRadialJump.plusInside,
+    FastDynamo.PonomarenkoRadialJump.plusOutside,
+    FastDynamo.PonomarenkoRadialJump.minusInside,
+    FastDynamo.PonomarenkoRadialJump.minusOutside,
+    FastDynamo.PonomarenkoRadialJump.plusAmplitude_add_minusAmplitude,
+    FastDynamo.PonomarenkoFreeOmegaInterface.angular_law_iff_dispersion,
     FastDynamo.PonomarenkoFreeOmegaInterface.TransverseInterfaceLaws,
     FastDynamo.PonomarenkoFreeOmegaInterface.CertifiedInterfaceData,
     FastDynamo.PonomarenkoFreeOmegaInterface.transverseInterfaceLaws_of_dispersion,
@@ -188,27 +187,41 @@ argument needs.
 \texttt{CertifiedInterfaceData N Omega kappa} is exactly that record; the transmission laws
 are a separate record \texttt{TransverseInterfaceLaws}, which
 \texttt{transverseInterfaceLaws\_of\_dispersion} derives from
-\eqref{eq:local:dispersion} and $\re\kappa>0$, so the record is carried only for
-convenience.  The Lean branches are the \emph{cross-normalised} pair
-$B_+=K_2(\kappa)I_2(\kappa r)$, $B_-=-K_0(\kappa)I_0(\kappa r)$ inside (and the mirrored
-pair outside), a non-zero constant multiple of the paper's solution
-(\texttt{eq:bessel-solutions} with $S=C_++C_-=1$) written without denominators; with that
-normalisation the two Wronskian jumps
-$\jump{B_+'}=-1$, $\jump{B_-'}=+1$ hold identically and
-\eqref{eq:local:dispersion} is equivalent to $\Omega B_r(1)=i$.
+\eqref{eq:local:dispersion}, $\re\kappa>0$ and the non-vanishing of the denominators, so the
+record is carried only for convenience.  The Lean branches are those of
+\texttt{eq:bessel-solutions},
+\[
+  B_\pm(r)=C_\pm\frac{I_{\nu_\pm}(\kappa r)}{I_{\nu_\pm}(\kappa)}\quad(r<1),\qquad
+  B_\pm(r)=C_\pm\frac{K_{\nu_\pm}(\kappa r)}{K_{\nu_\pm}(\kappa)}\quad(r>1),\qquad
+  \nu_+=2,\ \nu_-=0,
+\]
+with $S=C_++C_-=1$.  The amplitudes are defined by $C_+=-I_2(\kappa)K_2(\kappa)/\mathcal D(\kappa)$
+and $C_-=I_0(\kappa)K_0(\kappa)/\mathcal D(\kappa)$, so that they depend on $\kappa$ only; by
+\eqref{eq:local:dispersion} they are the paper's
+$C_\pm=\mp\frac{i\Omega}2I_{\nu_\pm}(\kappa)K_{\nu_\pm}(\kappa)$.  The Wronskians give
+$\jump{B_\pm'}=-C_\pm/(I_{\nu_\pm}(\kappa)K_{\nu_\pm}(\kappa))=\pm1/\mathcal D(\kappa)$, and
+$\jump{B_\theta'}=\Omega B_r(1)$ is equivalent to \eqref{eq:local:dispersion}.
 
 \begin{lemma}[An admissible root on the segment $\kappa=\varrho(1+it)$]
   \label{lem:local:segment-root}
-  \lean{FastDynamo.norm_ponomarenkoSegmentDispersion_sub_inv_cube_le,
+  \lean{FastDynamo.ModifiedBessel.norm_I0_mul_K0_sub_expansion_le,
+    FastDynamo.ModifiedBessel.norm_I2_mul_K2_sub_expansion_le,
+    FastDynamo.norm_ponomarenkoDispersion_sub_inv_cube_le,
+    FastDynamo.norm_ponomarenkoSegmentDispersion_sub_inv_cube_le,
     FastDynamo.exists_ponomarenkoSegmentDispersionRe_eq_zero,
     FastDynamo.modifiedBessel_denominators_ne_zero_on_segment,
     FastDynamo.exists_certifiedInterfaceData_of_segment,
     FastDynamo.exists_certifiedInterfaceData_two_pi}
   \leanok
   \uses{def:local:dispersion}
+  For $\re\kappa\geq32$, $\abs\kappa\leq\tfrac54\re\kappa$ and $\nu\in\{0,2\}$,
+  \[
+    \abs{I_\nu(\kappa)K_\nu(\kappa)-\frac1{2\kappa}+\frac{4\nu^2-1}{16\kappa^3}}
+    \leq\frac{c_\nu}{(\re\kappa)^5},\qquad c_0=20,\ c_2=30 .
+  \]
   For $\varrho\geq32$ and $\abs t\leq3/4$,
   \[
-    \abs{\varrho^3\mathcal D(\varrho(1+it))-(1+it)^{-3}}\leq\frac{225}{4\varrho^2}
+    \abs{\varrho^3\mathcal D(\varrho(1+it))-(1+it)^{-3}}\leq\frac{50}{\varrho^2}
     \leq\frac1{16},
   \]
   and $\re(1+it)^{-3}=(1-3t^2)(1+t^2)^{-3}$ changes sign between $t=\tfrac12$ and
@@ -231,8 +244,7 @@ unquantified $O(\varrho^{-5})$ remainder, and concludes
 $\re\lambda_*=\varrho^2(1-t_\varrho^2)-4\pi^2\geq\tfrac7{16}\varrho^2-4\pi^2>0$ after
 ``increasing $\varrho$ if necessary'' (\texttt{eq:local-eigenvalue}); it fixes no value of
 $\varrho$ and no numerical lower bound for $\re\lambda_*$.  Lean proves the expansion with
-the explicit error $225/(4\varrho^2)$ for $\varrho\geq32$ ($\varrho=32$ is the smallest power
-of two above the binding constraint $\varrho\geq30$), carries the hypothesis
+explicit remainders for $\varrho\geq32$, carries the hypothesis
 $N^2<\tfrac7{16}\varrho^2$ in place of ``increasing $\varrho$'', and discharges it at
 $N=2\pi$, $\varrho=32$ by $(2\pi)^2<448$; hence the numeral $448-4\pi^2$.  The
 existence theorem also exposes $\re\kappa=\varrho$, $\im\kappa\in(\varrho/2,3\varrho/4)$
@@ -241,17 +253,19 @@ and $\norm\kappa\leq\tfrac54\varrho$, which the later sector estimates consume.
 \begin{proof}
   \leanok
   \uses{def:local:dispersion}
-  The product $zI_1(z)K_1(z)$ obeys $\abs{zI_1K_1-\tfrac12}\leq3(\re z)^{-2}$ in the
-  sector $\norm z\leq2\re z$, by the Gaussian representations of $I_1$ and $K_1$; since
-  $(I_1K_1)'(z)=-z\mathcal D(z)/2$, so that $\mathcal D$ is $-2/z$ times the derivative of
-  that product, one gets the expansion above on a disc of radius $1/5$
-  around each segment point by Cauchy's estimate, and the stated constants follow by
-  summing $2\delta+2\eta$.  The sign pattern of $(1+it)^{-3}$ at $t=\tfrac12,\tfrac34$
-  survives the error $1/16$, so the intermediate value theorem gives $t_\varrho$.  That the
-  four Bessel values $I_0,I_2,K_0,K_2$ do not vanish at $\kappa$ follows from the four
-  collapse identities for $z^3\mathcal D(z)$ together with
-  $\norm{\kappa^3\mathcal D(\kappa)}\leq2$ and $\norm{\kappa I_1K_1-\tfrac12}<\tfrac12$,
-  which force $\norm\kappa\leq3$, contradicting $\re\kappa=\varrho\geq32$.  Finally
+  The expansions are quoted from DLMF in the paper and proved here.  Put $p(z)=zI_1(z)K_1(z)$.
+  The recurrences and the Wronskian give
+  $4p^2-1=2pp''-p'^2-3p^2/z^2$, $4zI_0K_0\,p=1-(p'+p/z)^2$ and
+  $zI_2K_2=zI_0K_0+2p'/z-2p/z^2$.  The Gaussian representations of $I_1$ and $K_1$ give
+  $\abs{p(z)-\tfrac12}\leq3(\re z)^{-2}$ in the sector $\abs z\leq2\re z$, so by Cauchy's
+  estimates on discs of radius proportional to $\re z$ the derivatives $p'$ and $p''$ are of
+  order $(\re z)^{-3}$ and $(\re z)^{-4}$.  The first identity then gives
+  $p=\tfrac12-\tfrac3{16z^2}+O((\re z)^{-4})$, and the other two give the products of orders
+  $0$ and $2$.  From here on the argument is the paper's: the difference of the two expansions is
+  $\mathcal D(\kappa)=\kappa^{-3}+O(\varrho^{-5})$, and multiplication by $\varrho^3$ gives the
+  second display.  The sign pattern of $(1+it)^{-3}$ at $t=\tfrac12,\tfrac34$
+  survives the error $1/16$, so the intermediate value theorem gives $t_\varrho$.  By the
+  expansions both products $I_\nu(\kappa)K_\nu(\kappa)$ are non-zero.  Finally
   $\im\mathcal D(\kappa)<0$ on the segment makes $\Omega$ positive, and
   $t_\varrho^2\leq9/16$ gives the growth floor.
 \end{proof}
@@ -297,32 +311,13 @@ definitional move.
   exponentially at infinity.
 \end{lemma}
 
-\textbf{Deviation: cross-normalised branches instead of the pair $(C_+,C_-)$.}  The
-paper writes the interior and exterior solutions as
-$C_\pm I_{\nu_\pm}(\kappa r)/I_{\nu_\pm}(\kappa)$ and
-$C_\pm K_{\nu_\pm}(\kappa r)/K_{\nu_\pm}(\kappa)$ (\texttt{eq:bessel-solutions}), and
-therefore needs $I_\nu(\kappa)K_\nu(\kappa)\neq0$ for its denominators; it obtains this
-from the expansion \texttt{eq:bessel-product-expansion},
-$I_\nu(\kappa)K_\nu(\kappa)=\tfrac1{2\kappa}-\tfrac{4\nu^2-1}{16\kappa^3}+O(\varrho^{-5})$
-for $\nu\in\{0,2\}$, for $\varrho$ sufficiently large, and then normalises by
-$S=C_++C_-=1$.  Lean cross-normalises instead -- $K_\nu(\kappa)I_\nu(\kappa r)$ inside and
-$I_\nu(\kappa)K_\nu(\kappa r)$ outside -- so the two branches match at $r=1$ identically,
-the Wronskian gives the derivative jumps $\mp1$ with no denominator, and the eigenfunction
-obtained is a non-zero constant multiple of the paper's eigenfunction with $S=1$.  The
-Bessel values do not vanish: $I_\nu(\kappa),K_\nu(\kappa)\neq0$
-for $\nu=0,1,2$ on the whole segment for $\varrho\geq32$
-(\texttt{modifiedBessel\_denominators\_ne\_zero\_on\_segment}, by the argument given in the
-proof of Lemma~\ref{lem:local:segment-root} rather than from the expansion); these facts are
-fields of the certificate, and $K_0(\kappa)\neq0$ is how $b\neq0$ is read off, the first
-Cartesian component of the Lean field at the origin being $-K_0(\kappa)/2$.  Lean also
-routes the expansion through the single order-one product $zI_1(z)K_1(z)$, using the exact
-algebraic identity $z^3\mathcal D(z)=2z-4zI_1(z)K_1(z)$, rather than expanding $\nu=0$ and
-$\nu=2$ separately: the sectorised estimate $\abs{zI_1(z)K_1(z)-\tfrac12}\leq3/(\re z)^2$
-(\texttt{FastDynamo/\allowbreak Local/\allowbreak PonomarenkoSectorOrderOneProduct.lean}) is the effective form of
-\texttt{eq:bessel-product-expansion}, and the segment statement
-$\varrho^3\mathcal D(\varrho(1+it))=(1+it)^{-3}+O(\varrho^{-2})$ carries the explicit
-constant $225/(4\varrho^2)$.  The root itself is produced, in the paper and here, by the
-intermediate value theorem in $t\in[\tfrac12,\tfrac34]$.
+The argument is the paper's.  The branches are those of \texttt{eq:bessel-solutions} with
+$S=C_++C_-=1$; their denominators do not vanish because of the expansion
+\texttt{eq:bessel-product-expansion}
+(\texttt{FastDynamo/\allowbreak Local/\allowbreak ModifiedBesselProductExpansion.lean});
+$S=1$ gives a non-zero field, since at the point $(1,0)$ the first Cartesian component is
+$(B_-(1)+B_+(1))/2=\tfrac12$; and the root is produced by the intermediate value theorem in
+$t\in[\tfrac12,\tfrac34]$.
 
 At $N=2\pi$ the Lean theorem has no hypothesis and also returns the numeral
 $448-4\pi^2\leq\re\lambda_*$, which comes from the formalisation's choice $\varrho=32$
@@ -353,8 +348,8 @@ normalisation of the circle measure.
   $\jump{\partial_rb}=\Omega B_re_\theta$ is the fourth transmission law, which is
   \eqref{eq:local:dispersion}.  The two one-sided densities are therefore pointwise
   opposite and the surface term vanishes.  Lemma~\ref{lem:local:segment-root} supplies a
-  certificate, and $b\neq0$ because its first component at the origin is
-  $-K_0(\kappa)/2\neq0$.
+  certificate, and $b\neq0$ because its first component at the point $(1,0)$ is
+  $(C_++C_-)/2=\tfrac12$.
 \end{proof}
 
 \section{Spectral isolation and regularisation}
@@ -364,7 +359,8 @@ normalisation of the circle measure.
   \lean{FastDynamo.HorizontalWeakForm.freeHorizontalForm,
     FastDynamo.HorizontalWeakForm.horizontalVelocityForm,
     FastDynamo.HorizontalWeakForm.horizontalPencilForm,
-    FastDynamo.HorizontalWeakForm.freeHorizontalForm_hasComplexCoercivityConstant,
+    FastDynamo.HorizontalWeakForm.freeHorizontalFormInverse,
+    FastDynamo.HorizontalWeakForm.fourier_freeHorizontalFormInverse,
     FastDynamo.HorizontalWeakForm.freeHorizontalForm_bijective,
     FastDynamo.HorizontalWeakForm.isCompactOperator_horizontalVelocityZeroOrder_of_ae_zero_off,
     FastDynamo.isCompactOperator_adjoint}
@@ -377,16 +373,13 @@ normalisation of the circle measure.
   $\mathbb A_w(z)=F_z(\id+F_z^{-1}K_w)$ is an analytic Fredholm family on $\{\re z>0\}$.
 \end{lemma}
 
-Three deviations.  First, the hypothesis on the velocity: the paper takes $w$ with compact
+Two deviations.  First, the hypothesis on the velocity: the paper takes $w$ with compact
 support, $\supp w\subset D(0,R_w)$, and restricts to that disc; Lean assumes only that $w$
 vanishes almost everywhere off a measurable set $s$ of finite measure and restricts to $s$,
 local Rellich compactness being proved for finite-measure sets
 (\texttt{FastDynamo/Analysis/WholePlaneBandLimitedRellichUnconditional.lean}).  This is more
-general, and is applied to $V^0$, which vanishes off the unit disc.  Second, the paper
-inverts $F_z$ by the Fourier multiplier $(z+\abs\xi^2+4\pi^2)^{-1}$; Lean instead observes that
-$\re F_z(b,b)=\norm{\nabla b}_2^2+(N^2+\re z)\norm b_2^2$ and applies complex
-Lax--Milgram, with coercivity constant $\min(1,\re z)$.  A form is determined by its
-values, so the operator is the same.  Third, Mathlib has no Schauder theorem, so the
+general, and is applied to $V^0$, which vanishes off the unit disc.  Second, Mathlib has no
+Schauder theorem, so the
 compactness of the adjoint $R^*$ needed for the ``derivative on the input'' half of the
 argument is \texttt{isCompactOperator\_adjoint}, proved here from scratch in the
 Hilbert-space shortcut $\norm{S^\dagger y}^2=\re\inner y{SS^\dagger y}$.  The argument itself
@@ -601,36 +594,27 @@ $K(h^{1/4}+\abs{\delta-1})\leq K/(4(K+1))<\tfrac14$.
   times the radius.  The thresholds are the stated explicit minima.
 \end{proof}
 
-\begin{lemma}[A compactly supported spectral witness]
+\begin{lemma}[A smooth compactly supported spectral witness]
   \label{lem:local:witness}
   \lean{FastDynamo.rayleighRe,
-    FastDynamo.wholePlaneC2DiskCutoff,
-    FastDynamo.exists_diskSupported_witness,
+    FastDynamo.IsSmoothWitness,
+    FastDynamo.exists_smoothWitness,
     FastDynamo.HorizontalMode.exists_horizontalSeedWitness}
   \leanok
   \uses{lem:local:isolation}
-  There are $L_*>0$ and $f_*\in\Lp^2(\R^2;\CC^2)$ with $\norm{f_*}_2=1$, $f_*=0$ almost
-  everywhere off $D(0,L_*)$, and $\re\inner{P^0f_*}{f_*}>\tfrac34$.
+  There are $L_*>0$ and $f_*\in\C_c^\infty(\R^2;\CC^2)$ with $\norm{f_*}_2=1$,
+  $\supp f_*\subset D(0,L_*)$ and $\re\inner{P^0f_*}{f_*}>\tfrac34$.
 \end{lemma}
-
-\textbf{Deviation.}  The paper asks for $f_*\in\C_c^\infty(\R^2;\CC^2)$ in Proposition~2.2
-and obtains it by density in the proof; Lean produces
-the indicator truncation $\one_{D(0,L)}x$ of a normalised element of $\Ran P^0$,
-renormalised, which is an $\Lp^2$ field with compact support and not a smooth one.  Nothing
-downstream uses smoothness: the global layer consumes only $\norm{f_*}_2=1$, the almost
-everywhere support statement and $\re\inner{P_\delta f_*}{f_*}>\tfrac12$.  The support
-statement is also realised on the \emph{closed} disc ($L_*<\norm y$ implies $f_*(y)=0$
-a.e.), which is the weaker and therefore the safe direction, since
-\eqref{eq:transfer:scaled-witness-support} is strict.
 
 \begin{proof}
   \leanok
   \uses{lem:local:isolation}
   Take a unit $x\in\Ran P^0$, which exists because $P^0\neq0$.  Then
-  $\re\inner{P^0x}x=1$, and $\one_{D(0,L)}x\to x$ in $\Lp^2$ as $L\to\infty$ by dominated
-  convergence, so the normalised Rayleigh quotient
-  $y\mapsto\re\inner{P^0y}y/\norm y^2$, which is continuous away from the origin, exceeds
-  $\tfrac34$ for $L$ large.
+  $\re\inner{P^0x}x=1$, and the Rayleigh quotient
+  $y\mapsto\re\inner{P^0y}y/\norm y^2$ is continuous away from the origin, so it exceeds
+  $\tfrac34$ on a neighbourhood of $x$.  By density of $\C_c^\infty(\R^2;\CC^2)$ in
+  $\Lp^2(\R^2;\CC^2)$ this neighbourhood contains a function $g\neq0$ of class
+  $\C_c^\infty$; put $f_*=g/\norm g_2$ and choose $L_*$ with $\supp g\subset D(0,L_*)$.
 \end{proof}
 
 \begin{lemma}[The uniform $\Lp^2\to\Hs^2$ resolvent bound]
@@ -734,8 +718,8 @@ which is exactly $\min_{\zeta\in\cG}\re\zeta$ over the closed disc.
   \leanok
   \uses{def:local:seed, lem:local:riesz-perturbation, lem:local:witness,
     lem:local:h2-resolvent, lem:jump-horizontal-mode}
-  With $N=2\pi$ there are $h\in(0,\tfrac12]$, an interval $I=[\delta_-,\delta_+]$ with
-  $0<\delta_-<1<\delta_+$, a compactly supported unit $f_*$ and $L_*>0$ with the following
+  With $N=2\pi$ there are $h\in(0,\tfrac12)$, an interval $I=[\delta_-,\delta_+]$ with
+  $0<\delta_-<1<\delta_+$, $f_*\in\C_c^\infty(\R^2;\CC^2)$ and $L_*>0$ with the following
   properties.  For the velocity $v=v_h$ of \eqref{eq:local:smooth-velocity} and
   $\delta\in I$, the generator $\cL_\delta$ of \eqref{eq:local:generator} satisfies
   $\Gamma\subset\rho(\cL_\delta)$ together with \eqref{eq:local:continuation-bound}, and the
@@ -749,7 +733,7 @@ which is exactly $\min_{\zeta\in\cG}\re\zeta$ over the closed disc.
   $g_*=\min_{\zeta\in\cG}\re\zeta>0$.
 \end{proposition}
 
-The Lean inhabitant is at $k_*=1$, hence $N=2\pi$, with $h=\min(h_0,h_1,\tfrac12)$ and
+The Lean inhabitant is at $k_*=1$, hence $N=2\pi$, with $h=\min(h_0,h_1,\tfrac14)$ and
 $I=[1-\eta,1+\eta]$, $\eta=\min(\eta_0,\eta_1,\tfrac12)$, so
 $0<\tfrac12\leq\delta_-<1<\delta_+\leq\tfrac32$; the growth floor obeys
 \[
@@ -770,11 +754,10 @@ not a field; the horizontal divergence-freeness is proved for the assembled glob
 (Lemma~\ref{lem:global-velocity}), not for $v_h$ on its own.  Second,
 the resolvent bound quoted above is the $\Lp^2\to\Hs^2$ one of
 Lemma~\ref{lem:local:h2-resolvent}; the paper asks only for the $\Lp^2\to\Hs^1$ bound,
-which follows from it, and the deviation is recorded at that node.  Third, two small
-differences of the Lean inhabitant: the smoothing width is built as a minimum with
-$\tfrac12$, so $h=\tfrac12$ is not excluded where the paper writes
-$h\in(0,\tfrac12)$ (hence $h\in(0,\tfrac12]$ above), and $f_*$ is an $\Lp^2$ field with compact support rather than a
-$\C_c^\infty$ one (Lemma~\ref{lem:local:witness}); nothing downstream uses either.
+which follows from it, and the deviation is recorded at that node.  Third, the smoothing
+width of the Lean inhabitant is a minimum with $\tfrac14$, so that $h<\tfrac12$, and the
+function $f_*$ is stored together with its class in $\Lp^2$
+(Lemma~\ref{lem:local:witness}).
 
 \begin{proof}
   \leanok

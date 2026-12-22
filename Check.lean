@@ -173,8 +173,11 @@ conjunction each such statement abbreviates.
 
 -- The order-zero Wronskian identity for the modified Bessel functions.
 #check FastDynamo.ModifiedBessel.orderZeroWronskian_eq_one_div
--- The Ponomarenko dispersion function in closed Bessel form.
-#check FastDynamo.ModifiedBessel.ponomarenkoDispersion_eq_neg_two_div_mul_deriv_I1_mul_K1
+-- The expansions of `I₀K₀` and `I₂K₂` (`eq:bessel-product-expansion`) ...
+#check FastDynamo.ModifiedBessel.norm_I0_mul_K0_sub_expansion_le
+#check FastDynamo.ModifiedBessel.norm_I2_mul_K2_sub_expansion_le
+-- ... and the resulting asymptotics of the Ponomarenko dispersion function.
+#check FastDynamo.norm_ponomarenkoDispersion_sub_inv_cube_le
 -- The scale ratios the seed requires exist.
 #check FastDynamo.LocalSeedParameters.exists_scaleRatios
 

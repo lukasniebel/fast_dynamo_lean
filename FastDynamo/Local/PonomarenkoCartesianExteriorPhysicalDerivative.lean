@@ -27,8 +27,7 @@ namespace PonomarenkoCartesianExteriorDerivative
 
 open Complex Filter MeasureTheory Set Topology
 open scoped RealInnerProductSpace
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 open ComplexRadius
 open CartesianRadialRegularity
 open ModifiedBesselBoundaryBehavior

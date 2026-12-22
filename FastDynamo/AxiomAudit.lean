@@ -328,7 +328,6 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ModifiedBessel.integral_realGaussianFourthMoment_eq_three_mul_halfLine_div_sq
 #print axioms FastDynamo.ModifiedBessel.integral_realGaussianSixthMoment
 #print axioms FastDynamo.ModifiedBessel.orderZeroWronskian_eq_one_div
-#print axioms FastDynamo.ModifiedBessel.ponomarenkoDispersion_eq_neg_two_div_mul_deriv_I1_mul_K1
 #print axioms FastDynamo.ModifiedBesselBoundaryBehavior.modifiedBessel_K012_radial_exponential_bounds
 #print axioms FastDynamo.PolarHessianCalculus.phaseSquareRadialProductSecondPartialValue_trace
 #print axioms FastDynamo.PonomarenkoRealRadialBridge.realDerivativeJump_eq_boundaryDerivativeJump
@@ -792,14 +791,29 @@ release gate checks that the two agree.
 -- chain, the two-summand parametrix on a selected cell, the global spectral
 -- transfer, the finish bridge, and the witnesses of Theorem 1.2 built from them.
 -- --------------------------------------------------------------------------
--- the order-one Bessel product bound, the dispersion segment and the certified interface data
--- of the proof of `lem:jump-horizontal-mode` (§2.2)
+-- the sectorial estimate and its imaginary part (§2.1), and `F_z` as a Fourier multiplier (§2.3)
+#print axioms FastDynamo.HorizontalWeakForm.horizontalWeakForm_garding
+#print axioms FastDynamo.HorizontalWeakForm.horizontalWeakForm_abs_im_le_re_add
+#print axioms FastDynamo.HorizontalWeakForm.fourier_freeHorizontalFormInverse
+#print axioms FastDynamo.HorizontalWeakForm.freeHorizontalForm_bijective
+-- the Bessel product expansions, the dispersion segment, the Bessel branches and the certified
+-- interface data of the proof of `lem:jump-horizontal-mode` (§2.2)
 #print axioms FastDynamo.norm_ponomarenkoOrderOneProduct_mul_sub_half_le_three_div_re_sq
+#print axioms FastDynamo.ModifiedBessel.norm_I0_mul_K0_sub_expansion_le
+#print axioms FastDynamo.ModifiedBessel.norm_I2_mul_K2_sub_expansion_le
+#print axioms FastDynamo.norm_ponomarenkoDispersion_sub_inv_cube_le
+#print axioms FastDynamo.PonomarenkoRadialJump.plusAmplitude_add_minusAmplitude
+#print axioms FastDynamo.PonomarenkoRadialJump.plusAmplitude_eq_of_dispersion
+#print axioms FastDynamo.PonomarenkoRadialJump.minusAmplitude_eq_of_dispersion
+#print axioms FastDynamo.PonomarenkoFreeOmegaInterface.angular_law_iff_dispersion
 #print axioms FastDynamo.norm_ponomarenkoSegmentDispersion_sub_inv_cube_le
 #print axioms FastDynamo.exists_ponomarenkoSegmentDispersionRe_eq_zero
 #print axioms FastDynamo.modifiedBessel_denominators_ne_zero_on_segment
 #print axioms FastDynamo.exists_certifiedInterfaceData_of_segment
 #print axioms FastDynamo.exists_certifiedInterfaceData_two_pi
+-- the smooth compactly supported unit witness `f_*` (§2.3)
+#print axioms FastDynamo.exists_smoothWitness
+#print axioms FastDynamo.HorizontalMode.exists_horizontalSeedWitness
 -- the background multiplier's scalar algebra, the transverse weighted Leibniz rule and the chain
 -- rule in `W^{1,∞}(T²)` (§6)
 #print axioms FastDynamo.abs_backgroundMultiplierF_le_one

@@ -22,8 +22,7 @@ uniformly bounded and supported in an annulus of area `O(h)`, whence
 The cutoff, the profile and the Schwartz field are already built at a **free** pair of speeds
 by `Local/ParameterizedRadialSmoothing.lean` and `Local/ParameterizedHelicalProfile.lean`
 (`parameterizedSmoothedVelocity h Ω U`, with the `HelicalProfile` witness
-`parameterizedSmoothedHelicalProfile`); the widths are `0 < h < 1`, which contains the paper's
-range.  This module makes the comparison against the free-`Ω` jump flow
+`parameterizedSmoothedHelicalProfile`), for the paper's widths `0 < h < 1/2`.  This module makes the comparison against the free-`Ω` jump flow
 `horizontalJumpVelocity Ω U` of `Local/HorizontalModeWeakIdentity.lean` (in
 `prop:local-seed`, `Ω = -2/Im 𝒟(κ)` is an output of `lem:jump-horizontal-mode`), proves the
 `L∞` bound, the support statement and the reality of the error, and packages the error as an

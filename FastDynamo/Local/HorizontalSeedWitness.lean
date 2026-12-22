@@ -1,37 +1,29 @@
 module
 
 public import FastDynamo.Local.HorizontalModeContour
+public import Mathlib.Analysis.Normed.Lp.SmoothApprox
 
 /-!
-# The compactly supported spectral witness `f_*` of `prop:local-seed`
+# The smooth compactly supported spectral witness `f_*` of `prop:local-seed`
 
 The proof of `prop:local-seed` in the paper: *"We choose a unit vector `x ∈ Ran P⁰`.  Since
 `P⁰x = x`, density gives a unit function `f_* ∈ C_c^∞(ℝ²; ℂ²)` such that
 `re ⟨P⁰f_*, f_*⟩ > 3/4`.  We choose `L_* > 0` with `supp f_* ⊂ D(0, L_*)`."*
 
-This module produces exactly that witness for the unperturbed projection
-`P⁰ = (HorizontalMode.modeIsolation hd).projection` of `Local/HorizontalModeContour.lean`.
+This module carries out that step for the unperturbed projection
+`P⁰ = (HorizontalMode.modeIsolation hd).projection` of `Local/HorizontalModeContour.lean`: the
+Rayleigh quotient of `P⁰` is continuous away from the origin and equals one at `x`, and
+`C_c^∞(ℝ²; ℂ²)` is dense in `L²(ℝ²; ℂ²)` (Mathlib's `Lp.dense_hasCompactSupport_contDiff`).
 
-Two points about the formalised statement.
-
-* **The truncation is an `L²` element, not a `C_c^∞` function.**  The paper smooths as
-  well as truncates; the global layer (`eq:local-spectral-witness` and everything that consumes
-  it) uses only `f_* ∈ L²`, `‖f_*‖₂ = 1`, `f_* = 0` a.e. off `D(0, L_*)` and
-  `re⟨P_δ f_*, f_*⟩ > 1/2`.  The witness built here is the indicator truncation
-  `f_L = 1_{D(0,L)}x` of the normalised eigenvector, renormalised; smoothing it further would
-  change nothing downstream, so it is not done.
-* **`‖f_L - x‖₂ → 0` is the generic `L²` dominated-convergence statement**
-  (`tendsto_wholePlaneC2ExteriorCutoff_apply_zero`), not the quantitative exponential tail
-  `integral_sq_norm_horizontalModeField_tail_le` of the mode.  The exponential tail gives an
-  explicit `L_*`; the qualitative statement gives an unspecified one, which is all that
-  `eq:local-spectral-witness` asks for.
+A witness is carried as a function `φ : ℝ² → ℂ²` together with its `L²` class `f`: `φ` is smooth,
+has compact support contained in the open disc `D(0, L_*)`, and `f = φ` almost everywhere
+(`IsSmoothWitness`).
 
 ## Contents
 
-* The disc truncation `1_{D(0,L)}` on `L²(ℝ²; ℂ²)`, its support, and `1_{D(0,L)}f → f`.
-* `exists_diskSupported_witness`: for any bounded `P` fixing a unit vector `x` and any `c < 1`
-  there are `L_* ≥ 1` and a unit `f_*` vanishing a.e. off `D(0, L_*)` with
-  `c < re⟨P f_*, f_*⟩`.
+* `IsSmoothWitness`: `f_* ∈ C_c^∞(ℝ²; ℂ²)`, `‖f_*‖₂ = 1`, `supp f_* ⊂ D(0, L_*)`.
+* `exists_smoothWitness`: for any bounded `P` fixing a unit vector and any `c < 1` there are
+  `L_* ≥ 1` and a smooth witness with `c < re⟨P f_*, f_*⟩`.
 * `HorizontalMode.exists_horizontalSeedWitness`: the same at `P⁰` and `x = b/‖b‖`, with the
   paper's threshold `c = 3/4`.
 -/
@@ -43,78 +35,36 @@ namespace FastDynamo
 noncomputable section
 
 open MeasureTheory Filter
-open scoped ENNReal Topology
+open scoped ENNReal Topology ContDiff
 open PonomarenkoFreeOmegaInterface
 
-/-! ## The disc truncation on `L²(ℝ²; ℂ²)` -/
+/-! ## Smooth witnesses -/
 
-/-- The closed disc `D(0, L)` of the whole plane. -/
-def wholePlaneDisk (L : ℝ) : Set WholePlane :=
-  Metric.closedBall (0 : WholePlane) L
+/-- **The witness clauses of `eq:local-spectral-witness` that do not involve `P_δ`.**  The smooth
+function `φ : ℝ² → ℂ²` has compact support contained in the open disc `D(0, L_*)`, and its class
+`f` in `L²(ℝ²; ℂ²)` is a unit vector. -/
+structure IsSmoothWitness (Lstar : ℝ) (φ : WholePlane → C2) (f : WholePlaneC2L2) : Prop where
+  /-- `f_*` is smooth. -/
+  contDiff : ContDiff ℝ ∞ φ
+  /-- `f_*` has compact support. -/
+  hasCompactSupport : HasCompactSupport φ
+  /-- `supp f_* ⊂ D(0, L_*)`. -/
+  tsupport_subset : tsupport φ ⊆ Metric.ball (0 : WholePlane) Lstar
+  /-- `f` is the `L²` class of `φ`. -/
+  coe_ae : (f : WholePlane → C2) =ᵐ[volume] φ
+  /-- `‖f_*‖₂ = 1`. -/
+  norm_eq_one : ‖f‖ = 1
 
-/-- A point lies in `D(0, L)` exactly when its norm is at most `L`. -/
-@[simp] theorem mem_wholePlaneDisk_iff (L : ℝ) (y : WholePlane) :
-    y ∈ wholePlaneDisk L ↔ ‖y‖ ≤ L := by
-  simp [wholePlaneDisk, Metric.mem_closedBall]
-
-/-- Discs are measurable. -/
-theorem measurableSet_wholePlaneDisk (L : ℝ) : MeasurableSet (wholePlaneDisk L) :=
-  measurableSet_closedBall
-
-/-- The disc is the complement of the exterior region of the same radius. -/
-theorem wholePlaneExterior_eq_compl (L : ℝ) :
-    wholePlaneExterior L = (wholePlaneDisk L)ᶜ := rfl
-
-/-- Multiplication by the indicator of `D(0, L)` on `L²(ℝ²; ℂ²)`: the spatial truncation
-`f ↦ 1_{D(0,L)}f` behind the paper's `supp f_* ⊂ D(0, L_*)`.
-
-It is *not* the paper's "Restricting to `L²` gives the resolvents of `𝓛_{h,δ}` on `Γ`"
-(proof of `prop:local-seed`): that sentence restricts the inverses of the sesquilinear pencil
-`𝔸_{h,δ}(z)` from `V^* → V` to `L²`, an operator-theoretic restriction with no spatial
-cut-off in it, and it is formalised in `FastDynamo/Local/HorizontalDeltaResolvent.lean`. -/
-def wholePlaneC2DiskCutoff (L : ℝ) : WholePlaneC2L2 →L[ℂ] WholePlaneC2L2 :=
-  l2MeasurableSetRestriction volume (wholePlaneDisk L) (measurableSet_wholePlaneDisk L)
-
-/-- Representative formula for the disc truncation. -/
-theorem wholePlaneC2DiskCutoff_coe_ae (L : ℝ) (f : WholePlaneC2L2) :
-    (wholePlaneC2DiskCutoff L f : WholePlane → C2) =ᵐ[volume]
-      (wholePlaneDisk L).indicator (fun y => (f : WholePlane → C2) y) :=
-  l2MeasurableSetRestriction_coe_ae volume _ _ f
-
-/-- **The support statement.**  The disc truncation vanishes almost everywhere off `D(0, L)`. -/
-theorem wholePlaneC2DiskCutoff_ae_eq_zero (L : ℝ) (f : WholePlaneC2L2) :
-    ∀ᵐ y ∂(volume : Measure WholePlane), L < ‖y‖ →
-      (wholePlaneC2DiskCutoff L f : WholePlane → C2) y = 0 := by
-  filter_upwards [wholePlaneC2DiskCutoff_coe_ae L f] with y hy hyL
-  have hnot : y ∉ wholePlaneDisk L := by
-    simp only [mem_wholePlaneDisk_iff]
-    exact not_le.2 hyL
-  rw [hy, Set.indicator_of_notMem hnot]
-
-/-- The disc truncation and the exterior cutoff of the same radius add up to the identity. -/
-theorem wholePlaneC2DiskCutoff_add_exteriorCutoff (L : ℝ) (f : WholePlaneC2L2) :
-    wholePlaneC2DiskCutoff L f + wholePlaneC2ExteriorCutoff L f = f := by
-  apply Lp.ext
-  filter_upwards [Lp.coeFn_add (wholePlaneC2DiskCutoff L f) (wholePlaneC2ExteriorCutoff L f),
-    wholePlaneC2DiskCutoff_coe_ae L f,
-    wholePlaneExteriorCutoff_coe_ae (E := C2) L f] with y hadd hdisk hext
-  rw [hadd, Pi.add_apply, hdisk, hext]
-  by_cases hy : y ∈ wholePlaneDisk L
-  · rw [Set.indicator_of_mem hy,
-      Set.indicator_of_notMem (by rw [wholePlaneExterior_eq_compl]; simpa using hy), add_zero]
-  · rw [Set.indicator_of_notMem hy,
-      Set.indicator_of_mem (by rw [wholePlaneExterior_eq_compl]; exact hy), zero_add]
-
-/-- **`1_{D(0,L)}f → f` in `L²` as `L → ∞`.**  This is the density step of the proof of
-`prop:local-seed`, *"density gives a unit function `f_* ∈ C_c^∞(ℝ²; ℂ²)`"*, with an indicator
-truncation in place of a `C_c^∞` approximation. -/
-theorem tendsto_wholePlaneC2DiskCutoff (f : WholePlaneC2L2) :
-    Tendsto (fun L : ℝ => wholePlaneC2DiskCutoff L f) atTop (𝓝 f) := by
-  have hzero := tendsto_wholePlaneC2ExteriorCutoff_apply_zero f
-  have hsub : Tendsto (fun L : ℝ => f - wholePlaneC2ExteriorCutoff L f) atTop (𝓝 (f - 0)) :=
-    tendsto_const_nhds.sub hzero
-  rw [sub_zero] at hsub
-  exact hsub.congr fun L => (eq_sub_of_add_eq (wholePlaneC2DiskCutoff_add_exteriorCutoff L f)).symm
+/-- A smooth witness vanishes almost everywhere where `L_* < ‖y‖`. -/
+theorem IsSmoothWitness.ae_eq_zero {Lstar : ℝ} {φ : WholePlane → C2} {f : WholePlaneC2L2}
+    (h : IsSmoothWitness Lstar φ f) :
+    ∀ᵐ y ∂(volume : Measure WholePlane), Lstar < ‖y‖ → (f : WholePlane → C2) y = 0 := by
+  filter_upwards [h.coe_ae] with y hy hyL
+  rw [hy]
+  refine image_eq_zero_of_notMem_tsupport fun hmem => ?_
+  have hlt := h.tsupport_subset hmem
+  rw [mem_ball_zero_iff] at hlt
+  exact lt_asymm hlt hyL
 
 /-! ## The abstract witness -/
 
@@ -150,49 +100,42 @@ theorem continuousAt_rayleighRe (P : WholePlaneC2L2 →L[ℂ] WholePlaneC2L2)
   exact hnorm.mul hinner
 
 /--
-**The compactly supported spectral witness.**  If a bounded operator `P` on `L²(ℝ²; ℂ²)` fixes a
-unit vector `x` then, for every threshold `c < 1`, there are a radius `L_* ≥ 1` and a unit field
-`f_*` vanishing almost everywhere off `D(0, L_*)` with `c < re⟨P f_*, f_*⟩`.
+**The smooth spectral witness.**  If a bounded operator `P` on `L²(ℝ²; ℂ²)` fixes a unit vector
+`x` then, for every threshold `c < 1`, there are a radius `L_* ≥ 1` and a smooth witness
+`f_* ∈ C_c^∞(ℝ²; ℂ²)` with `supp f_* ⊂ D(0, L_*)`, `‖f_*‖₂ = 1` and `c < re⟨P f_*, f_*⟩`.
 
-This is the choice of `f_*` in the proof of `prop:local-seed`, with the paper's
-`c = 3/4`.
+This is the choice of `f_*` in the proof of `prop:local-seed`, with the paper's `c = 3/4`.  The
+Rayleigh quotient of `P` exceeds `c` on a neighbourhood of `x`, which contains the class of some
+`g ∈ C_c^∞(ℝ²; ℂ²)` by density, and `f_* = g/‖g‖₂`.
 -/
-theorem exists_diskSupported_witness (P : WholePlaneC2L2 →L[ℂ] WholePlaneC2L2)
+theorem exists_smoothWitness (P : WholePlaneC2L2 →L[ℂ] WholePlaneC2L2)
     {x : WholePlaneC2L2} (hx : ‖x‖ = 1) (hPx : P x = x) {c : ℝ} (hc : c < 1) :
-    ∃ (Lstar : ℝ) (f : WholePlaneC2L2), 1 ≤ Lstar ∧ ‖f‖ = 1 ∧
-      (∀ᵐ y ∂(volume : Measure WholePlane), Lstar < ‖y‖ →
-        (f : WholePlane → C2) y = 0) ∧
-      c < (inner ℂ (P f) f).re := by
+    ∃ (Lstar : ℝ) (φ : WholePlane → C2) (f : WholePlaneC2L2), 1 ≤ Lstar ∧
+      IsSmoothWitness Lstar φ f ∧ c < (inner ℂ (P f) f).re := by
   have hxne : x ≠ 0 := by
     intro h
     rw [h, norm_zero] at hx
     exact zero_ne_one hx
-  have hcut := tendsto_wholePlaneC2DiskCutoff x
-  have hray : Tendsto (fun L : ℝ => rayleighRe P (wholePlaneC2DiskCutoff L x)) atTop
-      (𝓝 (rayleighRe P x)) := (continuousAt_rayleighRe P hxne).tendsto.comp hcut
-  rw [rayleighRe_of_norm_one P hx hPx] at hray
-  have hnorm : Tendsto (fun L : ℝ => ‖wholePlaneC2DiskCutoff L x‖) atTop (𝓝 1) := by
-    have h := hcut.norm
-    rwa [hx] at h
-  have hpos : ∀ᶠ L : ℝ in atTop, 0 < ‖wholePlaneC2DiskCutoff L x‖ :=
-    hnorm (lt_mem_nhds one_pos)
-  have hne : ∀ᶠ L : ℝ in atTop, wholePlaneC2DiskCutoff L x ≠ 0 := by
-    filter_upwards [hpos] with L hL hzero
-    rw [hzero, norm_zero] at hL
-    exact lt_irrefl (0 : ℝ) hL
-  have hgt : ∀ᶠ L : ℝ in atTop, c < rayleighRe P (wholePlaneC2DiskCutoff L x) :=
-    hray (lt_mem_nhds hc)
-  obtain ⟨L, hL1, hLne, hLc⟩ := ((eventually_ge_atTop (1 : ℝ)).and (hne.and hgt)).exists
-  set g : WholePlaneC2L2 := wholePlaneC2DiskCutoff L x with hg
-  have hgnorm : ‖g‖ ≠ 0 := norm_ne_zero_iff.2 hLne
-  refine ⟨L, ((‖g‖⁻¹ : ℝ) : ℂ) • g, hL1, ?_, ?_, ?_⟩
+  have hray : ∀ᶠ y in 𝓝 x, c < rayleighRe P y := by
+    refine (continuousAt_rayleighRe P hxne).eventually (lt_mem_nhds ?_)
+    rwa [rayleighRe_of_norm_one P hx hPx]
+  have hdense : Dense {g : WholePlaneC2L2 | ∃ ψ : WholePlane → C2,
+      (g : WholePlane → C2) =ᵐ[volume] ψ ∧ HasCompactSupport ψ ∧ ContDiff ℝ ∞ ψ} :=
+    Lp.dense_hasCompactSupport_contDiff (by norm_num)
+  obtain ⟨g, ⟨ψ, hgψ, hψsupp, hψsmooth⟩, hgc, hgne⟩ :=
+    hdense.inter_nhds_nonempty (hray.and (isOpen_ne.mem_nhds hxne))
+  have hgnorm : ‖g‖ ≠ 0 := norm_ne_zero_iff.2 hgne
+  obtain ⟨R, hR⟩ := hψsupp.isBounded.subset_ball (0 : WholePlane)
+  refine ⟨max R 1, ((‖g‖⁻¹ : ℝ) : ℂ) • ψ, ((‖g‖⁻¹ : ℝ) : ℂ) • g, le_max_right _ _,
+    ⟨contDiff_const.smul hψsmooth, hψsupp.smul_left, ?_, ?_, ?_⟩, ?_⟩
+  · exact (tsupport_smul_subset_right (fun _ => ((‖g‖⁻¹ : ℝ) : ℂ)) ψ).trans
+      (hR.trans (Metric.ball_subset_ball (le_max_left _ _)))
+  · filter_upwards [Lp.coeFn_smul (((‖g‖⁻¹ : ℝ) : ℂ)) g, hgψ] with y hy hψy
+    rw [hy, Pi.smul_apply, Pi.smul_apply, hψy]
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity),
       inv_mul_cancel₀ hgnorm]
-  · filter_upwards [Lp.coeFn_smul (((‖g‖⁻¹ : ℝ) : ℂ)) g,
-      wholePlaneC2DiskCutoff_ae_eq_zero L x] with y hy hzero hyL
-    rw [hy, Pi.smul_apply, hzero hyL, smul_zero]
   · rw [rayleighRe_eq_re_inner_normalized P g]
-    exact hLc
+    exact hgc
 
 /-! ## The witness of the horizontal seed -/
 
@@ -200,8 +143,8 @@ namespace HorizontalMode
 
 /--
 **The seed witness.**  At the certified interface data of the horizontal mode, the unperturbed
-Riesz projection `P⁰ = (modeIsolation hd).projection` admits a unit `L²` field `f_*` supported
-in a disc `D(0, L_*)` with `re⟨P⁰ f_*, f_*⟩ > 3/4`.
+Riesz projection `P⁰ = (modeIsolation hd).projection` admits a unit field
+`f_* ∈ C_c^∞(ℝ²; ℂ²)` supported in a disc `D(0, L_*)` with `re⟨P⁰ f_*, f_*⟩ > 3/4`.
 
 This is the choice of `f_*` in the proof of `prop:local-seed`.  The unit vector of the
 paper is `x = b/‖b‖` with `b` the eigenmode of `lem:jump-horizontal-mode`; `P⁰x = x`
@@ -209,15 +152,14 @@ because `P⁰b = b` (`modeIsolation_spec`).
 -/
 theorem exists_horizontalSeedWitness {N Omega : ℝ} {kappa : ℂ}
     (hd : CertifiedInterfaceData N Omega kappa) (hweak : HorizontalModeWeakIdentity hd) :
-    ∃ (Lstar : ℝ) (f : WholePlaneC2L2), 1 ≤ Lstar ∧ ‖f‖ = 1 ∧
-      (∀ᵐ y ∂(volume : Measure WholePlane), Lstar < ‖y‖ →
-        (f : WholePlane → C2) y = 0) ∧
+    ∃ (Lstar : ℝ) (φ : WholePlane → C2) (f : WholePlaneC2L2), 1 ≤ Lstar ∧
+      IsSmoothWitness Lstar φ f ∧
       3 / 4 < (inner ℂ ((modeIsolation hd).projection f) f).re := by
   obtain ⟨-, -, hproj, -, -⟩ := modeIsolation_spec hd hweak
   set b : WholePlaneC2L2 := wholePlaneH1Embedding C2 (horizontalMode hd) with hb
   have hbne : b ≠ 0 := wholePlaneH1Embedding_horizontalMode_ne_zero hd
   have hbnorm : ‖b‖ ≠ 0 := norm_ne_zero_iff.2 hbne
-  refine exists_diskSupported_witness (modeIsolation hd).projection
+  refine exists_smoothWitness (modeIsolation hd).projection
     (x := ((‖b‖⁻¹ : ℝ) : ℂ) • b) ?_ ?_ (by norm_num)
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity),
       inv_mul_cancel₀ hbnorm]

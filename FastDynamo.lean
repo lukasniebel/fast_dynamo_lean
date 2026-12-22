@@ -89,13 +89,12 @@ public import FastDynamo.Local.ModifiedBesselIGaussian
 public import FastDynamo.Local.ModifiedBesselGaussianMoments
 public import FastDynamo.Local.PonomarenkoOrderOneProduct
 public import FastDynamo.Local.PonomarenkoGaussianFactors
-public import FastDynamo.Local.PonomarenkoCrossNormalizedJump
+public import FastDynamo.Local.PonomarenkoRadialJump
 public import FastDynamo.Local.ModifiedBesselKODE
-public import FastDynamo.Local.PonomarenkoCrossNormalizedAxial
 public import FastDynamo.Local.ModifiedBesselBoundaryBehavior
 public import FastDynamo.Local.PonomarenkoFreeOmegaInterface
 public import FastDynamo.Local.PonomarenkoRealRadialBridge
-public import FastDynamo.Local.PonomarenkoCrossNormalizedRadialODE
+public import FastDynamo.Local.PonomarenkoRadialODE
 public import FastDynamo.Local.PonomarenkoOriginProfiles
 public import FastDynamo.Local.ComplexRadius
 public import FastDynamo.Local.PonomarenkoCartesianInteriorDerivative
@@ -137,7 +136,7 @@ public import FastDynamo.Finish.RealSolution
 public import FastDynamo.Reduction.ExactScalingParameters
 public import FastDynamo.Reduction.ExactScalingC2
 public import FastDynamo.Operator.FiniteDimensionalDeterminant
-public import FastDynamo.Analysis.WholePlaneExteriorCutoff
+public import FastDynamo.Analysis.L2SetRestriction
 public import FastDynamo.Analysis.TransverseLocalizedNorm
 public import FastDynamo.Operator.FixedSectorResolvent
 public import FastDynamo.Local.HelicalProfile
@@ -200,10 +199,12 @@ public import FastDynamo.Local.ModifiedBesselHigherGaussianMoments
 public import FastDynamo.Local.ModifiedBesselKSecondOrderGaussian
 public import FastDynamo.Local.PonomarenkoSecondOrderProduct
 public import FastDynamo.Local.PonomarenkoSectorOrderOneProduct
+public import FastDynamo.Local.ModifiedBesselProductExpansion
 public import FastDynamo.Local.PonomarenkoSegmentDispersion
 public import FastDynamo.Local.PonomarenkoSegmentRoot
 public import FastDynamo.Local.WholePlaneC2
 public import FastDynamo.Local.HorizontalWeakForm
+public import FastDynamo.Local.HorizontalFreeForm
 public import FastDynamo.Local.HorizontalFormOperator
 public import FastDynamo.Local.HorizontalFormCompactness
 public import FastDynamo.Local.HorizontalModeBranches

@@ -19,18 +19,16 @@ part
 
 `[∂_r b] - Ω b_r e_θ`,
 
-and `eq:transmission-horizontal` makes it vanish.  In the cross-normalized parametrization the
+and `eq:transmission-horizontal` makes it vanish.  With the branches of `eq:bessel-solutions` the
 computation is completely explicit:
 
 * the two branches of the mode restricted to a radial ray with frozen phase `q = e^{iθ}` are
   `((B_- + q²B_+)/2, i(B_- - q²B_+)/2)`, so the Cartesian normal-derivative jump is the same
   circular combination of the scalar jumps `[B_±']`;
-* those scalar jumps are the cross-normalized Wronskian values `[B_+'] = -1`,
-  `[B_-'] = 1`;
+* those scalar jumps are the Wronskian values `[B_+'] = 1/𝒟(κ)`, `[B_-'] = -1/𝒟(κ)`;
 * the normal component of the boundary trace is `b·n = q B_r(1)`;
-* the transmission law `[B_θ'] = Ω B_r(1)` of `TransverseInterfaceLaws`, together with the
-  `[B_θ'] = i`, is the boundary identity `Ω B_r(1) = i`, which is exactly what
-  turns `(q B_r(1)) Ω e_θ` into the circular jump vector.
+* the transmission law `[B_θ'] = Ω B_r(1)` of `TransverseInterfaceLaws`, together with
+  `[B_θ'] = -i/𝒟(κ)`, turns `(q B_r(1)) Ω e_θ` into the circular jump vector.
 
 Nothing here is distributional: only pointwise identities on the unit circle, plus the
 continuity and integrability needed to feed the density into the surface functional.
@@ -49,7 +47,7 @@ open ModifiedBesselBoundaryBehavior
 open PonomarenkoCartesianExteriorDerivative
 open ComplexRadius
 open PonomarenkoOriginProfiles
-open PonomarenkoCrossNormalizedJump
+open PonomarenkoRadialJump
 open PonomarenkoFreeOmegaInterface
 open PonomarenkoRealRadialBridge
 open WholePlaneFibreSource
@@ -236,13 +234,15 @@ theorem complexCoordinate_ne_zero_of_norm_one {z : WholePlane} (hz : ‖z‖ = 1
   left_ne_zero_of_mul_eq_one (complexCoordinate_mul_conj_of_norm_one hz)
 
 /-- The Cartesian normal-derivative jump of the two-component mode on the unit circle is the
-circular combination of the two cross-normalized Wronskian jumps
-`[B₊'] = -1` and `[B₋'] = 1`.  No interface law is used. -/
+circular combination of the two Wronskian jumps `[B₊'] = 1/𝒟(κ)` and `[B₋'] = -1/𝒟(κ)`.  No
+interface law is used. -/
 theorem horizontalRadialDerivativeJump
-    {kappa : ℂ} (hkappa : 0 < kappa.re) {z : WholePlane} (hz : ‖z‖ = 1) :
+    {kappa : ℂ} (hkappa : 0 < kappa.re) (hden : BesselDenominatorsNeZero kappa)
+    {z : WholePlane} (hz : ‖z‖ = 1) :
     horizontalExteriorFieldDerivative kappa z z -
         fderiv ℝ (horizontalInteriorField kappa) z z =
-      horizontalCircularAmplitude (complexCoordinate z) (-1) 1 := by
+      horizontalCircularAmplitude (complexCoordinate z)
+        (ponomarenkoDispersion kappa)⁻¹ (-(ponomarenkoDispersion kappa)⁻¹) := by
   have hz0 : z ≠ 0 := by
     intro h
     rw [h, norm_zero] at hz
@@ -297,23 +297,26 @@ theorem horizontalRadialDerivativeJump
   have hPlusIn := hplus (plusInside kappa) (minusInside kappa) Din hIn
   have hPlusOut := hplus (plusOutside kappa) (minusOutside kappa) Dout hOut
   -- the two scalar Wronskian jumps
-  have hjumpMinus : (Dout 0 - I * Dout 1) - (Din 0 - I * Din 1) = 1 := by
+  have hjumpMinus : (Dout 0 - I * Dout 1) - (Din 0 - I * Din 1) =
+      -(ponomarenkoDispersion kappa)⁻¹ := by
     rw [← hMinusOut.deriv, ← hMinusIn.deriv]
-    exact minus_realDerivativeJump hkappa
+    exact minus_realDerivativeJump hkappa hden
   have hjumpPlus : (q ^ 2)⁻¹ * (Dout 0 + I * Dout 1) -
-      (q ^ 2)⁻¹ * (Din 0 + I * Din 1) = -1 := by
+      (q ^ 2)⁻¹ * (Din 0 + I * Din 1) = (ponomarenkoDispersion kappa)⁻¹ := by
     rw [← hPlusOut.deriv, ← hPlusIn.deriv]
-    exact plus_realDerivativeJump hkappa
-  have hjumpPlus' : (Dout 0 + I * Dout 1) - (Din 0 + I * Din 1) = -q ^ 2 := by
-    field_simp at hjumpPlus
-    linear_combination hjumpPlus
+    exact plus_realDerivativeJump hkappa hden
+  have hjumpPlus' : (Dout 0 + I * Dout 1) - (Din 0 + I * Din 1) =
+      q ^ 2 * (ponomarenkoDispersion kappa)⁻¹ := by
+    rw [← hjumpPlus, ← mul_sub, mul_inv_cancel_left₀ hq2]
   -- solve the two-by-two system componentwise
-  have h0 : (Dout - Din) 0 = horizontalCircularAmplitude q (-1) 1 0 := by
+  have h0 : (Dout - Din) 0 = horizontalCircularAmplitude q
+      (ponomarenkoDispersion kappa)⁻¹ (-(ponomarenkoDispersion kappa)⁻¹) 0 := by
     rw [horizontalCircularAmplitude_apply_zero]
     have hsub : (Dout - Din) 0 = Dout 0 - Din 0 := rfl
     rw [hsub]
     linear_combination (1 / 2 : ℂ) * hjumpMinus + (1 / 2 : ℂ) * hjumpPlus'
-  have h1 : (Dout - Din) 1 = horizontalCircularAmplitude q (-1) 1 1 := by
+  have h1 : (Dout - Din) 1 = horizontalCircularAmplitude q
+      (ponomarenkoDispersion kappa)⁻¹ (-(ponomarenkoDispersion kappa)⁻¹) 1 := by
     rw [horizontalCircularAmplitude_apply_one]
     have hsub : (Dout - Din) 1 = Dout 1 - Din 1 := rfl
     rw [hsub]
@@ -359,13 +362,12 @@ built as the restriction of a real-linear map so that the Leibniz rule needs no 
 -/
 
 /-- The paper's transmission law `[B_θ'] = Ω B_r(1)` of `eq:transmission-horizontal`,
-combined with the cross-normalized value `[B_θ'] = i`, is the denominator-free
-boundary identity `Ω B_r(1) = i`. -/
+combined with `[B_θ'] = ([B₊'] - [B₋'])/(2i) = -i/𝒟(κ)`. -/
 theorem omega_mul_radialInside_one_of_interfaceLaws
-    {Omega : ℝ} {kappa : ℂ} (hkappa : 0 < kappa.re)
+    {Omega : ℝ} {kappa : ℂ} (hkappa : 0 < kappa.re) (hden : BesselDenominatorsNeZero kappa)
     (laws : TransverseInterfaceLaws (Omega : ℂ) kappa) :
-    (Omega : ℂ) * radialInside kappa 1 = I :=
-  laws.angular_derivative_jump.symm.trans (angular_boundaryDerivativeJump hkappa)
+    (Omega : ℂ) * radialInside kappa 1 = -I * (ponomarenkoDispersion kappa)⁻¹ :=
+  laws.angular_derivative_jump.symm.trans (angular_boundaryDerivativeJump hkappa hden)
 
 /-- On the unit circle, `q² - 1 = 2i y₂ q`; this converts the angular part of the circular
 reconstruction into the Cartesian component `-Ω y₂` of the screw velocity. -/
@@ -387,24 +389,30 @@ theorem complexCoordinate_sq_add_one_of_norm_one {z : WholePlane} (hz : ‖z‖ 
 transverse screw velocity is exactly the circular jump vector of `[B_±']`.  This is the
 interface law `eq:transmission-horizontal` in Cartesian coordinates. -/
 theorem radialAmplitude_smul_interiorTransverseVelocity
-    {Omega : ℝ} {kappa : ℂ} (hOmega : (Omega : ℂ) * radialInside kappa 1 = I)
+    {Omega : ℝ} {kappa : ℂ} 
+    (hOmega : (Omega : ℂ) * radialInside kappa 1 = -I * (ponomarenkoDispersion kappa)⁻¹)
     {z : WholePlane} (hz : ‖z‖ = 1) :
     (complexCoordinate z * radialInside kappa 1) • horizontalInteriorTransverseVelocity Omega z =
-      horizontalCircularAmplitude (complexCoordinate z) (-1) 1 := by
+      horizontalCircularAmplitude (complexCoordinate z)
+        (ponomarenkoDispersion kappa)⁻¹ (-(ponomarenkoDispersion kappa)⁻¹) := by
   have hsub := complexCoordinate_sq_sub_one_of_norm_one hz
   have hadd := complexCoordinate_sq_add_one_of_norm_one hz
   have h0 : ((complexCoordinate z * radialInside kappa 1) •
       horizontalInteriorTransverseVelocity Omega z) 0 =
-      horizontalCircularAmplitude (complexCoordinate z) (-1) 1 0 := by
+      horizontalCircularAmplitude (complexCoordinate z)
+        (ponomarenkoDispersion kappa)⁻¹ (-(ponomarenkoDispersion kappa)⁻¹) 0 := by
     rw [PiLp.smul_apply, smul_eq_mul, horizontalInteriorTransverseVelocity_apply_zero,
       horizontalCircularAmplitude_apply_zero]
-    linear_combination (-((z 1 : ℂ)) * complexCoordinate z) * hOmega + (1 / 2 : ℂ) * hsub
+    linear_combination (-((z 1 : ℂ)) * complexCoordinate z) * hOmega -
+      ((ponomarenkoDispersion kappa)⁻¹ / 2) * hsub
   have h1 : ((complexCoordinate z * radialInside kappa 1) •
       horizontalInteriorTransverseVelocity Omega z) 1 =
-      horizontalCircularAmplitude (complexCoordinate z) (-1) 1 1 := by
+      horizontalCircularAmplitude (complexCoordinate z)
+        (ponomarenkoDispersion kappa)⁻¹ (-(ponomarenkoDispersion kappa)⁻¹) 1 := by
     rw [PiLp.smul_apply, smul_eq_mul, horizontalInteriorTransverseVelocity_apply_one,
       horizontalCircularAmplitude_apply_one]
-    linear_combination ((z 0 : ℂ) * complexCoordinate z) * hOmega - (I / 2 : ℂ) * hadd
+    linear_combination ((z 0 : ℂ) * complexCoordinate z) * hOmega +
+      ((ponomarenkoDispersion kappa)⁻¹ * I / 2) * hadd
   apply PiLp.ext
   intro i
   fin_cases i
@@ -428,7 +436,8 @@ theorem horizontalNormalDerivativeJump_eq_stretch
           (z 1 : ℂ) * horizontalInteriorField kappa z 1) •
         horizontalInteriorTransverseVelocity Omega z := by
   have hkappa := hd.kappa_re_pos
-  have hOmega := omega_mul_radialInside_one_of_interfaceLaws hkappa hd.interface_laws
+  have hOmega := omega_mul_radialInside_one_of_interfaceLaws hkappa hd.denominators
+    hd.interface_laws
   have hExtSum : (z 0) • horizontalExteriorPartialDerivative kappa 0 z +
       (z 1) • horizontalExteriorPartialDerivative kappa 1 z =
       horizontalExteriorFieldDerivative kappa z z :=
@@ -445,7 +454,7 @@ theorem horizontalNormalDerivativeJump_eq_stretch
         fderiv ℝ (horizontalInteriorField kappa) z z := by
     rw [smul_sub, smul_sub, ← hExtSum, ← hIntSum]
     abel
-  rw [hleft, horizontalRadialDerivativeJump hkappa hz,
+  rw [hleft, horizontalRadialDerivativeJump hkappa hd.denominators hz,
     horizontalInteriorField_normalComponent kappa hz,
     radialAmplitude_smul_interiorTransverseVelocity hOmega hz]
 

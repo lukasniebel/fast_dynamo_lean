@@ -39,6 +39,7 @@ open Complex Filter MeasureTheory Metric Set Topology
 open HorizontalWeakForm
 open PonomarenkoFreeOmegaInterface
 open WholePlaneRadialExponential
+open PonomarenkoRadialJump
 
 /-! ## `L²` packaging of the bulk field -/
 
@@ -190,49 +191,50 @@ theorem horizontalModeVelocity_axialCoord_coe_ae (N Omega : ℝ) :
 /-- The derivative pivot `D_j = ∂_j b + w_⊥ b_j` of the certified mode has the pointwise
 branchwise formula as an `L²` representative. -/
 theorem horizontalWeakFormDerivativePivot_coe_ae
-    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) (j : Fin 2) :
+    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) (j : Fin 2) :
     ((horizontalWeakFormDerivativePivot (horizontalModeVelocity N Omega)
-        (horizontalModeH1 kappa hkappa) j : WholePlaneC2L2) : WholePlane → C2) =ᵐ[volume]
+        (horizontalModeH1 kappa hkappa hden) j : WholePlaneC2L2) : WholePlane → C2) =ᵐ[volume]
       horizontalModePivotField Omega kappa j := by
   have hexpand : horizontalWeakFormDerivativePivot (horizontalModeVelocity N Omega)
-      (horizontalModeH1 kappa hkappa) j =
+      (horizontalModeH1 kappa hkappa hden) j =
       horizontalModePartialDerivativeL2 kappa hkappa j +
         (wholePlaneScalarToC2CoordL2 0 (scalarVectorMulL2 (E := ℂ) volume
             (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-            (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa))) +
+            (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden))) +
           wholePlaneScalarToC2CoordL2 1 (scalarVectorMulL2 (E := ℂ) volume
             (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-            (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa)))) := by
+            (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden)))) := by
     simp only [horizontalWeakFormDerivativePivot, Fin.sum_univ_two,
       wholePlaneH1FirstDerivative_horizontalModeH1, wholePlaneH1Embedding_horizontalModeH1]
   rw [hexpand]
   filter_upwards [Lp.coeFn_add (horizontalModePartialDerivativeL2 kappa hkappa j)
       (wholePlaneScalarToC2CoordL2 0 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa))) +
+          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden))) +
         wholePlaneScalarToC2CoordL2 1 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa)))),
+          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden)))),
     Lp.coeFn_add
       (wholePlaneScalarToC2CoordL2 0 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa))))
+          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden))))
       (wholePlaneScalarToC2CoordL2 1 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa)))),
+          (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden)))),
     horizontalModePartialDerivativeL2_coe_ae kappa hkappa j,
     wholePlaneScalarToC2CoordL2_mul_coe_ae 0
       (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-      (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa)),
+      (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden)),
     wholePlaneScalarToC2CoordL2_mul_coe_ae 1
       (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-      (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa)),
+      (wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden)),
     horizontalModeVelocity_transverseCoord_coe_ae N Omega 0,
     horizontalModeVelocity_transverseCoord_coe_ae N Omega 1,
-    wholePlaneC2CoordL2_coe_ae j (horizontalModeL2 kappa hkappa),
-    horizontalModeL2_coe_ae kappa hkappa] with y ha hb hd h0 h1 hv0 hv1 hcj hbf
+    wholePlaneC2CoordL2_coe_ae j (horizontalModeL2 kappa hkappa hden),
+    horizontalModeL2_coe_ae kappa hkappa hden] with y ha hb hd h0 h1 hv0 hv1 hcj hbf
   simp only [Pi.add_apply] at ha hb
-  have hcy : ((wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa) :
+  have hcy : ((wholePlaneC2CoordL2 j (horizontalModeL2 kappa hkappa hden) :
       WholePlaneScalarL2) : WholePlane → ℂ) y = horizontalModeField kappa y j := by
     rw [hcj, hbf]
   rw [ha, hb, hd, h0, h1, hv0, hv1, hcy, horizontalModePivotField,
@@ -243,10 +245,11 @@ theorem horizontalWeakFormDerivativePivot_coe_ae
 /-- The transverse divergence of the certified mode has the pointwise branchwise formula as an
 `L²` representative. -/
 theorem horizontalDivergence_horizontalModeH1_coe_ae
-    (kappa : ℂ) (hkappa : 0 < kappa.re) :
-    ((horizontalDivergence (horizontalModeH1 kappa hkappa) : WholePlaneScalarL2) :
+    (kappa : ℂ) (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
+    ((horizontalDivergence (horizontalModeH1 kappa hkappa hden) : WholePlaneScalarL2) :
         WholePlane → ℂ) =ᵐ[volume] horizontalModeDivergenceField kappa := by
-  have hexpand : horizontalDivergence (horizontalModeH1 kappa hkappa) =
+  have hexpand : horizontalDivergence (horizontalModeH1 kappa hkappa hden) =
       wholePlaneC2CoordL2 0 (horizontalModePartialDerivativeL2 kappa hkappa 0) +
         wholePlaneC2CoordL2 1 (horizontalModePartialDerivativeL2 kappa hkappa 1) := by
     simp only [horizontalDivergence, Fin.sum_univ_two, add_apply,
@@ -264,13 +267,14 @@ theorem horizontalDivergence_horizontalModeH1_coe_ae
 
 /-- The transport term `w_⊥·∇_⊥ b` of the mass pivot, pointwise. -/
 theorem horizontalTransport_horizontalModeH1_coe_ae
-    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) :
-    ((horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa) :
+    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
+    ((horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa hden) :
         WholePlaneC2L2) : WholePlane → C2) =ᵐ[volume]
       fun y ↦ ∑ j : Fin 2, horizontalTransverseVelocityField Omega y j •
         horizontalModePartialDerivative kappa j y := by
   have hexpand : horizontalTransport (horizontalModeVelocity N Omega)
-      (horizontalModeH1 kappa hkappa) =
+      (horizontalModeH1 kappa hkappa hden) =
       scalarVectorMulL2 (E := C2) volume
           (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
           (horizontalModePartialDerivativeL2 kappa hkappa 0) +
@@ -302,32 +306,33 @@ theorem horizontalTransport_horizontalModeH1_coe_ae
 
 /-- The stretching-divergence term `w_⊥(Div_⊥ b)` of the mass pivot, pointwise. -/
 theorem horizontalMassPivotDivergenceTerm_coe_ae
-    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) :
+    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
     (((wholePlaneScalarToC2CoordL2 0 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (horizontalDivergence (horizontalModeH1 kappa hkappa))) +
+          (horizontalDivergence (horizontalModeH1 kappa hkappa hden))) +
         wholePlaneScalarToC2CoordL2 1 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (horizontalDivergence (horizontalModeH1 kappa hkappa))) : WholePlaneC2L2)) :
+          (horizontalDivergence (horizontalModeH1 kappa hkappa hden))) : WholePlaneC2L2)) :
           WholePlane → C2) =ᵐ[volume]
       fun y ↦ horizontalModeDivergenceField kappa y •
         horizontalTransverseVelocityField Omega y := by
   filter_upwards [Lp.coeFn_add
       (wholePlaneScalarToC2CoordL2 0 (scalarVectorMulL2 (E := ℂ) volume
         (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-        (horizontalDivergence (horizontalModeH1 kappa hkappa))))
+        (horizontalDivergence (horizontalModeH1 kappa hkappa hden))))
       (wholePlaneScalarToC2CoordL2 1 (scalarVectorMulL2 (E := ℂ) volume
         (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-        (horizontalDivergence (horizontalModeH1 kappa hkappa)))),
+        (horizontalDivergence (horizontalModeH1 kappa hkappa hden)))),
     wholePlaneScalarToC2CoordL2_mul_coe_ae 0
       (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-      (horizontalDivergence (horizontalModeH1 kappa hkappa)),
+      (horizontalDivergence (horizontalModeH1 kappa hkappa hden)),
     wholePlaneScalarToC2CoordL2_mul_coe_ae 1
       (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-      (horizontalDivergence (horizontalModeH1 kappa hkappa)),
+      (horizontalDivergence (horizontalModeH1 kappa hkappa hden)),
     horizontalModeVelocity_transverseCoord_coe_ae N Omega 0,
     horizontalModeVelocity_transverseCoord_coe_ae N Omega 1,
-    horizontalDivergence_horizontalModeH1_coe_ae kappa hkappa] with y ha h0 h1 hv0 hv1 hdiv
+    horizontalDivergence_horizontalModeH1_coe_ae kappa hkappa hden] with y ha h0 h1 hv0 hv1 hdiv
   simp only [Pi.add_apply] at ha
   rw [ha, h0, h1, hv0, hv1, hdiv,
     ← Fin.sum_univ_two (fun i : Fin 2 ↦ scalarToVecPoint (ι := Fin 2) i
@@ -337,58 +342,59 @@ theorem horizontalMassPivotDivergenceTerm_coe_ae
 /-- The mass pivot `M = N²b + w_⊥·∇_⊥b + iN w₃ b + w_⊥(Div_⊥ b)` of the certified mode has the
 pointwise branchwise formula as an `L²` representative. -/
 theorem horizontalWeakFormMassPivot_coe_ae
-    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) :
+    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
     ((horizontalWeakFormMassPivot N (horizontalModeVelocity N Omega)
-        (horizontalModeH1 kappa hkappa) : WholePlaneC2L2) : WholePlane → C2) =ᵐ[volume]
+        (horizontalModeH1 kappa hkappa hden) : WholePlaneC2L2) : WholePlane → C2) =ᵐ[volume]
       horizontalModeMassField N Omega kappa := by
   have hexpand : horizontalWeakFormMassPivot N (horizontalModeVelocity N Omega)
-      (horizontalModeH1 kappa hkappa) =
-      (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa +
+      (horizontalModeH1 kappa hkappa hden) =
+      (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa hden +
             horizontalTransport (horizontalModeVelocity N Omega)
-              (horizontalModeH1 kappa hkappa) +
+              (horizontalModeH1 kappa hkappa hden) +
             (I * (N : ℂ)) • scalarVectorMulL2 (E := C2) volume
               (wholePlaneCoordLInf 2 (horizontalModeVelocity N Omega))
-              (horizontalModeL2 kappa hkappa)) +
+              (horizontalModeL2 kappa hkappa hden)) +
         (wholePlaneScalarToC2CoordL2 0 (scalarVectorMulL2 (E := ℂ) volume
             (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-            (horizontalDivergence (horizontalModeH1 kappa hkappa))) +
+            (horizontalDivergence (horizontalModeH1 kappa hkappa hden))) +
           wholePlaneScalarToC2CoordL2 1 (scalarVectorMulL2 (E := ℂ) volume
             (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-            (horizontalDivergence (horizontalModeH1 kappa hkappa)))) := by
+            (horizontalDivergence (horizontalModeH1 kappa hkappa hden)))) := by
     simp only [horizontalWeakFormMassPivot, Fin.sum_univ_two,
       wholePlaneH1Embedding_horizontalModeH1]
   rw [hexpand]
   filter_upwards [Lp.coeFn_add
-      (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa +
-        horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa) +
+      (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa hden +
+        horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa hden) +
         (I * (N : ℂ)) • scalarVectorMulL2 (E := C2) volume
           (wholePlaneCoordLInf 2 (horizontalModeVelocity N Omega))
-          (horizontalModeL2 kappa hkappa))
+          (horizontalModeL2 kappa hkappa hden))
       (wholePlaneScalarToC2CoordL2 0 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((0 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (horizontalDivergence (horizontalModeH1 kappa hkappa))) +
+          (horizontalDivergence (horizontalModeH1 kappa hkappa hden))) +
         wholePlaneScalarToC2CoordL2 1 (scalarVectorMulL2 (E := ℂ) volume
           (wholePlaneCoordLInf ((1 : Fin 2).castSucc) (horizontalModeVelocity N Omega))
-          (horizontalDivergence (horizontalModeH1 kappa hkappa)))),
+          (horizontalDivergence (horizontalModeH1 kappa hkappa hden)))),
     Lp.coeFn_add
-      (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa +
-        horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa))
+      (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa hden +
+        horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa hden))
       ((I * (N : ℂ)) • scalarVectorMulL2 (E := C2) volume
         (wholePlaneCoordLInf 2 (horizontalModeVelocity N Omega))
-        (horizontalModeL2 kappa hkappa)),
-    Lp.coeFn_add (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa)
-      (horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa)),
-    Lp.coeFn_smul ((N : ℂ) ^ 2) (horizontalModeL2 kappa hkappa),
-    horizontalModeL2_coe_ae kappa hkappa,
-    horizontalTransport_horizontalModeH1_coe_ae N Omega hkappa,
+        (horizontalModeL2 kappa hkappa hden)),
+    Lp.coeFn_add (((N : ℂ) ^ 2) • horizontalModeL2 kappa hkappa hden)
+      (horizontalTransport (horizontalModeVelocity N Omega) (horizontalModeH1 kappa hkappa hden)),
+    Lp.coeFn_smul ((N : ℂ) ^ 2) (horizontalModeL2 kappa hkappa hden),
+    horizontalModeL2_coe_ae kappa hkappa hden,
+    horizontalTransport_horizontalModeH1_coe_ae N Omega hkappa hden,
     Lp.coeFn_smul (I * (N : ℂ)) (scalarVectorMulL2 (E := C2) volume
       (wholePlaneCoordLInf 2 (horizontalModeVelocity N Omega))
-      (horizontalModeL2 kappa hkappa)),
+      (horizontalModeL2 kappa hkappa hden)),
     scalarVectorMulL2_coe_ae (E := C2) volume
       (wholePlaneCoordLInf 2 (horizontalModeVelocity N Omega))
-      (horizontalModeL2 kappa hkappa),
+      (horizontalModeL2 kappa hkappa hden),
     horizontalModeVelocity_axialCoord_coe_ae N Omega,
-    horizontalMassPivotDivergenceTerm_coe_ae N Omega hkappa] with
+    horizontalMassPivotDivergenceTerm_coe_ae N Omega hkappa hden] with
     y ha hb hc hsm1 hmode htr hsm2 hax hvax hdiv
   simp only [Pi.add_apply, Pi.smul_apply] at ha hb hc hsm1 hsm2
   simp only [ha, hb, hc, hsm1, hsm2, hmode, htr, hax, hvax, hdiv,
@@ -419,23 +425,24 @@ with `bulk j` the `L²` class of the pointwise `{∂_j D_j}`.  The `w_⊥(Div_�
 Leibniz, `Δ_⊥ b = κ² b` by the radial Bessel system, and the transport-stretching terms cancel
 by `NU = -Ω` at the angular index `j = 1`. -/
 theorem horizontalModeBulkL2_add
-    {N Omega : ℝ} (hN : N ≠ 0) {kappa : ℂ} (hkappa : 0 < kappa.re) :
+    {N Omega : ℝ} (hN : N ≠ 0) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
     horizontalModeBulkL2 Omega kappa hkappa 0 + horizontalModeBulkL2 Omega kappa hkappa 1 =
       horizontalWeakFormMassPivot N (horizontalModeVelocity N Omega)
-          (horizontalModeH1 kappa hkappa) +
+          (horizontalModeH1 kappa hkappa hden) +
         horizontalEigenvalue N kappa •
-          wholePlaneH1Embedding C2 (horizontalModeH1 kappa hkappa) := by
+          wholePlaneH1Embedding C2 (horizontalModeH1 kappa hkappa hden) := by
   apply Lp.ext
   filter_upwards [Lp.coeFn_add (horizontalModeBulkL2 Omega kappa hkappa 0)
       (horizontalModeBulkL2 Omega kappa hkappa 1),
     horizontalModeBulkL2_coe_ae Omega kappa hkappa 0,
     horizontalModeBulkL2_coe_ae Omega kappa hkappa 1,
     Lp.coeFn_add (horizontalWeakFormMassPivot N (horizontalModeVelocity N Omega)
-        (horizontalModeH1 kappa hkappa))
-      (horizontalEigenvalue N kappa • horizontalModeL2 kappa hkappa),
-    horizontalWeakFormMassPivot_coe_ae N Omega hkappa,
-    Lp.coeFn_smul (horizontalEigenvalue N kappa) (horizontalModeL2 kappa hkappa),
-    horizontalModeL2_coe_ae kappa hkappa,
+        (horizontalModeH1 kappa hkappa hden))
+      (horizontalEigenvalue N kappa • horizontalModeL2 kappa hkappa hden),
+    horizontalWeakFormMassPivot_coe_ae N Omega hkappa hden,
+    Lp.coeFn_smul (horizontalEigenvalue N kappa) (horizontalModeL2 kappa hkappa hden),
+    horizontalModeL2_coe_ae kappa hkappa hden,
     ae_norm_ne_one] with y ha hb0 hb1 hc hm hsm hmode hy
   simp only [Pi.add_apply, Pi.smul_apply] at ha hc hsm
   simp only [wholePlaneH1Embedding_horizontalModeH1, ha, hb0, hb1, hc, hm, hsm, hmode]
@@ -459,7 +466,7 @@ theorem horizontalModeBulk_add (hd : CertifiedInterfaceData N Omega kappa) :
     horizontalModeBulk hd 0 + horizontalModeBulk hd 1 =
       horizontalWeakFormMassPivot N (horizontalModeVelocity N Omega) (horizontalMode hd) +
         horizontalEigenvalue N kappa • wholePlaneH1Embedding C2 (horizontalMode hd) :=
-  horizontalModeBulkL2_add (ne_of_gt hd.scale_pos) hd.kappa_re_pos
+  horizontalModeBulkL2_add (ne_of_gt hd.scale_pos) hd.kappa_re_pos hd.denominators
 
 end Certified
 

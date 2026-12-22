@@ -7,7 +7,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 # The two Cartesian components of the horizontal Ponomarenko mode
 
 This module builds the pointwise `ℂ²`-valued eigenmode of `lem:jump-horizontal-mode`
-(last paragraph of its proof) out of the cross-normalized radial branches.
+(last paragraph of its proof) out of the radial branches of `eq:bessel-solutions`, normalised
+by `S = C₊ + C₋ = 1` (`Local/PonomarenkoRadialJump.lean`).
 
 The paper writes the angular mode `b = e^{iθ}(B_r e_r + B_θ e_θ)` in the circular
 variables `B_± = B_r ± i B_θ` and records the Cartesian combinations
@@ -19,9 +20,8 @@ with `B₊` built from `I₂/K₂` and `B₋` from `I₀/K₀` at the radial par
 
 `b₁ = (B₋ + q² B₊)/2`,  `b₂ = i(B₋ - q² B₊)/2`,  `q = z/r = e^{iθ}`.
 
-Only the two transverse components are used — the axial branch of the Cartesian Ponomarenko
-field of the `PonomarenkoCartesian*` modules does not enter: the horizontal operator
-`A_w` of `eq:horizontal-induction` acts on two-component fields.
+There are only two components: the horizontal operator `A_w` of `eq:horizontal-induction` acts
+on two-component fields.
 
 Contents.
 
@@ -30,11 +30,10 @@ Contents.
   through the origin (proof of `lem:jump-horizontal-mode`).
 * The exterior field, built from the decaying branches `K₀`, `K₂`, smooth on the punctured
   plane and exponentially decaying (proof of `lem:jump-horizontal-mode`).
-* The glued piecewise field, continuous across the unit circle.  In the two-component case the
-  matching needs *no* hypothesis at all: the cross-normalized branches have equal traces at
-  `r = 1`.
-* Explicit exponential decay with rate `Re κ`, and the value at the origin, which is the
-  non-vanishing witness `-K₀(κ)/2` of the paper's "non-zero eigenfunction".
+* The glued piecewise field, continuous across the unit circle when the denominators
+  `I_ν(κ)`, `K_ν(κ)` do not vanish: both branches of `B_±` take the value `C_±` at `r = 1`.
+* The value `b₁ = S/2 = 1/2` at the point `(1,0)`: `S = 1` gives a non-zero pair `B_±`.
+* Explicit exponential decay with rate `Re κ`.
 
 No `L²`, weak-derivative, `H¹`, or eigenvalue claim is made here.
 -/
@@ -53,7 +52,7 @@ open PonomarenkoCartesianExteriorDerivative
 open ComplexRadius
 open PonomarenkoCartesianExteriorDecay
 open PonomarenkoOriginProfiles
-open PonomarenkoCrossNormalizedJump
+open PonomarenkoRadialJump
 
 /-! ## The interior field -/
 
@@ -112,20 +111,10 @@ theorem horizontalInteriorField_continuous (kappa : ℂ) :
     Continuous (horizontalInteriorField kappa) :=
   (horizontalInteriorField_contDiff kappa).continuous
 
-/-- Exact value of the smooth interior extension on the polar axis: `(-K₀(κ)/2, -iK₀(κ)/2)`.
-This is the witness for the non-vanishing of the eigenfunction. -/
-theorem horizontalInteriorField_zero (kappa : ℂ) :
-    horizontalInteriorField kappa 0 =
-      WithLp.toLp 2 ![-ModifiedBessel.K0 kappa / 2,
-        I * (-ModifiedBessel.K0 kappa) / 2] := by
-  apply PiLp.ext
-  intro j
-  fin_cases j <;> simp
-
 /-! ## The exterior field -/
 
 /-- The decaying exterior two-component field, written with the physical polar phase
-`q = z/r` and the cross-normalized decaying branches `B_±`. -/
+`q = z/r` and the decaying branches `B_±`. -/
 def horizontalExteriorField (kappa : ℂ) (y : WholePlane) : C2 :=
   WithLp.toLp 2 ![
     (minusOutside kappa (complexRadius y) +
@@ -170,7 +159,7 @@ theorem horizontalExteriorField_continuousAt
   have hK0 : ContinuousAt (fun x : WholePlane ↦ minusOutside kappa (complexRadius x)) y := by
     have hb : ContinuousAt (minusOutside kappa) (complexRadius y) := by
       unfold minusOutside
-      exact continuousAt_const.neg.mul
+      exact continuousAt_const.mul
         ((ModifiedBessel.hasDerivAt_K0 hkr).continuousAt.comp_of_eq
           (continuousAt_const.mul continuousAt_id) rfl)
     exact hb.comp_of_eq hr rfl
@@ -191,25 +180,20 @@ private theorem complexRadius_of_norm_eq_one {y : WholePlane} (hy : ‖y‖ = 1)
 
 /-- On the unit circle the interior and exterior two-component formulas agree.
 
-No interface hypothesis is needed: the cross-normalized order-zero and order-two branches have
-equal traces at `r = 1` by construction, which is exactly `minus_boundaryValueJump` and
-`plus_boundaryValueJump`. -/
+Both branches of `B_±` take the value `C_±` at `r = 1`, because the denominators of
+`eq:bessel-solutions` do not vanish. -/
 theorem horizontalInteriorField_eq_exteriorField_of_norm_eq_one
-    (kappa : ℂ) {y : WholePlane} (hy : ‖y‖ = 1) :
+    {kappa : ℂ} (hden : BesselDenominatorsNeZero kappa) {y : WholePlane} (hy : ‖y‖ = 1) :
     horizontalInteriorField kappa y = horizontalExteriorField kappa y := by
   have hr : complexRadius y = 1 := complexRadius_of_norm_eq_one hy
   have hs : ((squaredRadius y : ℝ) : ℂ) = 1 := by
     simp [squaredRadius, hy]
   have hq : exteriorPhase y = complexCoordinate y := by
     rw [exteriorPhase, hr, div_one]
-  have hplus : plusOutside kappa 1 = plusInside kappa 1 := by
-    have h := plus_boundaryValueJump kappa
-    change plusOutside kappa 1 - plusInside kappa 1 = 0 at h
-    exact sub_eq_zero.mp h
-  have hminus : minusOutside kappa 1 = minusInside kappa 1 := by
-    have h := minus_boundaryValueJump kappa
-    change minusOutside kappa 1 - minusInside kappa 1 = 0 at h
-    exact sub_eq_zero.mp h
+  have hplus : plusOutside kappa 1 = plusInside kappa 1 :=
+    (plusOutside_one hden).trans (plusInside_one hden).symm
+  have hminus : minusOutside kappa 1 = minusInside kappa 1 :=
+    (minusOutside_one hden).trans (minusInside_one hden).symm
   have hminusTrace : radialScalar (minusOriginProfile kappa) y = minusInside kappa 1 := by
     rw [minusInside_origin_factorization]
     change minusInsideSquaredRadiusCoefficient kappa ((squaredRadius y : ℝ) : ℂ) = _
@@ -236,11 +220,12 @@ theorem horizontalInteriorField_eq_exteriorField_of_norm_eq_one
   · exact hone
 
 /-- Sphere-set form of the two-component trace equality. -/
-theorem horizontalInteriorField_eqOn_exteriorField_unitSphere (kappa : ℂ) :
+theorem horizontalInteriorField_eqOn_exteriorField_unitSphere {kappa : ℂ}
+    (hden : BesselDenominatorsNeZero kappa) :
     EqOn (horizontalInteriorField kappa) (horizontalExteriorField kappa)
       (sphere (0 : WholePlane) 1) := by
   intro y hy
-  apply horizontalInteriorField_eq_exteriorField_of_norm_eq_one
+  apply horizontalInteriorField_eq_exteriorField_of_norm_eq_one hden
   simpa [mem_sphere, dist_zero_right] using hy
 
 /-! ## The glued mode -/
@@ -269,9 +254,9 @@ def horizontalModeField (kappa : ℂ) (y : WholePlane) : C2 :=
   simp [horizontalModeField, not_le_of_gt hy]
 
 /-- The glued two-component mode is globally continuous.  This is the paper's
-"continuity at `r = 1`" (proof of `lem:jump-horizontal-mode`); in the two-component case it
-needs no hypothesis beyond `0 < Re κ`. -/
-theorem horizontalModeField_continuous {kappa : ℂ} (hkappa : 0 < kappa.re) :
+"continuity at `r = 1`" (proof of `lem:jump-horizontal-mode`). -/
+theorem horizontalModeField_continuous {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
     Continuous (horizontalModeField kappa) := by
   unfold horizontalModeField
   have hset : {y : WholePlane | ‖y‖ ≤ 1} = closedBall 0 1 := by
@@ -281,7 +266,7 @@ theorem horizontalModeField_continuous {kappa : ℂ} (hkappa : 0 < kappa.re) :
   · intro y hy
     rw [hset] at hy
     rw [frontier_closedBall (0 : WholePlane) one_ne_zero] at hy
-    exact horizontalInteriorField_eqOn_exteriorField_unitSphere kappa hy
+    exact horizontalInteriorField_eqOn_exteriorField_unitSphere hden hy
   · rw [hset, isClosed_closedBall.closure_eq]
     exact (horizontalInteriorField_continuous kappa).continuousOn
   · have hcomp : {x : WholePlane | ¬‖x‖ ≤ 1} = (closedBall 0 1)ᶜ := by
@@ -295,12 +280,20 @@ theorem horizontalModeField_continuous {kappa : ℂ} (hkappa : 0 < kappa.re) :
     exact (horizontalExteriorField_continuousAt hkappa
       (lt_of_lt_of_le zero_lt_one hone)).continuousWithinAt
 
-/-- The value of the mode at the origin, the non-vanishing witness. -/
-theorem horizontalModeField_zero (kappa : ℂ) :
-    horizontalModeField kappa 0 =
-      WithLp.toLp 2 ![-ModifiedBessel.K0 kappa / 2,
-        I * (-ModifiedBessel.K0 kappa) / 2] := by
-  rw [horizontalModeField_of_norm_le kappa (by simp), horizontalInteriorField_zero]
+/-- Non-vanishing of the mode: at `y = (1,0)` one has `b₁ = (B₋(1) + B₊(1))/2 = S/2 = 1/2`. -/
+theorem horizontalModeField_basis_zero {kappa : ℂ} (hden : BesselDenominatorsNeZero kappa)
+    (hD : ponomarenkoDispersion kappa ≠ 0) :
+    horizontalModeField kappa (wholePlaneBasis 0) 0 = 1 / 2 := by
+  have hnorm : ‖wholePlaneBasis 0‖ = 1 := by
+    simp [wholePlaneBasis]
+  have hphase : exteriorPhase (wholePlaneBasis 0) = 1 := by
+    rw [exteriorPhase, complexRadius_of_norm_eq_one hnorm]
+    simp [complexCoordinate, wholePlaneBasis]
+  rw [horizontalModeField_of_norm_le kappa hnorm.le,
+    horizontalInteriorField_eq_exteriorField_of_norm_eq_one hden hnorm,
+    horizontalExteriorField_apply_zero, complexRadius_of_norm_eq_one hnorm, hphase,
+    minusOutside_one hden, plusOutside_one hden, one_pow, one_mul, add_comm,
+    plusAmplitude_add_minusAmplitude hD]
 
 /-! ## Exponential decay of the exterior branch -/
 

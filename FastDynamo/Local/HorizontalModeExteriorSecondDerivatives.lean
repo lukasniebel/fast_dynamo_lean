@@ -44,7 +44,7 @@ open PonomarenkoExteriorSecondPartialBounds
 open ComplexRadius
 open PonomarenkoCartesianPolarLaplacian
 open ScalarSecondPartial
-open PonomarenkoCrossNormalizedJump
+open PonomarenkoRadialJump
 open WholePlaneRadialExponential
 
 /-! ## The decaying exterior branch as a pair of angular modes -/
@@ -381,7 +381,7 @@ private theorem norm_exteriorSecondPartialValues_sum_le
   have hP : (0 : ℝ) ≤ plusHessianConstant kappa := plusHessianConstant_nonneg kappa
   have hm : ‖exteriorMinusSecondPartialValue kappa y j k‖ ≤
       radialExponentialEnvelope kappa.re y * minusHessianConstant kappa :=
-    norm_exteriorMinusSecondPartialValue_le_exp 1 hkappa hy j k
+    norm_exteriorMinusSecondPartialValue_le_exp hkappa hy j k
   have hp : ‖exteriorPlusSecondPartialValue kappa y j k‖ ≤
       radialExponentialEnvelope kappa.re y * plusHessianConstant kappa :=
     norm_exteriorPlusSecondPartialValue_le_exp hkappa hy j k

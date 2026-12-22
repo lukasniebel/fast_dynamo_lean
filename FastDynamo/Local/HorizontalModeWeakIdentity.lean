@@ -359,7 +359,7 @@ variable {N Omega : ℝ} {kappa : ℂ}
 /-- The two-component eigenmode `b` of `lem:jump-horizontal-mode` attached to certified
 free-`Ω` interface data. -/
 def horizontalMode (hd : CertifiedInterfaceData N Omega kappa) : WholePlaneC2H1 :=
-  horizontalModeH1 kappa hd.kappa_re_pos
+  horizontalModeH1 kappa hd.kappa_re_pos hd.denominators
 
 /-- The growing eigenvalue `λ_* = κ² - N²` of `eq:local-eigenvalue`, under the name the
 two-component chain uses.  It
@@ -383,13 +383,13 @@ theorem re_ponomarenkoLocalEigenvalue_pos (hd : CertifiedInterfaceData N Omega k
 /-- The certified mode is non-zero in `H¹`. -/
 theorem horizontalMode_ne_zero (hd : CertifiedInterfaceData N Omega kappa) :
     horizontalMode hd ≠ 0 :=
-  horizontalModeH1_ne_zero hd.kappa_re_pos hd.K0_ne_zero
+  horizontalModeH1_ne_zero hd.kappa_re_pos hd.denominators hd.dispersion_ne_zero
 
 /-- The `L²` value of the certified mode is non-zero. -/
 theorem wholePlaneH1Embedding_horizontalMode_ne_zero
     (hd : CertifiedInterfaceData N Omega kappa) :
     wholePlaneH1Embedding C2 (horizontalMode hd) ≠ 0 :=
-  horizontalModeL2_ne_zero hd.kappa_re_pos hd.K0_ne_zero
+  horizontalModeL2_ne_zero hd.kappa_re_pos hd.denominators hd.dispersion_ne_zero
 
 /-- The weak eigenvalue identity of `lem:jump-horizontal-mode` for the certified data:
 `𝔩_{V⁰}(b,φ) = -λ_*⟨b,φ⟩` for every `φ ∈ H¹(ℝ²;ℂ²)`. -/
@@ -418,7 +418,7 @@ theorem horizontalMode_tail_le (hd : CertifiedInterfaceData N Omega kappa)
     {L : ℝ} (hL : 1 ≤ L) :
     ∫ y in {y : WholePlane | L ≤ ‖y‖}, ‖horizontalModeField kappa y‖ ^ 2 ≤
       horizontalModeTailConstant kappa * Real.exp (-kappa.re * (L - 1)) :=
-  integral_sq_norm_horizontalModeField_tail_le hd.kappa_re_pos hL
+  integral_sq_norm_horizontalModeField_tail_le hd.kappa_re_pos hd.denominators hL
 
 end HorizontalMode
 end FastDynamo

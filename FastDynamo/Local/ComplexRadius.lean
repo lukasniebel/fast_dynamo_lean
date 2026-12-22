@@ -21,8 +21,7 @@ namespace FastDynamo
 namespace ComplexRadius
 
 open Complex Set Metric
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 open PonomarenkoOriginProfiles
 open CartesianRadialRegularity
 

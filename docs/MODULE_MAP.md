@@ -5,7 +5,7 @@ This is the map of the development: which Lean modules realise which section of 
 blueprint under `blueprint/` is the same map with the statements attached, one node per
 statement, and `CORRESPONDENCE.md` lists the Lean declaration of every numbered statement.
 Section numbers below are the paper's; statements and displays are cited by their LaTeX labels.
-Every one of the 426 modules under `FastDynamo/` appears below, by name.  Paths in the tables
+Every one of the 432 modules under `FastDynamo/` appears below, by name.  Paths in the tables
 are relative to `FastDynamo/`.
 
 Conventions.  `C2 = EuclideanSpace ℂ (Fin 2)`; the transverse torus is `T²` and the
@@ -81,6 +81,7 @@ The weak form and the operator on `ℂ²`, `Local/`:
 |---|---|
 | `Local/WholePlaneC2.lean` | the `ℂ²` substrate on the plane (`L²`, `H¹`, `H²`, Rellich, `H¹ ↪ L⁴`) |
 | `Local/HorizontalWeakForm.lean` | `𝔩_w` of `eq:jump-sectorial-form`, boundedness, Gårding `eq:sectorial-estimate-b`, the imaginary-part bound, sectoriality |
+| `Local/HorizontalFreeForm.lean` | `F_z : V → V*` and its inverse, the Fourier multiplier `(z + \|ξ\|² + N²)⁻¹` |
 | `Local/HorizontalFormOperator.lean` | `A_w` via `Operator/AssociatedForm.lean`; the pencil `𝔸_w(z) = F_z + K_w`; compactness of the velocity terms |
 | `Local/HorizontalFormCompactness.lean` | compactness of the lower-order form `K_w` and the analytic Fredholm factorisation `𝔸_w(z) = F_z(1 + F_z⁻¹K_w)` |
 | `Local/HorizontalFormResolvent.lean` | the inverse of `𝔸_w(z)` restricted to `L²` is the resolvent `(z − A_w)⁻¹` |
@@ -105,13 +106,14 @@ The Ponomarenko mode: Bessel functions, the dispersion relation and the radial c
 | `Local/ModifiedBesselHigherGaussianMoments.lean` | higher half-line Gaussian moments |
 | `Local/ModifiedBesselWronskian.lean` | normalised Wronskians, `orderZeroWronskian_eq_one_div` |
 | `Local/ModifiedBesselBoundaryBehavior.lean` | behaviour of the radial branches at the origin and at infinity |
-| `Local/PonomarenkoSectorOrderOneProduct.lean`, `Local/PonomarenkoSegmentDispersion.lean` | the sector estimate `‖zI₁K₁ − ½‖ ≤ 3/(Re z)²` and `ϱ³𝒟(ϱ(1+it)) = (1+it)⁻³ + O(ϱ⁻²)` |
+| `Local/PonomarenkoSectorOrderOneProduct.lean` | the sector estimate `‖zI₁K₁ − ½‖ ≤ 3/(Re z)²` |
+| `Local/ModifiedBesselProductExpansion.lean` | `eq:bessel-product-expansion` for `ν = 0, 2` with explicit remainders; the products do not vanish |
+| `Local/PonomarenkoSegmentDispersion.lean` | `𝒟(κ) = 1/κ³ + O(ϱ⁻⁵)` and `ϱ³𝒟(ϱ(1+it)) = (1+it)⁻³ + O(ϱ⁻²)` |
 | `Local/PonomarenkoSegmentRoot.lean` | the intermediate-value root `t_ϱ ∈ (1/2, 3/4)`, `Ω = −2/Im 𝒟(κ)`, the certificate at `N = 2π`, `ϱ = 32`, `Re λ_* ≥ 448 − 4π²` |
 | `Local/PonomarenkoFreeOmegaInterface.lean` | `CertifiedInterfaceData`, `TransverseInterfaceLaws`, `jumpAxialSpeed` |
-| `Local/PonomarenkoCrossNormalizedJump.lean` | the cross-normalised radial branches, matching at `r = 1` without denominators |
-| `Local/PonomarenkoCrossNormalizedAxial.lean` | the exterior axial branch `axialOutside` |
-| `Local/PonomarenkoRealRadialBridge.lean` | real-radial boundary derivatives of the cross-normalised branches |
-| `Local/PonomarenkoCrossNormalizedRadialODE.lean` | the transverse bulk equation reduced to modified Bessel equations in `r` |
+| `Local/PonomarenkoRadialJump.lean` | the branches `C_± I_ν(κr)/I_ν(κ)`, `C_± K_ν(κr)/K_ν(κ)` with `C₊ + C₋ = 1`, their values and derivative jumps at `r = 1` |
+| `Local/PonomarenkoRealRadialBridge.lean` | real-radial boundary derivatives of the branches |
+| `Local/PonomarenkoRadialODE.lean` | the transverse bulk equation reduced to modified Bessel equations in `r` |
 | `Local/PolarHessianCalculus.lean` | polar Hessian estimates on the punctured plane |
 | `Local/PonomarenkoCartesianInteriorDerivative.lean` | derivatives of the interior origin profiles |
 | `Local/PonomarenkoOriginProfiles.lean` | smoothness of the interior field through the polar axis |
@@ -125,7 +127,7 @@ The Ponomarenko mode: Bessel functions, the dispersion relation and the radial c
 | `Local/WholePlaneSliceRadius.lean` | continuity and limits of the slice coordinates |
 | `Local/PonomarenkoCartesianPolarLaplacian.lean` | the polar Laplacian of the angular modes on the punctured plane |
 | `Local/PonomarenkoDispersionAnalytic.lean` | the dispersion function `𝒟` and its analyticity |
-| `Local/PonomarenkoOrderOneProduct.lean` | the order-one product `zI₁(z)K₁(z)`, its analyticity, the scaled dispersion function written through it, a derivative bound by Cauchy's estimate |
+| `Local/PonomarenkoOrderOneProduct.lean` | the order-one product `I₁(z)K₁(z)` |
 | `Local/PonomarenkoGaussianFactors.lean` | Gaussian majorants for the factors of `I₁` and `K₁` |
 | `Local/PonomarenkoSecondOrderProduct.lean` | the second-order Gaussian remainder of `I₁` and the first correction of the order-one product |
 
@@ -133,7 +135,7 @@ The discontinuous screw flow and its eigenmode, `Local/`:
 
 | module | content |
 |---|---|
-| `Local/HorizontalModeBranches.lean` | the Cartesian mode `b₁ ± ib₂` from the cross-normalised branches |
+| `Local/HorizontalModeBranches.lean` | the Cartesian mode `b₁ ± ib₂` from the branches `B_±` |
 | `Local/HorizontalModeH1.lean` | the mode in `H¹(ℝ²; ℂ²)`, the form domain of `𝔩_w` |
 | `Local/HorizontalModeWeakIdentity.lean` | `V⁰`, the mode, its exponential tail; the weak identity reduced to bulk and interface parts |
 | `Local/HorizontalModeSecondDerivatives.lean` | second Cartesian derivatives of the interior branch |
@@ -154,7 +156,7 @@ Isolation, smoothing and the seed record, `Local/`:
 | `Local/HorizontalSmoothedVelocity.lean` | `v_h` of `eq:smooth-local-velocity` and `‖v_h − V⁰‖₄ ≤ Ch^{1/4}` |
 | `Local/HorizontalFormDelta.lean`, `Local/HorizontalFormPerturbation.lean`, `Local/HorizontalFormSmallness.lean` | `eq:form-small`, `z`-free |
 | `Local/HorizontalFormNeumann.lean`, `Local/HorizontalDeltaResolvent.lean`, `Local/HorizontalRieszPerturbation.lean` | the Neumann series and `‖P_{h,δ} − P⁰‖ < 1/4` |
-| `Local/HorizontalSeedWitness.lean` | `f_*`, `L_*` with `Re⟨P⁰f_*, f_*⟩ > 3/4` |
+| `Local/HorizontalSeedWitness.lean` | `f_* ∈ C_c^∞`, `L_*` with `Re⟨P⁰f_*, f_*⟩ > 3/4`, by density |
 | `Local/HorizontalFormStrongIdentification.lean`, `Local/HorizontalSeedResolventH2.lean`, `Local/HorizontalSeedUniformResolvent.lean` | form operator = strong operator on `H²`; the uniform `L² → H²` bound, from which the paper's `L² → H¹` bound `eq:local-continuation-bound` follows |
 | `Local/LocalSeedC2.lean`, `Local/LocalSeedC2Concrete.lean` | the record and its inhabitant at `k_* = 1`, `g_* ≥ (3/4)(448 − 4π²)` |
 | `Local/ParameterizedRadialSmoothing.lean` | the radial cut-offs `χ_h` (widths `PonomarenkoSmoothingWidth`), the smoothed helical profile and its velocity coefficients, the smoothing annulus |
@@ -182,7 +184,7 @@ The whole-plane substrate, `Analysis/` and `Operator/`:
 | `Analysis/WholePlaneIntegralWeakDerivative.lean` | gluing complementary weak-derivative pieces in `H¹` |
 | `Analysis/WholePlanePiecewiseSliceIBP.lean` | integration by parts along slices with countably many exceptional points |
 | `Analysis/WholePlaneRadialExponential.lean` | radial exponential envelopes |
-| `Analysis/WholePlaneExteriorCutoff.lean` | exterior cut-offs on `L²` |
+| `Analysis/L2SetRestriction.lean` | restriction of `L²` fields to a measurable set |
 | `Analysis/WholePlaneLocalCompactness.lean` | compactness of local perturbations from scalar Rellich inputs |
 | `Analysis/WholePlaneLocalCompactnessUnconditional.lean` | compactness for compactly supported local coefficients |
 | `Analysis/WholePlaneBandLimitedCompactness.lean` | band-limited approximations for the local Rellich theorem |

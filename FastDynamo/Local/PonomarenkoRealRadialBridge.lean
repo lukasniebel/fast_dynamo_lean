@@ -1,11 +1,11 @@
 module
 
-public import FastDynamo.Local.PonomarenkoCrossNormalizedAxial
+public import FastDynamo.Local.PonomarenkoRadialJump
 
 /-!
-# Real-radial boundary derivatives for the cross-normalized branches
+# Real-radial boundary derivatives of the Bessel branches
 
-The cross-normalized Ponomarenko modules formulate their local boundary calculations using the
+`Local/PonomarenkoRadialJump.lean` formulates the boundary calculations using the
 complex derivative in the radial variable.  The physical radial variable is real.  This file
 bridges those two formulations by restricting a complex-differentiable function to the real
 axis and applying the ordinary real derivative to the resulting map `ℝ → ℂ`.
@@ -22,8 +22,7 @@ namespace FastDynamo
 namespace PonomarenkoRealRadialBridge
 
 open Complex
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 
 /-! ## Generic restriction bridge -/
 
@@ -53,67 +52,25 @@ theorem realDerivativeJump_eq_boundaryDerivativeJump
   rw [deriv_realRestriction_eq houtside, deriv_realRestriction_eq hinside]
   rfl
 
-/-- If `f` is complex differentiable at `κ`, then `r ↦ c · f (κ r)` is complex differentiable at the
-interface radius `r = 1`.  This is the common shape of every cross-normalized branch. -/
-private theorem differentiableAt_const_mul_comp_one
-    {f : ℂ → ℂ} {κ c : ℂ} (hf : DifferentiableAt ℂ f κ) :
-    DifferentiableAt ℂ (fun r : ℂ ↦ c * f (κ * r)) 1 := by
-  simpa only [Function.comp_apply] using
-    ((hf.hasDerivAt.comp_of_eq (1 : ℂ) (κ_mul_hasDerivAt κ) (by simp)).const_mul c).differentiableAt
-
-/-- The regular order-two branch `r ↦ K₂(κ) I₂(κr)` is complex differentiable at `r = 1`, since
-`I₂` is entire. -/
-private theorem differentiableAt_plusInside_one (κ : ℂ) :
-    DifferentiableAt ℂ (plusInside κ) 1 := by
-  unfold plusInside
-  exact differentiableAt_const_mul_comp_one
-    (ModifiedBessel.I2_analyticAt κ).differentiableAt
-
-/-- The decaying order-two branch `r ↦ I₂(κ) K₂(κr)` is complex differentiable at `r = 1` when
-`0 < κ.re`. -/
-private theorem differentiableAt_plusOutside_one {κ : ℂ} (hκ : 0 < κ.re) :
-    DifferentiableAt ℂ (plusOutside κ) 1 := by
-  unfold plusOutside
-  exact differentiableAt_const_mul_comp_one
-    (ModifiedBessel.hasDerivAt_K2 hκ).differentiableAt
-
-/-- The signed regular order-zero branch `r ↦ -K₀(κ) I₀(κr)` is complex differentiable at `r = 1`,
-since `I₀` is entire. -/
-private theorem differentiableAt_minusInside_one (κ : ℂ) :
-    DifferentiableAt ℂ (minusInside κ) 1 := by
-  unfold minusInside
-  exact differentiableAt_const_mul_comp_one
-    (ModifiedBessel.I0_analyticAt κ).differentiableAt
-
-/-- The signed decaying order-zero branch `r ↦ -I₀(κ) K₀(κr)` is complex differentiable at `r = 1`
-when `0 < κ.re`. -/
-private theorem differentiableAt_minusOutside_one {κ : ℂ} (hκ : 0 < κ.re) :
-    DifferentiableAt ℂ (minusOutside κ) 1 := by
-  unfold minusOutside
-  exact differentiableAt_const_mul_comp_one
-    (ModifiedBessel.hasDerivAt_K0 hκ).differentiableAt
-
 /-! ## Literal real-radial jumps -/
 
-/-- The literal real-radial order-two derivative jump is `-1`. -/
-theorem plus_realDerivativeJump {κ : ℂ} (hκ : 0 < κ.re) :
+/-- The literal real-radial jump `[B₊'] = 1/𝒟(κ)`. -/
+theorem plus_realDerivativeJump {κ : ℂ} (hκ : 0 < κ.re) (h : BesselDenominatorsNeZero κ) :
     deriv (fun r : ℝ ↦ plusOutside κ (r : ℂ)) 1 -
-        deriv (fun r : ℝ ↦ plusInside κ (r : ℂ)) 1 = -1 := by
-  calc
-    _ = boundaryDerivativeJump (plusInside κ) (plusOutside κ) :=
-      realDerivativeJump_eq_boundaryDerivativeJump
-        (differentiableAt_plusInside_one κ) (differentiableAt_plusOutside_one hκ)
-    _ = -1 := plus_boundaryDerivativeJump hκ
+        deriv (fun r : ℝ ↦ plusInside κ (r : ℂ)) 1 = (ponomarenkoDispersion κ)⁻¹ := by
+  rw [realDerivativeJump_eq_boundaryDerivativeJump
+    (hasDerivAt_plusInside_one hκ).differentiableAt
+    (hasDerivAt_plusOutside_one hκ).differentiableAt,
+    plus_boundaryDerivativeJump hκ h, neg_plusAmplitude_div h]
 
-/-- The literal real-radial signed order-zero derivative jump is `+1`. -/
-theorem minus_realDerivativeJump {κ : ℂ} (hκ : 0 < κ.re) :
+/-- The literal real-radial jump `[B₋'] = -1/𝒟(κ)`. -/
+theorem minus_realDerivativeJump {κ : ℂ} (hκ : 0 < κ.re) (h : BesselDenominatorsNeZero κ) :
     deriv (fun r : ℝ ↦ minusOutside κ (r : ℂ)) 1 -
-        deriv (fun r : ℝ ↦ minusInside κ (r : ℂ)) 1 = 1 := by
-  calc
-    _ = boundaryDerivativeJump (minusInside κ) (minusOutside κ) :=
-      realDerivativeJump_eq_boundaryDerivativeJump
-        (differentiableAt_minusInside_one κ) (differentiableAt_minusOutside_one hκ)
-    _ = 1 := minus_boundaryDerivativeJump hκ
+        deriv (fun r : ℝ ↦ minusInside κ (r : ℂ)) 1 = -(ponomarenkoDispersion κ)⁻¹ := by
+  rw [realDerivativeJump_eq_boundaryDerivativeJump
+    (hasDerivAt_minusInside_one κ).differentiableAt
+    (hasDerivAt_minusOutside_one hκ).differentiableAt,
+    minus_boundaryDerivativeJump hκ h, neg_minusAmplitude_div h]
 
 end PonomarenkoRealRadialBridge
 end FastDynamo

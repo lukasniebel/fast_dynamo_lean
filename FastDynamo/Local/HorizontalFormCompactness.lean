@@ -332,7 +332,7 @@ theorem freeHorizontalForm_comp_compactPencil (N : ℝ) (w : WholePlaneC3LInf) {
     _ = freeHorizontalForm N z b + horizontalVelocityForm N w b := sub_neg_eq_add _ _
     _ = horizontalPencilForm N w z b := rfl
 
-/-- `F_z`, as a continuous linear map, is the forward map of the Lax-Milgram equivalence. -/
+/-- `F_z`, as a continuous linear map, is the forward map of the isomorphism `V → V*`. -/
 theorem freeHorizontalFormEquiv_coe (N : ℝ) {z : ℂ} (hz : 0 < z.re) :
     ((freeHorizontalFormEquiv N hz : WholePlaneC2H1 ≃L[ℂ] ComplexAntiDual WholePlaneC2H1) :
         WholePlaneC2H1 →L[ℂ] ComplexAntiDual WholePlaneC2H1) = freeHorizontalForm N z :=

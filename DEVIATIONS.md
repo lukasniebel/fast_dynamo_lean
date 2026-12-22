@@ -647,13 +647,12 @@ velocities, with convergence in `L¹_loc`. \
 
 **C2.1. Shape of the sectorial estimate.**  (§2.1, `eq:sectorial-estimate-b` and the display after
 it) \
-**Paper:** `Re 𝔩_w(b,b) ≥ ½‖∇⊥b‖² − C‖b‖²` and `|Im 𝔩_w(b,b)| ≤ Re 𝔩_w(b,b) + C‖b‖²`. \
-**Lean:** `horizontalWeakForm_garding` and `horizontalWeakForm_abs_im_le`:
-`|Im 𝔩_w(b,b)| ≤ C'‖b‖²_{H¹}` with `C' = horizontalImaginaryConstant N w = (5 + |N|)‖w‖_∞`; after
-the Gårding shift, `horizontalShiftedWeakForm_sectorial` gives
-`|Im 𝔩| ≤ 2C' Re 𝔩` (`FastDynamo/Local/HorizontalWeakForm.lean`). \
-**Effect:** **different form**; both give a closed sectorial form.  The imaginary-part bound
-with slope one is formalised only in this form, with slope `2C'` after the shift.
+**Paper:** `Re 𝔩_w(b,b) ≥ ½‖∇⊥b‖² − C‖b‖²` and, "after increasing `C`",
+`|Im 𝔩_w(b,b)| ≤ Re 𝔩_w(b,b) + C‖b‖²`. \
+**Lean:** the same (`horizontalWeakForm_garding`, `horizontalWeakForm_abs_im_le_re_add`,
+`FastDynamo/Local/HorizontalWeakForm.lean`), with `C = 50‖w‖²_∞ + |N|‖w‖_∞` in the first estimate
+and `2C` in the second. \
+**Effect:** none.
 
 **C2.2. The jump flow.**  (`eq:jump-flow`) \
 **Paper:** `V⁰ = 1_{r<1}(Ωre_θ + Ue₃)`, `U = −Ω/(2π)`. \
@@ -672,10 +671,12 @@ smooth on each side of `r = 1` and decays exponentially. \
 (`exists_certifiedInterfaceData_two_pi`), giving `Re λ_* ≥ 448 − 4π²`
 (`exists_horizontalMode_eigenpair_two_pi`, `FastDynamo/Local/HorizontalModeEigenpair.lean`).  The
 side clauses are separate declarations: smoothness inside (`horizontalInteriorField_contDiff`) and
-outside (`horizontalExteriorField_contDiffAt`), and decay in the form of an exponential `L²` tail
-bound (`horizontalMode_tail_le`). \
-**Effect:** **choice** (`ϱ = 32`; the paper fixes no `ϱ`) and **stronger** (explicit bound);
-the decay clause is in **different form** (an integrated tail bound).
+outside (`horizontalExteriorField_contDiffAt`), the pointwise decay
+`‖b(y)‖ ≤ C e^{−Re κ (|y|−1)}` for `|y| > 1` (`norm_horizontalModeField_le_exp`,
+`FastDynamo/Local/HorizontalModeBranches.lean`) and an exponential `L²` tail bound
+(`horizontalMode_tail_le`).  The angular form is the definition of the two branches
+(`horizontalInteriorField`, `horizontalExteriorField`). \
+**Effect:** **choice** (`ϱ = 32`; the paper fixes no `ϱ`) and **stronger** (explicit bound).
 
 **C2.4. Hypothesis of the compactness step.**  (§2.3) \
 **Paper:** `w ∈ L^∞(ℝ²;ℝ³)` with compact support in `D(0,R_w)`; Rellich on `D(0,R_w)`. \
@@ -712,55 +713,56 @@ isolates `λ_*`. \
 
 **C2.7. The smoothed velocity `v_h`.**  (`eq:smooth-local-velocity`) \
 **Paper:** `0 < h < 1/2` and some smooth radial cut-off `χ_h` with the stated properties. \
-**Lean:** a concrete cut-off, `Real.smoothTransition` of the squared radius
+**Lean:** `0 < h < 1/2` (`PonomarenkoSmoothingWidth`) and a concrete cut-off,
+`Real.smoothTransition` of the squared radius
 (`FastDynamo/Local/ParameterizedRadialSmoothing.lean`); `v_h` is a Schwartz field
-(`parameterizedSmoothedVelocity`).  The width ranges over `(0,1)` (`PonomarenkoSmoothingWidth`). \
-**Effect:** **choice**; the record admits more widths than the paper (see C2.8).
+(`parameterizedSmoothedVelocity`). \
+**Effect:** **choice**.
 
 **C2.8. Proposition 2.2.**  (`prop:local-seed`, `eq:local-continuation-bound`,
 `eq:local-spectral-witness`) \
-**Paper:** `h ∈ (0,½)`, `f_* ∈ C_c^∞(ℝ²;ℂ²)` with `‖f_*‖ = 1`, `supp f_* ⊂ D(0,L_*)`,
-`L_* > 0`; the uniform bound is `L² → H¹`. \
+**Paper:** `L_* > 0`; the uniform bound is `L² → H¹`. \
 **Lean:** `LocalSeedC2` (`FastDynamo/Local/LocalSeedC2.lean`), inhabited by
-`exists_localSeedC2_two_pi` (`FastDynamo/Local/LocalSeedC2Concrete.lean`).  `f_*` is a unit
-`L²` field vanishing a.e. outside `D(0,L_*)` — the renormalised indicator truncation of a unit
-vector of `Ran P⁰` (`exists_horizontalSeedWitness`, `FastDynamo/Local/HorizontalSeedWitness.lean`);
-`L_* ≥ 1`; the width satisfies `h ≤ ½` at the concrete witness (`h = ½` is not excluded) and
-`h ∈ (0,1)` in the record; the uniform bound is `L² → H²`. \
-**Effect:** **weaker** for `f_*` (no smoothness; nothing downstream uses it) and for `h`
-(nothing downstream uses `h < ½`); **stronger** for the resolvent bound.
+`exists_localSeedC2_two_pi` (`FastDynamo/Local/LocalSeedC2Concrete.lean`), with `L_* ≥ 1`, the
+width `h = min(h₀, h₁, 1/4)` and the uniform bound `L² → H²`.  `f_* ∈ C_c^∞(ℝ²;ℂ²)` is a function
+stored together with its `L²` class (`IsSmoothWitness`,
+`FastDynamo/Local/HorizontalSeedWitness.lean`). \
+**Effect:** **stronger** for the resolvent bound; **choice** for `L_*` and `h`.
 
 #### Arguments
 
-**C2.9. Cross-normalised Bessel branches.**  (proof of `lem:jump-horizontal-mode`,
-`eq:bessel-solutions`) \
+**C2.9. The Bessel branches.**  (proof of `lem:jump-horizontal-mode`, `eq:bessel-solutions`) \
 **Paper:** `C_± I_ν(κr)/I_ν(κ)` inside, `C_± K_ν(κr)/K_ν(κ)` outside, normalised by
-`S = C₊ + C₋ = 1`; the denominators are non-zero by `eq:bessel-product-expansion`. \
-**Lean:** `K_ν(κ)I_ν(κr)` inside and `I_ν(κ)K_ν(κr)` outside, which match at `r = 1`
-identically; the Lean mode is a non-zero constant multiple of the paper's.  The values
-`I_ν(κ), K_ν(κ)`, `ν = 0,1,2`, are proved non-zero on the whole segment by collapse identities
-and `|κ| > 3` (`modifiedBessel_denominators_ne_zero_on_segment`), not from the expansion, and
-`b ≠ 0` is read off from `K₀(κ) ≠ 0` (`horizontalModeL2_ne_zero`). \
-**Effect:** **different route**.
+`S = C₊ + C₋ = 1`; `C_± = ∓(iΩ/2)I_νK_ν(κ)`. \
+**Lean:** the same (`plusInside`, `plusOutside`, `minusInside`, `minusOutside`,
+`plusAmplitude_add_minusAmplitude`, `FastDynamo/Local/PonomarenkoRadialJump.lean`).  The amplitudes
+are defined by `C₊ = −I₂K₂(κ)/𝒟(κ)`, `C₋ = I₀K₀(κ)/𝒟(κ)`, which are the paper's by `Ω𝒟(κ) = −2i`
+(`plusAmplitude_eq_of_dispersion`, `minusAmplitude_eq_of_dispersion`); the denominators are
+non-zero by `eq:bessel-product-expansion` (`ModifiedBessel.I0_mul_K0_ne_zero`,
+`ModifiedBessel.I2_mul_K2_ne_zero`), and `b ≠ 0` follows from `S = 1`
+(`horizontalModeField_basis_zero`: `b₁ = S/2` at the point `(1,0)`). \
+**Effect:** none.
 
 **C2.10. The dispersion asymptotics.**  (`eq:bessel-product-expansion`, display after
 `eq:dispersion`) \
-**Paper:** quotes the DLMF product expansions for `ν ∈ {0,2}` with an unquantified
-`O(ϱ⁻⁵)`. \
-**Lean:** proves `‖ϱ³𝒟(ϱ(1+it)) − (1+it)⁻³‖ ≤ 225/(4ϱ²)` for `ϱ ≥ 2`, `|t| ≤ ¾`, through
-the order-one product `zI₁(z)K₁(z)` and the identity `z³𝒟(z) = 2z − 4zI₁K₁`, a sectorised
-estimate from Gaussian representations and a Cauchy estimate
-(`FastDynamo/Local/PonomarenkoSegmentDispersion.lean`,
-`FastDynamo/Local/PonomarenkoSectorOrderOneProduct.lean`).  The intermediate-value step and the
-choice `Ω = −2/Im 𝒟(κ)` are the paper's; Lean records `Im(1+it)⁻³ ≤ −1/3` where the paper
-uses `< 0`. \
-**Effect:** **different route**, with explicit constants.
+**Paper:** quotes the DLMF expansions of `I_νK_ν(κ)` for `ν ∈ {0,2}` with an unquantified
+`O(ϱ⁻⁵)`, subtracts them and multiplies by `ϱ³`. \
+**Lean:** the same argument (`norm_ponomarenkoDispersion_sub_inv_cube_le`,
+`norm_ponomarenkoSegmentDispersion_sub_inv_cube_le`,
+`FastDynamo/Local/PonomarenkoSegmentDispersion.lean`).  The two expansions are proved, not cited,
+for `Re κ ≥ 32`, `|κ| ≤ (5/4) Re κ`, with remainders `20/(Re κ)⁵` and `30/(Re κ)⁵`
+(`ModifiedBessel.norm_I0_mul_K0_sub_expansion_le`, `ModifiedBessel.norm_I2_mul_K2_sub_expansion_le`,
+`FastDynamo/Local/ModifiedBesselProductExpansion.lean`), so that
+`‖ϱ³𝒟(ϱ(1+it)) − (1+it)⁻³‖ ≤ 50/ϱ²` for `ϱ ≥ 32`, `|t| ≤ ¾`.  Lean records
+`Im(1+it)⁻³ ≤ −1/3` where the paper uses `< 0`. \
+**Effect:** **stronger** (explicit constants; self-contained proof of a quoted expansion).
 
 **C2.11. `F_z` is an isomorphism.**  (§2.3) \
 **Paper:** by the Fourier multiplier `(z + |ξ|² + 4π²)⁻¹`. \
-**Lean:** by coercivity and Lax–Milgram (`freeHorizontalFormEquiv`,
-`FastDynamo/Local/HorizontalFormOperator.lean`). \
-**Effect:** **different route**.
+**Lean:** the same (`freeHorizontalFormInverse`, `fourier_freeHorizontalFormInverse`,
+`freeHorizontalFormEquiv`, `FastDynamo/Local/HorizontalFreeForm.lean`), with the symbol
+`z + |2πξ|² + N²` in Mathlib's normalisation of the Fourier transform. \
+**Effect:** none.
 
 **C2.12. The analytic Fredholm theorem is proved, not cited.**  (§2.3) \
 **Paper:** cites [GGK90, XI, Cor. 8.4]; Rellich's theorem and compactness of the adjoint are
