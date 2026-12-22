@@ -16,7 +16,6 @@ the growth rate a real number in `[0, ‖∇⊥ u‖_∞]`.
 
 * `hasZeroMean_productInductionAction`: the induction action of a solenoidal `H²` field has zero
   mean.
-* `exists_productSolenoidal_mean_eq_one`: a solenoidal `H²` field of unit norm and unit mean.
 * `one_le_norm_solenoidalInductionSemigroup`: `1 ≤ ‖e^{t L_{ε,u}}‖` for every `t`.
 * `zero_le_gamma`, `gamma_eq_lim`: `γ(u, ε)` is a real number in `[0, ‖∇⊥ u‖_∞]` and the limit
   of `t⁻¹ log ‖e^{t L_{ε,u}}‖`, for every divergence-free `u` and every `ε > 0`.
@@ -55,104 +54,6 @@ theorem hasZeroMean_productInductionAction (u : TransverseRealW1Inf)
     fin_cases i <;> simp
   simp only [lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, e1, e2, smul_zero,
     add_zero]
-
-/-- The constant field `e₀ = (1, 0, 0)` on the product torus. -/
-private def constantField : ProductC3L2 :=
-  Lp.const 2 productMeasure (EuclideanSpace.single (0 : Fin 3) (1 : ℂ))
-
-/-- The zeroth Fourier monomial on the product torus is the constant function `1`. -/
-private theorem productMonomialL2_zero_zero_ae :
-    (productMonomialL2 0 0 : ProductTorus3 → ℂ) =ᵐ[productMeasure] fun _ ↦ 1 := by
-  have hmono := scalarAxialLiftL2Fun_ae 0 (transverseMonomialL2 0)
-  have htrans := (measurePreserving_fst
-    (μ := transverseMeasure) (ν := axialMeasure)).quasiMeasurePreserving.ae_eq_comp
-      (transverseMonomialL2_coe_ae 0)
-  filter_upwards [hmono, htrans] with x hm ht
-  change (scalarAxialLiftL2Fun 0 (transverseMonomialL2 0) : ProductTorus3 → ℂ) x = 1
-  change (transverseMonomialL2 0 : TransverseTorus → ℂ) x.1 =
-    UnitAddTorus.mFourier 0 x.1 at ht
-  rw [hm, ht]
-  simp [UnitAddTorus.mFourier_zero]
-
-/-- The coordinates of the constant field `e₀` are the zeroth monomial and zero. -/
-private theorem productCoordL2_constantField (i : Fin 3) :
-    productCoordL2 i constantField = if i = 0 then productMonomialL2 0 0 else 0 := by
-  apply Lp.ext
-  have hcoord := (EuclideanSpace.proj (𝕜 := ℂ) i).coeFn_compLpL constantField
-  have hconst := Lp.coeFn_const (E := EuclideanSpace ℂ (Fin 3)) 2 productMeasure
-    (EuclideanSpace.single (0 : Fin 3) (1 : ℂ))
-  have hm := productMonomialL2_zero_zero_ae
-  by_cases hi : i = 0
-  · subst hi
-    rw [ite_eq_left rfl]
-    filter_upwards [hcoord, hconst, hm] with x hc hk hmx
-    change ((EuclideanSpace.proj (𝕜 := ℂ) 0).compLpL 2 productMeasure constantField :
-      ProductScalarL2) x = _
-    rw [hc, hmx]
-    have hk' : (constantField : ProductTorus3 → EuclideanSpace ℂ (Fin 3)) x =
-        EuclideanSpace.single 0 1 := hk
-    rw [hk']
-    simp
-  · rw [ite_eq_right hi]
-    filter_upwards [hcoord, hconst, Lp.coeFn_zero (E := ℂ) 2 productMeasure] with x hc hk hz
-    change ((EuclideanSpace.proj (𝕜 := ℂ) i).compLpL 2 productMeasure constantField :
-      ProductScalarL2) x = _
-    rw [hc, hz]
-    have hk' : (constantField : ProductTorus3 → EuclideanSpace ℂ (Fin 3)) x =
-        EuclideanSpace.single 0 1 := hk
-    rw [hk']
-    simp [hi]
-
-/-- The Fourier coefficients of `e₀` vanish except the zeroth coefficient of coordinate `0`. -/
-private theorem productCoeffCLM_constantField (n : TransverseFrequency) (k : ℤ) (i : Fin 3) :
-    productCoeffCLM n k i constantField = if n = 0 ∧ k = 0 ∧ i = 0 then 1 else 0 := by
-  have h : productCoeffCLM n k i constantField =
-      inner ℂ (productMonomialL2 n k) (productCoordL2 i constantField) := rfl
-  rw [h, productCoordL2_constantField]
-  by_cases hi : i = 0
-  · rw [ite_eq_left hi]
-    change inner ℂ (scalarAxialLiftL2 k (transverseMonomialL2 n))
-      (scalarAxialLiftL2 0 (transverseMonomialL2 0)) = _
-    rw [inner_scalarAxialLiftL2]
-    have horth := (orthonormal_iff_ite.mp transverseScalarFourierBasis.orthonormal) n 0
-    by_cases hk : k = 0 <;> by_cases hn : n = 0 <;> simp_all [transverseMonomialL2]
-  · simp [hi]
-
-/-- The constant field `e₀` has unit norm, the torus having unit volume. -/
-private theorem norm_constantField : ‖constantField‖ = 1 := by
-  have h := Lp.norm_const (p := 2) (μ := productMeasure)
-    (EuclideanSpace.single (0 : Fin 3) (1 : ℂ)) (by norm_num)
-  rw [constantField, h]
-  simp
-
-/-- The pair `(e₀, Fourier coefficients of e₀)` is an element of the product `H²` graph. -/
-private theorem constantField_mem : (constantField, productC3FourierAnalysis constantField) ∈
-    productH2Submodule := by
-  rw [mem_productH2Submodule_iff]
-  intro n k i
-  rw [productC3FourierAnalysis_apply, productCoeffCLM_constantField]
-  by_cases h : n = 0 ∧ k = 0 ∧ i = 0
-  · obtain ⟨rfl, rfl, rfl⟩ := h
-    simp [productH2Weight]
-  · simp [h]
-
-/-- There is a solenoidal `H²` field of unit `L²` norm and unit mean: the constant field
-`(1, 0, 0)` on the torus of unit volume, whose only non-zero Fourier coefficient is the zeroth
-one. -/
-theorem exists_productSolenoidal_mean_eq_one :
-    ∃ c : ProductC3H2, productDivergenceFromH2 c = 0 ∧
-      productCoeffCLM 0 0 0 (productH2Embedding c) = 1 ∧ ‖productH2Embedding c‖ = 1 := by
-  refine ⟨⟨(constantField, productC3FourierAnalysis constantField), constantField_mem⟩, ?_,
-    ?_, norm_constantField⟩
-  · rw [productDivergenceFromH2_eq_zero_iff]
-    intro n k
-    simp only [productH2Embedding_apply, productCoeffCLM_constantField]
-    by_cases h : n = 0 ∧ k = 0
-    · obtain ⟨rfl, rfl⟩ := h
-      simp
-    · have hz : ∀ i : Fin 3, ¬ (n = 0 ∧ k = 0 ∧ i = 0) := fun i hi ↦ h ⟨hi.1, hi.2.1⟩
-      simp only [hz, ite_false, mul_zero, Finset.sum_const_zero, add_zero]
-  · simp [productCoeffCLM_constantField]
 
 /-- The zeroth Fourier coefficient of the first coordinate is bounded by the `L²` norm. -/
 private theorem norm_productCoeffCLM_zero_le (V : ProductC3L2) :

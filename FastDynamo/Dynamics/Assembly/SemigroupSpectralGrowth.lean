@@ -1,13 +1,17 @@
 module
 
+public import FastDynamo.Dynamics.Assembly.InductionMeanConservation
 public import FastDynamo.Dynamics.Assembly.InductionSemigroupSpectrum
 
 /-!
-# Lemma A.1: semigroup generation and spectral growth
+# Lemma A.1 and the growth rate `γ(u, ε)`
 
 The paper's Lemma A.1 (`lem:semigroup-spectral-growth`), together with the facts about
-`γ(u, ε)` that §1.1 states with it, as one statement: `SemigroupSpectralGrowth u hu hε`, proved
-for every divergence-free velocity and every `ε > 0` by `semigroupSpectralGrowth_holds`.
+`γ(u, ε)` that §1.1 states with it, as one statement about `gamma`: `SemigroupSpectralGrowth u hu
+hε`, proved for every divergence-free axially independent velocity and every `ε > 0` by
+`semigroupSpectralGrowth_holds`.  The lemma for every velocity `u ∈ W^{1,∞}(T³; ℝ³)` is
+`inductionSpectralGrowth_holds` (`InductionSpectralGrowth.lean`); the present statement is its
+special case `ProductRealW1Inf.ofTransverse u`, read for `gamma`.
 
 For a divergence-free `u ∈ W^{1,∞}(T³; ℝ³)` and `ε > 0` the lemma says: `L_{ε,u}` with domain
 `H² ∩ L²_σ` generates an analytic `C₀`-semigroup on `L²_σ`; its resolvent is compact; `e^{tL_{ε,u}}`
@@ -33,7 +37,9 @@ The fields of `SemigroupSpectralGrowth`, in this order:
 * **Model.**  The torus is the product model `T² × T` of `T³` (`ProductTorus3`), the state
   space is `productSolenoidalSubspace`, the Fourier-defined `L²_σ` of that model, and the velocity
   is an axially independent `TransverseRealW1Inf`, divergence-free in the sense
-  `IsTransverseDivergenceFree`.  The semigroup is `solenoidalInductionSemigroup u hu hε`;
+  `IsTransverseDivergenceFree`; `InductionSpectralGrowth` has no axial independence.  The semigroup
+  is `solenoidalInductionSemigroup u hu hε`, which is `velocityInductionSemigroup` for
+  `ProductRealW1Inf.ofTransverse u` (`solenoidalInductionSemigroup_eq_velocityInductionSemigroup`);
   `gamma u hu hε` is the growth bound of its isometric transport `literalInductionSemigroup` to
   the literal three-torus, which has the same operator norms
   (`StronglyContinuousSemigroup.norm_congr`) and the same growth bound
@@ -47,30 +53,27 @@ The fields of `SemigroupSpectralGrowth`, in this order:
   (`productInductionAction_toHMinus2_eq_physical`), and that embedding is injective, so the curl
   form, computed in `H⁻²`, is the `L²` field `productInductionAction u ε B`.  The field
   `generator_curlForm` records this for the generator.
-* **Generation.**  The paper perturbs `εΔ` on `L²_σ` (Engel–Nagel III.2.10).  Here the
-  auxiliary operator generates a semigroup on all of `L²` by the Hille–Yosida theorem, its
-  generator is identified (`HilleYosidaRay.generator_semigroup`), and the semigroup is restricted
-  to the closed invariant subspace `L²_σ`, whose generator is the part of the generator in `L²_σ`
-  (`generator_solenoidalInductionSemigroup`).  `generator_unique` states that the semigroup
-  generated is unique, a standard fact that the paper uses without stating it.
-* **Analyticity.**  The semigroup is proved analytic of angle `π/4`, in the sense
+* **Generation.**  As in the paper, `εΔ` generates an analytic semigroup on `L²_σ`,
+  `curl (u × ·)` is infinitesimally `εΔ`-bounded, and the perturbation theorem Engel–Nagel III.2.10
+  (`SectorialResolvent.exists_analyticSemigroup_addOp`) applies (`InductionGeneration.lean`).
+  `solenoidalInductionSemigroup` is defined as the restriction to `L²_σ` of the Hille–Yosida
+  semigroup of the auxiliary operator on `L²`; it has the same generator
+  (`generator_solenoidalInductionSemigroup`), hence is the same semigroup.  `generator_unique`
+  states that the semigroup generated is unique, a standard fact that the paper uses without
+  stating it.
+* **Analyticity.**  The field `analytic` names the angle `π/4`, in the sense
   `IsAnalyticSemigroup` (an extension to the open sector `|arg z| < π/4` that agrees with the
   semigroup on `[0, ∞)`, obeys the semigroup law, is holomorphic in the operator norm and tends
   strongly to the identity at `0` within every smaller sector, Engel–Nagel Definition II.4.5);
-  the paper names no angle.  The proof passes a sector condition on the
-  numerical range (`exists_productInduction_sectorial`) to the Yosida approximants in complex
-  time (`HilleYosidaRay.isAnalyticSemigroup_of_sectorial`), not Engel–Nagel III.2.10.
+  the paper names no angle.  `InductionSpectralGrowth.analytic` gives every angle `δ < π/2`.
 * **Compactness.**  The resolvent factors through the compact embedding `H² → L²`
-  (`isCompactOperator_productH2Embedding`), as in the paper; compactness of `e^{tL}` for `t > 0`
-  is proved directly from analyticity (`IsAnalyticSemigroup.isCompactOperator`), where the paper
-  cites Engel–Nagel II.4.29.
+  (`isCompactOperator_productH2Embedding`), as in the paper; the implication "analytic with compact
+  resolvent ⇒ `e^{tL}` compact for `t > 0`", for which the paper cites Engel–Nagel II.4.29, is
+  `IsAnalyticSemigroup.isCompactOperator`.
 * **Spectral mapping and the spectral bound.**  The paper cites Engel–Nagel IV.3.11, IV.3.12 and
-  V.3.2.  Here (`IsAnalyticSemigroup.spectrum_diff_zero`, `IsAnalyticSemigroup.growthBound_eq_iSup`)
-  the non-zero spectrum of the compact operator `e^{tL}` consists of eigenvalues, each eigenspace
-  is finite-dimensional and invariant under `L e^{tL}`, which therefore has an eigenvector; an
-  eigenvector gives `‖e^{tL}‖ ≥ e^{t Re λ}`, so the growth bound `ω₀` is finite, and Gelfand's
-  formula for `e^{L}` identifies `e^{ω₀}` with its spectral radius, attained at a point `e^{λ}`
-  with `λ ∈ σ(L)`.  The unbounded spectrum is
+  V.3.2; here they are `IsAnalyticSemigroup.spectrum_diff_zero`,
+  `IsAnalyticSemigroup.growthBound_eq_iSup` and `IsAnalyticSemigroup.finite_spectrum_re_ge`, proved
+  for analytic semigroups with compact resolvent.  The unbounded spectrum is
   `LinearPMap.spectrum`, the complement of the set of `z` at which `z − L` has a bounded
   two-sided inverse.
 * **The growth rate.**  `gamma` is defined as the growth bound, the `limsup` in `EReal` of
@@ -80,8 +83,9 @@ The fields of `SemigroupSpectralGrowth`, in this order:
   argument for the limit (subadditivity and local boundedness) is
   `StronglyContinuousSemigroup.growthBound_eq_iInf`.
 * **`0 ∈ σ(L_{ε,u})`** is not a clause of the lemma; the paper derives it in the proof, from the
-  vanishing mean of `L_{ε,u}B`, to make the supremum attained.  It is kept as a field because it
-  makes the supremum in `gamma_eq_iSup` a supremum over a non-empty set.
+  vanishing mean of `L_{ε,u}B`, to make the supremum attained: only finitely many spectral points
+  lie in `{Re z ≥ 0}`.  It is kept as a field because it makes the supremum in `gamma_eq_iSup` a
+  supremum over a non-empty set.
 -/
 
 @[expose] public section

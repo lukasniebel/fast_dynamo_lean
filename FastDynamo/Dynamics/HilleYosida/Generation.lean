@@ -42,11 +42,10 @@ approximants `A_r = r² R(r) - r` are bounded, their exponentials `exp (t A_r)` 
 bounded on compact time intervals, they form a Cauchy family in the strong topology, and
 their limit is the semigroup.
 
-**The generator and analyticity** are proved in the neighbouring modules:
-`HilleYosidaRay.generator_semigroup` (`GeneratorIdentification.lean`) shows that the generator
-of `hy.semigroup hdense`, in the sense of `StronglyContinuousSemigroup.generator`, is `A`, and
-`HilleYosidaRay.isAnalyticSemigroup_of_sectorial` (`AnalyticGeneration.lean`) shows that the
-semigroup is analytic of angle `π/4` when the numerical range of `A` lies in a sector.
+**The generator** is identified in `GeneratorIdentification.lean`:
+`HilleYosidaRay.generator_semigroup` shows that the generator of `hy.semigroup hdense`, in the
+sense of `StronglyContinuousSemigroup.generator`, is `A`.  Analytic semigroups are generated from
+sectorial resolvent bounds, in `SectorialGeneration.lean`.
 **Uniqueness** among semigroups *realizing* `A` is proved here under the extra hypothesis
 `DomainOperator.ForwardStrongSolutionsUnique`: the realization by itself records that `S`
 solves the Cauchy problem, not that it is the only family doing so, and it is uniqueness of
@@ -58,8 +57,9 @@ This is the generation theorem behind the Lean form of the growth-rate clause of
 the semigroup whose growth bound is `gamma` is `HilleYosidaRay.semigroup` at the product ray
 (`FastDynamo/Dynamics/Assembly/ProductSemigroup.lean`), restricted to `L²_σ`, where its
 generator is `L_{ε,u}` with domain `H² ∩ L²_σ` (`generator_solenoidalInductionSemigroup`).
-The paper generates the semigroup directly on `L²_σ` by perturbing `εΔ`
-(`lem:semigroup-spectral-growth`, via Engel–Nagel III.2.10).
+It equals the semigroup that the paper generates directly on `L²_σ` by perturbing `εΔ`
+(`lem:semigroup-spectral-growth`, via Engel–Nagel III.2.10;
+`solenoidalInductionSemigroup_eq_velocityInductionSemigroup`).
 -/
 
 @[expose] public section

@@ -1197,15 +1197,22 @@ release gate checks that the two agree.
 #print axioms FastDynamo.StronglyContinuousSemigroup.mem_generator_restrict_domain_iff
 #print axioms FastDynamo.StronglyContinuousSemigroup.generator_restrict_apply
 #print axioms FastDynamo.HilleYosidaRay.generator_semigroup
--- Analytic semigroups: the open sector, holomorphic extensions to it, analyticity from a
--- numerical-range sector condition (Yosida approximants in complex time, angle π/4), and
--- restriction to a closed invariant subspace.
+-- Analytic semigroups: the open sector and holomorphic extensions to it; sectorial operators,
+-- the analytic semigroup they generate (Engel–Nagel II.4.6), and its stability under
+-- infinitesimally bounded perturbations (Engel–Nagel III.2.10).
 #print axioms FastDynamo.openSector
 #print axioms FastDynamo.AnalyticExtension
 #print axioms FastDynamo.IsAnalyticSemigroup
-#print axioms FastDynamo.HilleYosidaRay.sectorExtension
-#print axioms FastDynamo.HilleYosidaRay.isAnalyticSemigroup_of_sectorial
-#print axioms FastDynamo.IsAnalyticSemigroup.restrict
+#print axioms FastDynamo.HilleYosida.norm_exp_le_of_resolvent_bound
+#print axioms FastDynamo.SectorialResolvent
+#print axioms FastDynamo.mem_obtuseSector_iff_arg
+#print axioms FastDynamo.SectorialResolvent.semigroup
+#print axioms FastDynamo.SectorialResolvent.generator_semigroup
+#print axioms FastDynamo.SectorialResolvent.isAnalyticSemigroup_semigroup
+#print axioms FastDynamo.DomainOperator.addOp
+#print axioms FastDynamo.DomainOperator.InfinitesimallyBounded
+#print axioms FastDynamo.SectorialResolvent.exists_addOp_of_infinitesimallyBounded
+#print axioms FastDynamo.SectorialResolvent.exists_analyticSemigroup_addOp
 -- Compactness and spectrum: an analytic semigroup maps into the generator's domain for
 -- t > 0, so a compact resolvent makes `S t` compact; spectral mapping
 -- `σ(S t) \ {0} = exp(t σ(G))` and growth bound = spectral bound, attained at an eigenvalue.
@@ -1216,17 +1223,46 @@ release gate checks that the two agree.
 #print axioms FastDynamo.IsAnalyticSemigroup.exists_cexp_eq_of_mem_spectrum
 #print axioms FastDynamo.IsAnalyticSemigroup.spectrum_diff_zero
 #print axioms FastDynamo.IsAnalyticSemigroup.growthBound_eq_iSup
--- The induction operator: transport–stretching form of the auxiliary action, the energy
--- inequality and the sector estimate of its numerical range.
+-- Only finitely many spectral points in a right half plane (Engel–Nagel V.3.2), so the
+-- spectral bound is attained.
+#print axioms FastDynamo.not_linearIndependent_of_isCompactOperator
+#print axioms FastDynamo.IsAnalyticSemigroup.finite_spectrum_re_ge
+#print axioms FastDynamo.IsAnalyticSemigroup.exists_mem_spectrum_isMax_re
+-- Velocities `u ∈ W^{1,∞}(T³; ℝ³)` on the product torus, and `curl (u × B)` as an `L²_σ` field
+-- for `B ∈ H²`.
+#print axioms FastDynamo.ProductRealW1Inf
+#print axioms FastDynamo.IsProductDivergenceFree
+#print axioms FastDynamo.ProductRealW1Inf.ofTransverse
+#print axioms FastDynamo.isProductDivergenceFree_ofTransverse_iff
+#print axioms FastDynamo.productVelocityCurl
+#print axioms FastDynamo.productL2ToHMinus2_productVelocityCurl
+#print axioms FastDynamo.norm_productDerivFromH2_le
+-- Generation of `e^{tL_{ε,u}}` on `L²_σ` for every such `u`: `εΔ` is sectorial, `curl (u × ·)` is
+-- infinitesimally `εΔ`-bounded, and `L_{ε,u}` generates an analytic semigroup.
+#print axioms FastDynamo.solenoidalLaplacianOperator
+#print axioms FastDynamo.exists_sectorialResolvent_solenoidalLaplacian
+#print axioms FastDynamo.solenoidalVelocityCurl
+#print axioms FastDynamo.infinitesimallyBounded_solenoidalVelocityCurl
+#print axioms FastDynamo.velocityInductionOperator
+#print axioms FastDynamo.productL2ToHMinus2_velocityInductionOperator_op
+#print axioms FastDynamo.exists_analyticSemigroup_velocityInductionOperator
+#print axioms FastDynamo.velocityInductionSemigroup
+#print axioms FastDynamo.generator_velocityInductionSemigroup
+#print axioms FastDynamo.isAnalyticSemigroup_velocityInductionSemigroup
+#print axioms FastDynamo.exists_isResolvent_generator_velocityInductionSemigroup
+#print axioms FastDynamo.zero_mem_spectrum_generator_velocityInductionSemigroup
+-- Lemma A.1 (`lem:semigroup-spectral-growth`) for every `u ∈ W^{1,∞}(T³; ℝ³)` and `ε > 0`.
+#print axioms FastDynamo.InductionSpectralGrowth
+#print axioms FastDynamo.inductionSpectralGrowth_holds
+-- The auxiliary operator: transport–stretching form of its action and the energy inequality.
 #print axioms FastDynamo.productInductionTransport
 #print axioms FastDynamo.productInductionAction_eq_transport
 #print axioms FastDynamo.productGradientEnergy_nonneg
 #print axioms FastDynamo.re_inner_productInductionAction_le_sub
 #print axioms FastDynamo.re_inner_productInductionTransport_skew
-#print axioms FastDynamo.exists_productInduction_sectorial
 -- The generator of the induction semigroup on `L²_σ`: `L_{ε,u}` with domain `H² ∩ L²_σ`
 -- (`solenoidalInductionOperator`), equal to the curl form `curl(u × B) + εΔB` in `H⁻²`;
--- the only semigroup with that generator, and its resolvent.
+-- the only semigroup with that generator.
 #print axioms FastDynamo.solenoidalH2
 #print axioms FastDynamo.mem_solenoidalH2_iff
 #print axioms FastDynamo.productInductionAction_mem_productSolenoidalSubspace
@@ -1237,7 +1273,6 @@ release gate checks that the two agree.
 #print axioms FastDynamo.productL2ToHMinus2_generator_solenoidalInductionSemigroup
 #print axioms FastDynamo.eq_solenoidalInductionSemigroup_of_generator_eq
 #print axioms FastDynamo.gamma_eq_growthBound_of_generator_eq
-#print axioms FastDynamo.exists_isResolvent_generator_solenoidalInductionSemigroup_eq
 -- Conservation of the mean: `L_{ε,u}` has range in the mean-zero fields, so
 -- `‖e^{tL}‖ ≥ 1`, `0 ≤ γ(u, ε)`, and `γ(u, ε)` is a real limit for every u and ε > 0.
 #print axioms FastDynamo.hasZeroMean_productInductionAction
@@ -1245,9 +1280,13 @@ release gate checks that the two agree.
 #print axioms FastDynamo.one_le_norm_solenoidalInductionSemigroup
 #print axioms FastDynamo.zero_le_gamma
 #print axioms FastDynamo.gamma_eq_lim
--- The ingredients of Lemma A.1 at the induction semigroup: analyticity, compact resolvent,
+-- The semigroup that defines γ(u, ε) is the semigroup of Lemma A.1, and the clauses of the
+-- lemma for it: analyticity, compact resolvent,
 -- compactness for t > 0, spectral mapping, `0 ∈ σ(L_{ε,u})`, `γ = sup Re σ(L_{ε,u})`,
 -- attained at an eigenvalue.
+#print axioms FastDynamo.solenoidalInductionOperator_eq_velocityInductionOperator
+#print axioms FastDynamo.solenoidalInductionSemigroup_eq_velocityInductionSemigroup
+#print axioms FastDynamo.gamma_eq_growthBound_velocityInductionSemigroup
 #print axioms FastDynamo.isAnalyticSemigroup_solenoidalInductionSemigroup
 #print axioms FastDynamo.exists_isResolvent_generator_solenoidalInductionSemigroup
 #print axioms FastDynamo.isCompactOperator_of_isResolvent_generator_solenoidalInductionSemigroup

@@ -5,13 +5,13 @@ This is the map of the development: which Lean modules realise which section of 
 blueprint under `blueprint/` is the same map with the statements attached, one node per
 statement, and `CORRESPONDENCE.md` lists the Lean declaration of every numbered statement.
 Section numbers below are the paper's; statements and displays are cited by their LaTeX labels.
-Every one of the 411 modules under `FastDynamo/` appears below, by name.  Paths in the tables
+Every one of the 422 modules under `FastDynamo/` appears below, by name.  Paths in the tables
 are relative to `FastDynamo/`.
 
 Conventions.  `C2 = EuclideanSpace ℂ (Fin 2)`; the transverse torus is `T²` and the
 three-torus is modelled as the product `T² × T`; `H²` spaces are Fourier graph spaces;
 `W^{1,∞}` is `TransverseRealW1Inf`, a value plus two derivative fields in `L^∞` tied by the
-Fourier weak-derivative identities.
+Fourier weak-derivative identities (`ProductRealW1Inf`, with three derivative fields, in Lemma A.1).
 
 ## The shape of the proof
 
@@ -406,10 +406,11 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Dynamics/SemigroupTimeRescaling.lean` | the semigroup `t ↦ S(c t)`, its growth bound `c · growthBound S`, and the realisation of `c A` (for Remark 1.6) |
 | `Dynamics/SemigroupGenerator.lean` | the generator of a `C₀`-semigroup as a `LinearPMap` (Engel–Nagel II.1): domain invariance, differentiability of orbits, density of the domain, `ext_of_generator_eq` (a semigroup is determined by its generator), generator of a restriction to a closed invariant subspace |
 | `Operator/StrongHolomorphy.lean` | strong holomorphy plus local boundedness gives holomorphy in operator norm (`differentiableOn_of_forall_apply`) |
-| `Dynamics/AnalyticSemigroup.lean` | `IsAnalyticSemigroup S δ` (holomorphic extension to the sector `Σ_δ`), restriction of analytic semigroups to closed invariant subspaces |
+| `Dynamics/AnalyticSemigroup.lean` | `IsAnalyticSemigroup S δ` (holomorphic extension to the sector `Σ_δ`) |
 | `Dynamics/AnalyticSemigroupGenerator.lean` | `S(t)` maps into `D(G)` with `G S(t)` bounded; with a compact resolvent, `S(t)` is compact for `t > 0` (`IsAnalyticSemigroup.isCompactOperator`) |
 | `Operator/UnboundedResolvent.lean` | resolvent set and spectrum of a partially defined operator, the notion of the paper's Appendix A; with one compact resolvent every point of the spectrum is an eigenvalue |
 | `Dynamics/SemigroupSpectralMapping.lean` | for an analytic semigroup with compact resolvent: `σ(S(t)) \ {0} = exp(t σ(G))` (`IsAnalyticSemigroup.spectrum_diff_zero`) and `growthBound = sup Re σ(G)`, attained at an eigenvalue (`IsAnalyticSemigroup.growthBound_eq_iSup`) |
+| `Dynamics/SemigroupSpectrumHalfPlane.lean` | Engel–Nagel V.3.2 for an analytic semigroup with compact resolvent: finitely many points of `σ(G)` in `{Re z ≥ a}` (`IsAnalyticSemigroup.finite_spectrum_re_ge`), hence a point with the largest real part (`IsAnalyticSemigroup.exists_mem_spectrum_isMax_re`) |
 | `Dynamics/HilleYosida/OperatorExp.lean` | exponentials of bounded operators |
 | `Dynamics/HilleYosida/ResolventRay.lean` | the real resolvent ray of a Hille–Yosida generator |
 | `Dynamics/HilleYosida/YosidaApproximant.lean` | the Yosida approximants |
@@ -420,7 +421,11 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Dynamics/HilleYosida/Generation.lean` | the generation theorem, uniqueness, and `Re λ ≤` growth bound for eigenpairs |
 | `Dynamics/HilleYosida/Invariance.lean` | invariant closed subspaces |
 | `Dynamics/HilleYosida/GeneratorIdentification.lean` | the generator of the Hille–Yosida semigroup is `A` (`HilleYosidaRay.generator_semigroup`) |
-| `Dynamics/HilleYosida/AnalyticGeneration.lean` | a Hille–Yosida generator whose numerical range lies in a shifted quarter sector generates a semigroup analytic of angle `π/4` (`HilleYosidaRay.isAnalyticSemigroup_of_sectorial`) |
+| `Dynamics/HilleYosida/ResolventExponential.lean` | `‖exp B‖ ≤ (e/2) M²` for a bounded `B` with `‖w‖ ‖R(w, B)‖ ≤ M` on the right half-plane, by the Cauchy integral |
+| `Dynamics/HilleYosida/ExponentialLimit.lean` | strong limits of the exponentials of commuting bounded operators at complex times in a cone |
+| `Dynamics/HilleYosida/SectorialOperator.lean` | sectorial operators (`SectorialResolvent A ω δ M`), a criterion for sectoriality, and their Yosida approximants |
+| `Dynamics/HilleYosida/SectorialGeneration.lean` | Engel–Nagel II.4.6: a densely defined sectorial operator generates an analytic semigroup (`SectorialResolvent.semigroup`, `generator_semigroup`, `isAnalyticSemigroup_semigroup`) |
+| `Dynamics/HilleYosida/SectorialPerturbation.lean` | Engel–Nagel III.2.10: `A + P` is sectorial and generates an analytic semigroup when `A` is sectorial and `P` infinitesimally `A`-bounded (`SectorialResolvent.exists_analyticSemigroup_addOp`) |
 | `Global/ReducedInductionAdjoint.lean`, `Global/ReducedInductionHalfPlaneResolvent.lean` | dissipativity of `A_{ε,K}` and of its formal adjoint; the right half-plane resolvent |
 | `Dynamics/StrongSolutionUniqueness.lean` | the energy bound and uniqueness of forward strong solutions |
 | `Dynamics/ReducedInductionHilleYosidaRay.lean` | the Hille–Yosida ray `reducedInductionHilleYosidaRay` of the fixed-sector operator and its resolvent bound |
@@ -428,13 +433,19 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Dynamics/Assembly/UniformSectorResolvent.lean` | sector resolvent bounds uniform in the axial index |
 | `Dynamics/Assembly/ProductResolvent.lean` | the all-frequency resolvent |
 | `Dynamics/Assembly/ProductSemigroup.lean` | the all-frequency semigroup and its restriction to `L²_σ` |
-| `Dynamics/Assembly/ProductInductionEnergy.lean` | energy estimates for `productInductionOperator` with the gradient term retained, the transport bound `‖(u·∇)B‖ ≤ c‖∇B‖`, and the sector condition `\|Im ⟨B, A B⟩\| ≤ ω‖B‖² − Re ⟨B, A B⟩` |
+| `Dynamics/Assembly/ProductInductionEnergy.lean` | energy estimates for `productInductionOperator` with the gradient term retained, and the bounds `‖(u·∇)B‖ ≤ c‖∇B‖` of the transport term and `‖(B·∇)u‖ ≤ d‖B‖` of the stretching term |
 | `Operator/ProductH2Compact.lean` | Rellich on the product torus: the embedding `ProductC3H2 → ProductC3L2` is compact |
-| `Dynamics/Assembly/SolenoidalSubspace.lean` | the closed, resolvent-invariant solenoidal subspace |
+| `Dynamics/Assembly/SolenoidalSubspace.lean` | the closed, resolvent-invariant solenoidal subspace, the space `solenoidalH2 = H² ∩ L²_σ` and its embedding, and constant fields |
+| `Analysis/ProductW1Inf.lean` | velocities `u ∈ W^{1,∞}(T³; ℝ³)` on the product torus (`ProductRealW1Inf`), `Div u = 0` (`IsProductDivergenceFree`), the axially independent ones as a special case (`ProductRealW1Inf.ofTransverse`), and the Leibniz rule for the product with an `H²` function |
+| `Analysis/InductionCurl.lean` | `curl(u × B)` as a bounded operator from `H²` to `L²_σ` for `u ∈ W^{1,∞}(T³; ℝ³)` (`productVelocityCurl`) and its bound by the first derivatives of `B` |
+| `Analysis/ProductH2Multiplier.lean` | Fourier multipliers from `L²` to `H²` and the interpolation inequality `‖∂_l B‖ ≤ η‖ΔB‖ + η⁻¹‖B‖` |
+| `Dynamics/Assembly/SolenoidalLaplacian.lean` | `εΔ` with domain `H² ∩ L²_σ` is sectorial of every angle `δ < π/2`, and `curl(u × ·)` is infinitesimally `εΔ`-bounded |
+| `Dynamics/Assembly/InductionGeneration.lean` | `L_{ε,u}` generates an analytic semigroup on `L²_σ`, for every `u ∈ W^{1,∞}(T³; ℝ³)` (`velocityInductionSemigroup`), with compact resolvent and `0 ∈ σ(L_{ε,u})` |
+| `Dynamics/Assembly/InductionSpectralGrowth.lean` | Lemma A.1 (`lem:semigroup-spectral-growth`) for every `u ∈ W^{1,∞}(T³; ℝ³)` and `ε > 0` as one statement: `InductionSpectralGrowth`, `inductionSpectralGrowth_holds` |
 | `Dynamics/Assembly/SolenoidalGenerator.lean` | the generator of `solenoidalInductionSemigroup` is `L_{ε,u}` on `L²_σ` with domain `H² ∩ L²_σ` (`generator_solenoidalInductionSemigroup`), and the semigroup with this generator is unique |
 | `Dynamics/Assembly/InductionMeanConservation.lean` | conservation of the spatial mean: `1 ≤ ‖e^{t L_{ε,u}}‖`, so `0 ≤ γ(u, ε)`, and `gamma_eq_lim` |
-| `Dynamics/Assembly/InductionSemigroupSpectrum.lean` | analyticity (angle `π/4`), compact resolvent, immediate compactness and the spectrum of `solenoidalInductionSemigroup`: `spectrum_solenoidalInductionSemigroup_diff_zero`, `gamma_eq_iSup_re_spectrum`, `exists_eigenvalue_re_eq_gamma` |
-| `Dynamics/Assembly/SemigroupSpectralGrowth.lean` | Lemma A.1 (`lem:semigroup-spectral-growth`) with the facts on `γ(u, ε)` of §1.1 as one statement: `SemigroupSpectralGrowth`, `semigroupSpectralGrowth_holds`, for every divergence-free velocity and every `ε > 0` |
+| `Dynamics/Assembly/InductionSemigroupSpectrum.lean` | `solenoidalInductionSemigroup`, whose growth bound is `γ(u, ε)`, is the semigroup of Lemma A.1 (`solenoidalInductionSemigroup_eq_velocityInductionSemigroup`), and the clauses of the lemma for it: `spectrum_solenoidalInductionSemigroup_diff_zero`, `gamma_eq_iSup_re_spectrum`, `exists_eigenvalue_re_eq_gamma` |
+| `Dynamics/Assembly/SemigroupSpectralGrowth.lean` | Lemma A.1 with the facts on `γ(u, ε)` of §1.1 as one statement about `gamma`: `SemigroupSpectralGrowth`, `semigroupSpectralGrowth_holds`, for every axially independent divergence-free velocity and every `ε > 0` |
 | `Dynamics/Assembly/MainGrowthRate.lean` | `γ(u,ε)` of `eq:semigroup-growth-rate` (`gamma`), `γ ≥ γ₀`, `γ ≤ ‖∇⊥u‖_∞`, the `liminf` form |
 | `Dynamics/Assembly/MainGrowthRateLimit.lean` | `gamma_tendsto`: `γ(u, ε)` is the limit of `t⁻¹ log ‖e^{t L_{ε,u}}‖` for every `(u, ε)`; `mainGrowthFloor_le_gamma_lim` at the constructed velocity |
 | `Dynamics/Assembly/NormalizedGrowthRate.lean` | Remark 1.6: `L_{ε,ũ} = M⁻¹ L_{Mε,u}` and `γ(ũ, ε) = M⁻¹ γ(u, Mε)`, and the growth-rate clauses at the normalised velocity |
