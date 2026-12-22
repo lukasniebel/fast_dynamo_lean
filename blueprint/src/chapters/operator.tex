@@ -58,13 +58,78 @@ row $\sum_jh_j\partial_ju_3$; because that row is non-zero, the horizontal subsp
 invariant under $A^{(3)}_{\eps,K}$.  Lifting a horizontal eigenpair back to three
 components is the content of Lemma~\ref{lem:axial-recovery}.
 
+The proof of Lemma~\ref{lem:torus-sector-basic} rests on three auxiliary statements.
+
+\begin{lemma}[Rellich for the transverse $\Hs^2$ space]
+  \label{lem:operator:transverse-rellich}
+  \lean{FastDynamo.isCompactOperator_transverseVecH2Embedding,
+    FastDynamo.isCompactOperator_transverseVecDerivFromH2}
+  \leanok
+  The embedding $\Hs^2(\T^2)\hookrightarrow\Hs^1(\T^2)$ is compact: the maps $h\mapsto h$ and
+  $h\mapsto\partial_jh$, $j=1,2$, are compact from $\Hs^2(\T^2;\CC^m)$ to $\Lp^2(\T^2;\CC^m)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  In terms of the weighted coefficients $(1+4\pi^2|n|^2)\hat h(n)$ both maps are diagonal on
+  $\ell^2(\Z^2)$, with multipliers $(1+4\pi^2|n|^2)^{-1}$ and
+  $2\pi in_j(1+4\pi^2|n|^2)^{-1}$, which tend to zero as $|n|\to\infty$.  Such a diagonal
+  operator is the norm limit of its finite-rank truncations.
+\end{proof}
+
+\begin{lemma}[Isomorphism minus compact]
+  \label{lem:operator:iso-minus-compact}
+  \lean{FastDynamo.CompactBaseFredholm.isFredholm_sub_of_isInvertible_of_isCompact,
+    FastDynamo.CompactBaseFredholm.index_sub_eq_zero_of_isInvertible_of_isCompact,
+    FastDynamo.CompactBaseFredholm.PencilFredholmIndexZeroOn.nonempty_hasResolventOn}
+  \leanok
+  Let $D$ be a Banach space, $X$ a Hilbert space, $U\colon D\to X$ an isomorphism and
+  $K\colon D\to X$ compact.  Then $U-K$ is Fredholm of index zero.  If a pencil
+  $z-A\colon D\to X$ is Fredholm of index zero and injective for every $z\in S$, then
+  $S\subset\rho(A)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  $U-K=(\id-KU^{-1})U$, and $\id-KU^{-1}$ is the identity minus a compact operator on $X$, hence
+  Fredholm of index zero.  At index zero an injective map is surjective, and the inverse mapping
+  theorem gives a bounded inverse.
+\end{proof}
+
+\begin{lemma}[Coercivity of the horizontal pencil]
+  \label{lem:operator:coercivity}
+  \lean{FastDynamo.re_inner_horizontalInductionPencil_ge,
+    FastDynamo.horizontalInductionPencil_injective_of_lt_re,
+    FastDynamo.horizontalVelocityGradient}
+  \leanok
+  \uses{def:operator:horizontal-induction}
+  Let $w\in\W^{1,\infty}(\T^2;\R^3)$ with $\Div_\perp w_\perp=0$.  For $z\in\CC$ and
+  $h\in\Hs^2(\T^2;\CC^2)$,
+  \[
+    \Re\langle(z-A_{\eps,K}[w])h,h\rangle\geq\eps\norm{\nabla_\perp h}_2^2
+      +\bigl(\Re z+\eps(2\pi K)^2-\norm{\nabla_\perp w_\perp}_\infty\bigr)\norm h_2^2 .
+  \]
+  In particular $z-A_{\eps,K}[w]$ is injective for $\eps\geq0$ and
+  $\Re z>\norm{\nabla_\perp w_\perp}_\infty$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Pair $(z-A_{\eps,K}[w])h$ with $h$.  The diffusion term gives
+  $\eps\norm{\nabla_\perp h}_2^2+\eps(2\pi K)^2\norm h_2^2$.  The transport term
+  $w_\perp\cdot\nabla_\perp h$ has zero real part because $\Div_\perp w_\perp=0$, and the axial
+  term $2\pi iKw_3h$ because $w_3$ is real.  The stretching term is bounded by
+  $\norm{\nabla_\perp w_\perp}_\infty\norm h_2^2$.
+\end{proof}
+
 \begin{lemma}[The horizontal operator on $\T^2$ associated with $w$]
   \label{lem:torus-sector-basic}
   \lean{FastDynamo.HorizontalTorusSectorBasic,
     FastDynamo.horizontalInductionOperator_basic,
     FastDynamo.horizontalInductionOperator_isClosedGraph,
     FastDynamo.horizontalInductionOperator_hasNonemptyResolvent,
-    FastDynamo.norm_transverseC2H2_le_horizontalInduction_graph_of_hasResolventOn,
+    FastDynamo.nonempty_hasResolventOn_horizontalInductionOperator,
+    FastDynamo.exists_horizontalInduction_graphNorm_equivalence,
     FastDynamo.isCompactOperator_horizontalInduction_stateResolvent,
     FastDynamo.pencilFredholmIndexZeroOn_horizontalInductionOperator,
     FastDynamo.isFredholm_horizontalInductionPencil,
@@ -84,62 +149,24 @@ components is the content of Lemma~\ref{lem:axial-recovery}.
 
 The paper states the lemma (its Lemma~5.1) for an arbitrary such $w$ rather than for the
 constructed velocity $u$, which is what lets the background chapter reuse it verbatim at
-$u_n^{\rm bg}$.  \textbf{The Lean statement is stronger still}:
-\texttt{horizontalInductionOperator\_basic} quantifies over an arbitrary
-$u\in\W^{1,\infty}(\T^2;\R^3)$ -- an arbitrary element of \texttt{TransverseRealW1Inf} --
-with \emph{no} hypothesis $\Div_\perp u_\perp=0$, because the route below never uses it.
-The paper's lemma is the instance $u:=w$ with the hypothesis discarded.
-
-\textbf{Deviation: a Neumann series and a compact base point, in place of coercivity and a
-compact perturbation.}  The paper's proof first obtains Fredholm index zero for every $z$
-from the fact that $z-A_{\eps,K}[w]$ differs from $\id-\eps\Delta_\perp$ by an operator
-bounded $\Hs^1\to\Lp^2$, hence compact $\Hs^2\to\Lp^2$, while $\id-\eps\Delta_\perp$ is an
-isomorphism $\Hs^2\to\Lp^2$; it then obtains injectivity of $z_0-A_{\eps,K}[w]$ at every
-real $z_0>\norm{\nabla_\perp w_\perp}_\infty$ from a coercivity estimate that uses
-$\Div_\perp w_\perp=0$ and the realness of $w_3$; surjectivity at $z_0$ comes from index
-zero, and the bounded inverse theorem gives the graph-norm equivalence, closedness and,
-with the compact embedding $\Hs^2\hookrightarrow\Lp^2$, the compact resolvent.  Lean
-reverses the order and uses neither ingredient.  It inverts the diffusion part exactly as a Fourier multiplier on the graph
-space and shows that the three lower-order terms composed with that inverse have operator
-norm tending to zero along the real ray $z\to+\infty$; a Neumann series gives a resolvent
-point directly, and the factorisation
-$z-A=\bigl[\id+(z-z_0)(z_0-A)^{-1}\bigr](z_0-A)$ -- identity-plus-compact on the
-\emph{ambient} Hilbert space $\Lp^2(\T^2;\CC^2)$ -- gives Fredholm index zero at every $z$.
-The ambient side is forced: the graph domain \texttt{TransverseC2H2} is a closed submodule
-of a sup-normed product and carries no inner product, so Atkinson's theorem is not available
-on it (\texttt{FastDynamo/Operator/CompactBaseFredholm.lean}), and the paper's route --
-index zero for $T+K$ with $T$ an isomorphism between two \emph{different} spaces -- is not
-available in Mathlib in that form.  The pencil $z-A\colon\Hs^2\to\Lp^2$ itself is then
-proved Fredholm with index zero
-(\texttt{isFredholm\_horizontalInductionPencil},
-\texttt{index\_horizontalInductionPencil\_eq\_zero}); only the argument passes through the
-ambient space.  The conclusion is the paper's, and the Lean route
-is \emph{stronger}, since it never uses $\Div_\perp w_\perp=0$.  The half of the
-graph-norm equivalence that needs no hypothesis
-($\norm h_{\Hs^2}\geq c(\norm h_2+\norm{A h}_2)$) is the continuity of the embedding
-$\Hs^2\hookrightarrow\Lp^2$ and of the operator action $\Hs^2\to\Lp^2$, which the Lean
-development does not bundle under a name; the other half is the listed
-\texttt{norm\_transverseC2H2\_le\_horizontalInduction\_graph\_of\_hasResolventOn}.  The
-Fredholm clause is stated in Lean for an arbitrary subset of $\CC$ and is therefore the
-paper's ``for every $z\in\CC$'' (take the whole plane).
+$u_n^{\rm bg}$.  The Fredholm clause is stated in Lean for an arbitrary subset of $\CC$ and is
+therefore the paper's ``for every $z\in\CC$'' (take the whole plane); it is proved without the
+hypothesis $\Div_\perp w_\perp=0$, as in the paper, where only the coercivity uses it.
 
 \begin{proof}
   \leanok
-  \uses{def:operator:horizontal-induction}
-  Write $z-A_{\eps,K}=\eps(z/\eps-\Delta_\perp+(2\pi K)^2)-B$ with $B$ the three
-  lower-order terms.  The diffusion pencil is diagonal in the Fourier basis and invertible
-  with $\Hs^2$-bounded inverse for $z$ large and real, and the norm of
-  $B\circ(\text{that inverse})$ tends to zero, because the transport term gains one
-  derivative and the axial and stretching terms two.  So the pencil is invertible for
-  large real $z$ -- this is the deviation recorded above, in place of the paper's
-  coercivity at $z_0>\norm{\nabla_\perp w_\perp}_\infty$ -- which gives simultaneously the
-  non-empty resolvent set, the closedness of the graph and the graph-norm equivalence.
-  Compactness of the resolvent is the Rellich embedding
-  $\Hs^2(\T^2)\hookrightarrow\Lp^2(\T^2)$ composed with the bounded resolvent.  Finally
-  $z-A=\bigl[\id+(z-z_0)(z_0-A)^{-1}\bigr](z_0-A)$ exhibits the pencil as an isomorphism
-  composed with the identity plus a compact operator on the ambient $\Lp^2$, which is
-  Fredholm of index zero; the paper instead compares $z-A_{\eps,K}[w]$ with
-  $\id-\eps\Delta_\perp$.
+  \uses{def:operator:horizontal-induction, lem:operator:transverse-rellich,
+    lem:operator:iso-minus-compact, lem:operator:coercivity}
+  The operator $z-A_{\eps,K}[w]$ differs from $\id-\eps\Delta_\perp$ by an operator that is
+  bounded $\Hs^1(\T^2)\to\Lp^2(\T^2)$, hence compact $\Hs^2(\T^2)\to\Lp^2(\T^2)$ by
+  Lemma~\ref{lem:operator:transverse-rellich}.  Since $\id-\eps\Delta_\perp$ is an isomorphism
+  $\Hs^2\to\Lp^2$, the operator $z-A_{\eps,K}[w]$ is Fredholm of index zero for every
+  $z\in\CC$ (Lemma~\ref{lem:operator:iso-minus-compact}).  For real
+  $z_0>\norm{\nabla_\perp w_\perp}_\infty$ Lemma~\ref{lem:operator:coercivity} gives
+  injectivity of $z_0-A_{\eps,K}[w]$, index zero surjectivity, and the inverse mapping theorem
+  $\norm h_{\Hs^2}\leq C\norm{(z_0-A_{\eps,K}[w])h}_2$.  Hence the graph norm is equivalent to
+  the $\Hs^2$ norm and $A_{\eps,K}[w]$ is closed; the compact embedding
+  $\Hs^2(\T^2)\hookrightarrow\Lp^2(\T^2)$ gives the compactness of its resolvent.
 \end{proof}
 
 \section{Rescaling to the local model}
@@ -182,14 +209,19 @@ Lemma~5.2 -- are the
 three fields of the Lean record
 \texttt{WholePlaneExactScalingParameters}; they are the \emph{only} input of the next
 lemma, which is therefore stated for an arbitrary such record rather than for the
-particular cell.  $U_n$ is realised by two differently typed maps, a linear isometry
-equivalence on $\Lp^2$ and a continuous linear equivalence on $\Hs^2$, so the conjugation
-identity below is stated for the actions and the embeddings separately rather than as an
-equality of \texttt{DomainOperator}s.
+particular cell.  $U_n$ is a linear isometry equivalence of $\Lp^2$, and its restriction to
+$\Hs^2$ is a continuous linear equivalence of $\Hs^2$.  For a partially defined operator $T$ on
+$\Lp^2$, the conjugate $U_n^{-1}TU_n$ has the domain $\{f:U_nf\in D(T)\}$
+(\texttt{LinearPMap.conj}), and the lemma is an equality of partially defined operators,
+domains included.
 
 \begin{lemma}[Scaling]
   \label{lem:exact-renormalization}
-  \lean{FastDynamo.exactScalingC2_diffusion,
+  \lean{FastDynamo.ScaleFamily.MatchingCell.selectedOperator_conj_eq,
+    FastDynamo.exactScalingC2_selectedOperator_conj_eq,
+    FastDynamo.LinearPMap.conj,
+    FastDynamo.DomainOperator.conj_toLinearPMap_eq,
+    FastDynamo.exactScalingC2_diffusion,
     FastDynamo.exactScalingC2_transverseTransport,
     FastDynamo.exactScalingC2_localAxialTransport,
     FastDynamo.exactScalingC2_stretching,
@@ -214,11 +246,12 @@ equality of \texttt{DomainOperator}s.
 The paper's Lemma~5.2 consists of the identity \texttt{eq:scaling} alone; the eigenvalue
 correspondence of the last sentence is the form in which the later chapters use it, and in
 Lean it is a separate pair of theorems (\texttt{exactScalingC2\_eigenpair\_iff} and its
-forward half \texttt{exactScalingC2\_selectedEigenpair\_to\_local}).  The identity itself is
-formalised as the conjugation of each of the four summands, of the action and of the
-embedding, and of the pencil at every spectral parameter
-(\texttt{exactScalingC2\_selectedOperator\_pencil\_conjugated}), for the reason given
-before the lemma, and for an arbitrary \texttt{WholePlaneExactScalingParameters} record.
+forward half \texttt{exactScalingC2\_selectedEigenpair\_to\_local}).  The identity is
+\texttt{exactScalingC2\_selectedOperator\_conj\_eq} for an arbitrary
+\texttt{WholePlaneExactScalingParameters} record and
+\texttt{MatchingCell.selectedOperator\_conj\_eq} for the cell $n(\eps)$; the same conjugation
+holds for the pencil at every spectral parameter
+(\texttt{exactScalingC2\_selectedOperator\_pencil\_conjugated}).
 
 \begin{proof}
   \leanok

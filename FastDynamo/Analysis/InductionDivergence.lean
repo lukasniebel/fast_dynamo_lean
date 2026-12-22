@@ -1,23 +1,25 @@
 module
 
-public import FastDynamo.Analysis.WeakLeibnizAxial
-public import FastDynamo.Analysis.WeakLeibnizVelocity
-public import FastDynamo.Analysis.ProductDivergenceEnergy
+public import FastDynamo.Analysis.ProductVectorH1
 public import FastDynamo.Operator.Product
 
 /-!
-# Divergence of the product induction action
+# The curl identity for `u × V` and the divergence of the product induction action
 
-This module proves the weak vector identity `Div[-(u·∇)B + (B·∇)u] = -u·∇ Div B`.
-The paper uses only the distributional curl identity
-`curl(u×V) = (V·∇)u − (u·∇)V` in the proof of `lem:axial-recovery`; the divergence identity
-proved here has no counterpart there.  It feeds the auxiliary solenoidality argument of
-`FastDynamo.Finish.RealSolution`, itself a result of the formalisation that the paper does not
-contain.
+For an `x₃`-independent divergence-free velocity `u ∈ W^{1,∞}` and `V ∈ H¹(T³; ℂ³)`,
 
-For an `x₃`-independent divergence-free velocity, the lower-order induction action plus
-`u (div B)` is a weak curl.  Consequently its weak divergence vanishes, and the divergence of the
-full induction action is the scalar diffusion term minus the weak divergence of `u (div B)`.
+`curl(u × V) = (V·∇)u - (u·∇)V + u Div V`
+
+in distributions, both sides being `L²` fields
+(`productTransportStretching_add_velocityDiv_eq_curl`).  For `Div V = 0` this is the identity of
+the proof of `lem:axial-recovery`, `curl(u × V) = (V·∇)u - (u·∇)V`
+(`productVelocityCrossCurl_eq_of_divergenceFree`).
+
+For `H²` fields `B` the right-hand side is the lower-order part of the induction action.  Its weak
+divergence is therefore `-Div(u Div B)`, and the divergence of the full induction action is the
+scalar diffusion term minus the weak divergence of `u Div B`.  This last identity feeds the
+auxiliary solenoidality argument of `FastDynamo.Finish.RealSolution`, a result of the
+formalisation that the paper does not contain.
 -/
 
 @[expose] public section
@@ -56,19 +58,10 @@ def productVelocityDerivMul (u : TransverseRealW1Inf)
     (pullTransverseScalarLInf
       (transverseW1InfComplexDerivCoordLInf j i u)) f
 
-/-- One scalar coordinate of the physical `H²` field. -/
-def productH2Coord (B : ProductC3H2) (i : Fin 3) : ProductScalarL2 :=
-  productCoordL2 i (productH2Embedding B)
-
-/-- One transverse derivative of one scalar coordinate of an `H²` field. -/
-def productH2TransverseDerivCoord (B : ProductC3H2)
-    (j : Fin 2) (i : Fin 3) : ProductScalarL2 :=
-  productCoordL2 i (productTransverseDerivFromH2 j B)
-
-/-- The axial derivative of one scalar coordinate of an `H²` field. -/
-def productH2AxialDerivCoord (B : ProductC3H2)
-    (i : Fin 3) : ProductScalarL2 :=
-  productCoordL2 i (productAxialDerivFromH2 B)
+/-- The product `(∂_l uᵢ) f` for the three partial derivatives; `∂₃u = 0`. -/
+def productVelocityPartialMul (u : TransverseRealW1Inf)
+    (l i : Fin 3) (f : ProductScalarL2) : ProductScalarL2 :=
+  ![productVelocityDerivMul u 0 i f, productVelocityDerivMul u 1 i f, 0] l
 
 /-! ## Quotient-level coordinate bridges -/
 
@@ -208,406 +201,111 @@ theorem productCoordL2_vectorScalarMulProduct_pullTransverseDeriv
   rw [productCoordL2_vectorScalarMulProduct,
     productCoordLInf_pullTransverseVectorLInf_deriv]
 
-/-! ## The lower-order action and `u × B` -/
+/-! ## The fields `(V·∇)u - (u·∇)V`, `u × V` and `curl (u × V)` for `V ∈ H¹` -/
 
-/-- Coordinate `i` of `-(u·∇)B + (B·∇)u`. -/
-def productInductionLowerCoord (u : TransverseRealW1Inf)
-    (B : ProductC3H2) (i : Fin 3) : ProductScalarL2 :=
-  -(∑ j : Fin 2,
-      productVelocityMul u j.castSucc
-        (productH2TransverseDerivCoord B j i)) -
-    productVelocityMul u (2 : Fin 3) (productH2AxialDerivCoord B i) +
-    ∑ j : Fin 2,
-      productVelocityDerivMul u j i (productH2Coord B j.castSucc)
+/-- A vector field with prescribed scalar coordinates. -/
+def productC3OfFun (f : Fin 3 → ProductScalarL2) : ProductC3L2 :=
+  productC3OfCoordsL2 (WithLp.toLp 2 f)
 
-/-- The lower-order induction field assembled from its scalar coordinates. -/
-def productInductionLowerField (u : TransverseRealW1Inf)
-    (B : ProductC3H2) : ProductC3L2 :=
-  productC3OfCoordsL2
-    ((PiLp.continuousLinearEquiv 2 ℂ
-      (fun _ : Fin 3 => ProductScalarL2)).symm
-        (fun i => productInductionLowerCoord u B i))
+/-- The coordinates of `productC3OfFun f` are the entries of `f`. -/
+@[simp] theorem productCoordL2_productC3OfFun (f : Fin 3 → ProductScalarL2) (i : Fin 3) :
+    productCoordL2 i (productC3OfFun f) = f i :=
+  productCoordL2_productC3OfCoordsL2 i _
 
-/-- The vector field assembled from the scalar expressions `productInductionLowerCoord u B i`
-has exactly those expressions as its coordinates. -/
-@[simp] theorem productCoordL2_productInductionLowerField
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (i : Fin 3) :
-    productCoordL2 i (productInductionLowerField u B) =
-      productInductionLowerCoord u B i := by
-  rw [productInductionLowerField, productCoordL2_productC3OfCoordsL2]
-  rfl
+/-- A product `L²` vector field is determined by its scalar coordinates. -/
+theorem productC3L2_ext_coord {V W : ProductC3L2}
+    (h : ∀ i, productCoordL2 i V = productCoordL2 i W) : V = W :=
+  productC3L2_ext_coeff fun n k i ↦ by
+    rw [← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM, h,
+      productScalarFourierAnalysisNested_coord_eq_productCoeffCLM]
 
-/-- Coordinate zero of `u × B`. -/
-def productVelocityCrossCoord0 (u : TransverseRealW1Inf)
-    (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityMul u (1 : Fin 3) (productH2Coord B (2 : Fin 3)) -
-    productVelocityMul u (2 : Fin 3) (productH2Coord B (1 : Fin 3))
-
-/-- Coordinate one of `u × B`. -/
-def productVelocityCrossCoord1 (u : TransverseRealW1Inf)
-    (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityMul u (2 : Fin 3) (productH2Coord B (0 : Fin 3)) -
-    productVelocityMul u (0 : Fin 3) (productH2Coord B (2 : Fin 3))
-
-/-- Coordinate two of `u × B`. -/
-def productVelocityCrossCoord2 (u : TransverseRealW1Inf)
-    (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityMul u (0 : Fin 3) (productH2Coord B (1 : Fin 3)) -
-    productVelocityMul u (1 : Fin 3) (productH2Coord B (0 : Fin 3))
-
-/-! ## Weak derivative certificates for products -/
-
-/-- Every coordinate of a product `H²` field has the expected transverse
-`L²` weak derivative. -/
-theorem productH2Coord_hasFlatTransverseDerivative
-    (B : ProductC3H2) (j : Fin 2) (i : Fin 3) :
-    HasProductScalarFlatTransverseDerivative j
-      (productH2Coord B i) (productH2TransverseDerivCoord B j i) := by
-  apply (hasProductNestedDerivative_iff_flat j _ _).1
-  intro k n
-  change productScalarFourierAnalysisNested
-      (productCoordL2 i (productTransverseDerivFromH2 j B)) k n =
-    transverseFourierDerivMultiplier j n *
-      productScalarFourierAnalysisNested
-        (productCoordL2 i (productH2Embedding B)) k n
-  rw [productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
-    productScalarFourierAnalysisNested_coord_eq_productCoeffCLM]
-  exact productCoeffCLM_productTransverseDerivFromH2 j B n k i
-
-/-- Every coordinate of a product `H²` field has the expected axial `L²`
-weak derivative. -/
-theorem productH2Coord_hasFlatAxialDerivative
-    (B : ProductC3H2) (i : Fin 3) :
-    HasProductScalarFlatAxialDerivative
-      (productH2Coord B i) (productH2AxialDerivCoord B i) := by
-  intro m
-  calc
-    productScalarFourierAnalysisFlat
-        (productH2AxialDerivCoord B i) m =
-      productScalarFourierAnalysisNested
-        (productH2AxialDerivCoord B i) (m (Fin.last 2)) (Fin.init m) := by
-        rw [productScalarFourierAnalysisNested_apply, Fin.snoc_init_self]
-    _ = productCoeffCLM (Fin.init m) (m (Fin.last 2)) i
-        (productAxialDerivFromH2 B) :=
-      by
-        change productScalarFourierAnalysisNested
-          (productCoordL2 i (productAxialDerivFromH2 B))
-            (m (Fin.last 2)) (Fin.init m) = _
-        exact productScalarFourierAnalysisNested_coord_eq_productCoeffCLM _ _ _ _
-    _ = (2 * Real.pi * Complex.I * (m (Fin.last 2) : ℂ)) *
-        productCoeffCLM (Fin.init m) (m (Fin.last 2)) i
-          (productH2Embedding B) :=
-      productCoeffCLM_productAxialDerivFromH2 B
-        (Fin.init m) (m (Fin.last 2)) i
-    _ = (2 * Real.pi * Complex.I * (m (Fin.last 2) : ℂ)) *
-        productScalarFourierAnalysisNested
-          (productH2Coord B i) (m (Fin.last 2)) (Fin.init m) := by
-      congr 1
-      change productCoeffCLM (Fin.init m) (m (Fin.last 2)) i
-          (productH2Embedding B) =
-        productScalarFourierAnalysisNested
-          (productCoordL2 i (productH2Embedding B))
-            (m (Fin.last 2)) (Fin.init m)
-      exact (productScalarFourierAnalysisNested_coord_eq_productCoeffCLM _ _ _ _).symm
-    _ = (2 * Real.pi * Complex.I * (m (Fin.last 2) : ℂ)) *
-        productScalarFourierAnalysisFlat (productH2Coord B i) m := by
-      rw [productScalarFourierAnalysisNested_apply, Fin.snoc_init_self]
-
-/-- Transverse weak Leibniz rule for `uᵢ Bₗ`. -/
-theorem productVelocityMul_hasFlatTransverseDerivative
-    (u : TransverseRealW1Inf) (B : ProductC3H2)
-    (j : Fin 2) (i l : Fin 3) :
-    HasProductScalarFlatTransverseDerivative j
-      (productVelocityMul u i (productH2Coord B l))
-      (productVelocityDerivMul u j i (productH2Coord B l) +
-        productVelocityMul u i (productH2TransverseDerivCoord B j l)) := by
-  exact hasProductFlatDeriv_scalarMul
-    (transverseW1InfCoord_hasScalarFourierDerivative u j i)
-    (productH2Coord_hasFlatTransverseDerivative B j l)
-
-/-- Axial weak Leibniz rule for `uᵢ Bₗ`; the coefficient has no axial
-dependence. -/
-theorem productVelocityMul_hasFlatAxialDerivative
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (i l : Fin 3) :
-    HasProductScalarFlatAxialDerivative
-      (productVelocityMul u i (productH2Coord B l))
-      (productVelocityMul u i (productH2AxialDerivCoord B l)) := by
-  exact hasProductFlatAxialDeriv_scalarMul _
-    (productH2Coord_hasFlatAxialDerivative B l)
-
-/-! ## Weak curl certificate -/
-
-/-- Transverse derivative candidate for coordinate zero of `u × B`. -/
-def productVelocityCrossTransverseDerivCoord0
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (j : Fin 2) :
+/-- Coordinate `i` of `(V·∇)u - (u·∇)V`. -/
+def productTransportStretchingCoord (u : TransverseRealW1Inf) (V : ProductC3H1) (i : Fin 3) :
     ProductScalarL2 :=
-  (productVelocityDerivMul u j (1 : Fin 3) (productH2Coord B (2 : Fin 3)) +
-      productVelocityMul u (1 : Fin 3)
-        (productH2TransverseDerivCoord B j (2 : Fin 3))) -
-    (productVelocityDerivMul u j (2 : Fin 3) (productH2Coord B (1 : Fin 3)) +
-      productVelocityMul u (2 : Fin 3)
-        (productH2TransverseDerivCoord B j (1 : Fin 3)))
+  ∑ l, productVelocityPartialMul u l i (productScalarH1Embedding (V l)) -
+    ∑ l, productVelocityMul u l (productScalarPartialFromH1 l (V i))
 
-/-- Transverse derivative candidate for coordinate one of `u × B`. -/
-def productVelocityCrossTransverseDerivCoord1
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (j : Fin 2) :
+/-- The `L²` field `(V·∇)u - (u·∇)V` of `V ∈ H¹(T³; ℂ³)`. -/
+def productTransportStretching (u : TransverseRealW1Inf) (V : ProductC3H1) : ProductC3L2 :=
+  productC3OfFun (productTransportStretchingCoord u V)
+
+/-- Coordinate `i` of `u × V`: `u_{i+1} V_{i+2} - u_{i+2} V_{i+1}`, indices modulo `3`. -/
+def productVelocityCrossCoord (u : TransverseRealW1Inf) (V : ProductC3H1) (i : Fin 3) :
     ProductScalarL2 :=
-  (productVelocityDerivMul u j (2 : Fin 3) (productH2Coord B (0 : Fin 3)) +
-      productVelocityMul u (2 : Fin 3)
-        (productH2TransverseDerivCoord B j (0 : Fin 3))) -
-    (productVelocityDerivMul u j (0 : Fin 3) (productH2Coord B (2 : Fin 3)) +
-      productVelocityMul u (0 : Fin 3)
-        (productH2TransverseDerivCoord B j (2 : Fin 3)))
+  productVelocityMul u (i + 1) (productScalarH1Embedding (V (i + 2))) -
+    productVelocityMul u (i + 2) (productScalarH1Embedding (V (i + 1)))
 
-/-- Transverse derivative candidate for coordinate two of `u × B`. -/
-def productVelocityCrossTransverseDerivCoord2
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (j : Fin 2) :
+/-- The Leibniz expression `(∂_l u_i) f + u_i ∂_l f` for `f ∈ H¹`. -/
+def productVelocityMulPartial (u : TransverseRealW1Inf) (l i : Fin 3) (d : ProductScalarH1) :
     ProductScalarL2 :=
-  (productVelocityDerivMul u j (0 : Fin 3) (productH2Coord B (1 : Fin 3)) +
-      productVelocityMul u (0 : Fin 3)
-        (productH2TransverseDerivCoord B j (1 : Fin 3))) -
-    (productVelocityDerivMul u j (1 : Fin 3) (productH2Coord B (0 : Fin 3)) +
-      productVelocityMul u (1 : Fin 3)
-        (productH2TransverseDerivCoord B j (0 : Fin 3)))
+  productVelocityPartialMul u l i (productScalarH1Embedding d) +
+    productVelocityMul u i (productScalarPartialFromH1 l d)
 
-/-- Axial derivative candidate for coordinate zero of `u × B`. -/
-def productVelocityCrossAxialDerivCoord0
-    (u : TransverseRealW1Inf) (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityMul u (1 : Fin 3) (productH2AxialDerivCoord B (2 : Fin 3)) -
-    productVelocityMul u (2 : Fin 3) (productH2AxialDerivCoord B (1 : Fin 3))
+/-- Weak Leibniz rule `∂_l (u_i f) = (∂_l u_i) f + u_i ∂_l f` for `f ∈ H¹`. -/
+theorem hasProductScalarPartial_productVelocityMul (u : TransverseRealW1Inf) (l i : Fin 3)
+    (d : ProductScalarH1) :
+    HasProductScalarPartial l (productVelocityMul u i (productScalarH1Embedding d))
+      (productVelocityMulPartial u l i d) := by
+  have htransverse : ∀ j : Fin 2, HasProductScalarPartial j.castSucc
+      (productVelocityMul u i (productScalarH1Embedding d))
+      (productVelocityDerivMul u j i (productScalarH1Embedding d) +
+        productVelocityMul u i (productScalarPartialFromH1 j.castSucc d)) := fun j ↦
+    (hasProductScalarPartial_castSucc_iff j _ _).2
+      (hasProductFlatDeriv_scalarMul (transverseW1InfCoord_hasScalarFourierDerivative u j i)
+        ((hasProductScalarPartial_castSucc_iff j _ _).1 (hasProductScalarPartial_fromH1 _ d)))
+  have haxial : HasProductScalarPartial 2
+      (productVelocityMul u i (productScalarH1Embedding d))
+      (0 + productVelocityMul u i (productScalarPartialFromH1 2 d)) := by
+    rw [zero_add]
+    exact (hasProductScalarPartial_two_iff _ _).2
+      (hasProductFlatAxialDeriv_scalarMul _
+        ((hasProductScalarPartial_two_iff _ _).1 (hasProductScalarPartial_fromH1 2 d)))
+  fin_cases l
+  · exact htransverse 0
+  · exact htransverse 1
+  · exact haxial
 
-/-- Axial derivative candidate for coordinate one of `u × B`. -/
-def productVelocityCrossAxialDerivCoord1
-    (u : TransverseRealW1Inf) (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityMul u (2 : Fin 3) (productH2AxialDerivCoord B (0 : Fin 3)) -
-    productVelocityMul u (0 : Fin 3) (productH2AxialDerivCoord B (2 : Fin 3))
+/-- The weak derivative `∂_l (u × V)_i`. -/
+def productVelocityCrossPartialCoord (u : TransverseRealW1Inf) (V : ProductC3H1) (l i : Fin 3) :
+    ProductScalarL2 :=
+  productVelocityMulPartial u l (i + 1) (V (i + 2)) -
+    productVelocityMulPartial u l (i + 2) (V (i + 1))
 
-/-- Flat transverse weak derivatives subtract: if `f` and `g` have `j`-th transverse weak
-derivatives `df` and `dg`, then `f - g` has `j`-th transverse weak derivative `df - dg`. -/
-private theorem HasProductScalarFlatTransverseDerivative.sub
-    {j : Fin 2} {f g df dg : ProductScalarL2}
-    (hf : HasProductScalarFlatTransverseDerivative j f df)
-    (hg : HasProductScalarFlatTransverseDerivative j g dg) :
-    HasProductScalarFlatTransverseDerivative j (f - g) (df - dg) := by
-  simpa only [sub_eq_add_neg, neg_one_smul] using hf.add (hg.smul (-1))
+/-- `u × V` has weak derivatives in `L²`, given by the Leibniz rule. -/
+theorem hasProductScalarPartial_productVelocityCrossCoord (u : TransverseRealW1Inf)
+    (V : ProductC3H1) (l i : Fin 3) :
+    HasProductScalarPartial l (productVelocityCrossCoord u V i)
+      (productVelocityCrossPartialCoord u V l i) :=
+  (hasProductScalarPartial_productVelocityMul u l (i + 1) (V (i + 2))).sub
+    (hasProductScalarPartial_productVelocityMul u l (i + 2) (V (i + 1)))
 
-/-- Flat axial weak derivatives subtract: if `f` and `g` have axial weak derivatives `df` and
-`dg`, then `f - g` has axial weak derivative `df - dg`. -/
-private theorem HasProductScalarFlatAxialDerivative.sub
-    {f g df dg : ProductScalarL2}
-    (hf : HasProductScalarFlatAxialDerivative f df)
-    (hg : HasProductScalarFlatAxialDerivative g dg) :
-    HasProductScalarFlatAxialDerivative (f - g) (df - dg) := by
-  simpa only [sub_eq_add_neg, neg_one_smul] using hf.add (hg.smul (-1))
+/-- Coordinate `i` of `curl (u × V)`: `∂_{i+1}(u × V)_{i+2} - ∂_{i+2}(u × V)_{i+1}`. -/
+def productVelocityCrossCurlCoord (u : TransverseRealW1Inf) (V : ProductC3H1) (i : Fin 3) :
+    ProductScalarL2 :=
+  productVelocityCrossPartialCoord u V (i + 1) (i + 2) -
+    productVelocityCrossPartialCoord u V (i + 2) (i + 1)
 
-/-- The component `u₁B₂ - u₂B₁` of `u × B` has the Leibniz expression
-`productVelocityCrossTransverseDerivCoord0 u B j` as its `j`-th transverse weak derivative. -/
-theorem productVelocityCrossCoord0_hasFlatTransverseDerivative
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (j : Fin 2) :
-    HasProductScalarFlatTransverseDerivative j
-      (productVelocityCrossCoord0 u B)
-      (productVelocityCrossTransverseDerivCoord0 u B j) := by
-  exact (productVelocityMul_hasFlatTransverseDerivative u B j 1 2).sub
-    (productVelocityMul_hasFlatTransverseDerivative u B j 2 1)
+/-- The `L²` field `curl (u × V)` of `V ∈ H¹(T³; ℂ³)`. -/
+def productVelocityCrossCurl (u : TransverseRealW1Inf) (V : ProductC3H1) : ProductC3L2 :=
+  productC3OfFun (productVelocityCrossCurlCoord u V)
 
-/-- The component `u₂B₀ - u₀B₂` of `u × B` has the Leibniz expression
-`productVelocityCrossTransverseDerivCoord1 u B j` as its `j`-th transverse weak derivative. -/
-theorem productVelocityCrossCoord1_hasFlatTransverseDerivative
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (j : Fin 2) :
-    HasProductScalarFlatTransverseDerivative j
-      (productVelocityCrossCoord1 u B)
-      (productVelocityCrossTransverseDerivCoord1 u B j) := by
-  exact (productVelocityMul_hasFlatTransverseDerivative u B j 2 0).sub
-    (productVelocityMul_hasFlatTransverseDerivative u B j 0 2)
-
-/-- The component `u₀B₁ - u₁B₀` of `u × B` has the Leibniz expression
-`productVelocityCrossTransverseDerivCoord2 u B j` as its `j`-th transverse weak derivative. -/
-theorem productVelocityCrossCoord2_hasFlatTransverseDerivative
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (j : Fin 2) :
-    HasProductScalarFlatTransverseDerivative j
-      (productVelocityCrossCoord2 u B)
-      (productVelocityCrossTransverseDerivCoord2 u B j) := by
-  exact (productVelocityMul_hasFlatTransverseDerivative u B j 0 1).sub
-    (productVelocityMul_hasFlatTransverseDerivative u B j 1 0)
-
-/-- The component `u₁B₂ - u₂B₁` of `u × B` has axial weak derivative
-`u₁ ∂₃B₂ - u₂ ∂₃B₁`; only `B` is differentiated because `u` does not depend on `x₃`. -/
-theorem productVelocityCrossCoord0_hasFlatAxialDerivative
-    (u : TransverseRealW1Inf) (B : ProductC3H2) :
-    HasProductScalarFlatAxialDerivative
-      (productVelocityCrossCoord0 u B)
-      (productVelocityCrossAxialDerivCoord0 u B) := by
-  exact (productVelocityMul_hasFlatAxialDerivative u B 1 2).sub
-    (productVelocityMul_hasFlatAxialDerivative u B 2 1)
-
-/-- The component `u₂B₀ - u₀B₂` of `u × B` has axial weak derivative
-`u₂ ∂₃B₀ - u₀ ∂₃B₂`; only `B` is differentiated because `u` does not depend on `x₃`. -/
-theorem productVelocityCrossCoord1_hasFlatAxialDerivative
-    (u : TransverseRealW1Inf) (B : ProductC3H2) :
-    HasProductScalarFlatAxialDerivative
-      (productVelocityCrossCoord1 u B)
-      (productVelocityCrossAxialDerivCoord1 u B) := by
-  exact (productVelocityMul_hasFlatAxialDerivative u B 2 0).sub
-    (productVelocityMul_hasFlatAxialDerivative u B 0 2)
-
-/-- Coordinate zero of the weak curl candidate. -/
-def productVelocityCrossWeakCurlCoord0
-    (u : TransverseRealW1Inf) (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityCrossTransverseDerivCoord2 u B (1 : Fin 2) -
-    productVelocityCrossAxialDerivCoord1 u B
-
-/-- Coordinate one of the weak curl candidate. -/
-def productVelocityCrossWeakCurlCoord1
-    (u : TransverseRealW1Inf) (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityCrossAxialDerivCoord0 u B -
-    productVelocityCrossTransverseDerivCoord2 u B (0 : Fin 2)
-
-/-- Coordinate two of the weak curl candidate. -/
-def productVelocityCrossWeakCurlCoord2
-    (u : TransverseRealW1Inf) (B : ProductC3H2) : ProductScalarL2 :=
-  productVelocityCrossTransverseDerivCoord1 u B (0 : Fin 2) -
-    productVelocityCrossTransverseDerivCoord0 u B (1 : Fin 2)
-
-/-- The `L²` weak curl candidate assembled coordinatewise. -/
-def productVelocityCrossWeakCurl
-    (u : TransverseRealW1Inf) (B : ProductC3H2) : ProductC3L2 :=
-  productC3OfCoordsL2
-    ((PiLp.continuousLinearEquiv 2 ℂ
-      (fun _ : Fin 3 => ProductScalarL2)).symm
-        ![productVelocityCrossWeakCurlCoord0 u B,
-          productVelocityCrossWeakCurlCoord1 u B,
-          productVelocityCrossWeakCurlCoord2 u B])
-
-/-- The vector field assembled from the three weak-curl components has exactly those components
-as its coordinates. -/
-@[simp] theorem productCoordL2_productVelocityCrossWeakCurl
-    (u : TransverseRealW1Inf) (B : ProductC3H2) (i : Fin 3) :
-    productCoordL2 i (productVelocityCrossWeakCurl u B) =
-      ![productVelocityCrossWeakCurlCoord0 u B,
-        productVelocityCrossWeakCurlCoord1 u B,
-        productVelocityCrossWeakCurlCoord2 u B] i := by
-  rw [productVelocityCrossWeakCurl, productCoordL2_productC3OfCoordsL2]
-  rfl
-
-/-- Flat three-torus Fourier analysis is additive: the coefficient of `f - g` at a frequency is
-the difference of the coefficients of `f` and `g`. -/
-private theorem productScalarFourierAnalysisFlat_sub
-    (f g : ProductScalarL2) (m : FlatTorus3Frequency) :
-    productScalarFourierAnalysisFlat (f - g) m =
-      productScalarFourierAnalysisFlat f m -
-        productScalarFourierAnalysisFlat g m := by
-  exact congrArg (fun x : FlatTorus3ScalarFourierL2 => x m)
-    (map_sub productScalarFourierAnalysisFlat f g)
-
-/-- Fourier symbol of the first component of `curl (u × B)`: its coefficient at frequency `m` is
-`2πi m₁` times the coefficient of `(u × B)₂` minus `2πi m₂` times that of `(u × B)₁`. -/
-theorem productVelocityCrossWeakCurlCoord0_flatCoeff
-    (u : TransverseRealW1Inf) (B : ProductC3H2)
-    (m : FlatTorus3Frequency) :
-    productScalarFourierAnalysisFlat
-        (productVelocityCrossWeakCurlCoord0 u B) m =
-      (2 * Real.pi * Complex.I * (m (1 : Fin 3) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord2 u B) m -
-        (2 * Real.pi * Complex.I * (m (2 : Fin 3) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord1 u B) m := by
-  rw [productVelocityCrossWeakCurlCoord0,
-    productScalarFourierAnalysisFlat_sub,
-    productVelocityCrossCoord2_hasFlatTransverseDerivative u B (1 : Fin 2) m,
-    productVelocityCrossCoord1_hasFlatAxialDerivative u B m]
-  rfl
-
-/-- Fourier symbol of the second component of `curl (u × B)`: its coefficient at frequency `m` is
-`2πi m₂` times the coefficient of `(u × B)₀` minus `2πi m₀` times that of `(u × B)₂`. -/
-theorem productVelocityCrossWeakCurlCoord1_flatCoeff
-    (u : TransverseRealW1Inf) (B : ProductC3H2)
-    (m : FlatTorus3Frequency) :
-    productScalarFourierAnalysisFlat
-        (productVelocityCrossWeakCurlCoord1 u B) m =
-      (2 * Real.pi * Complex.I * (m (2 : Fin 3) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord0 u B) m -
-        (2 * Real.pi * Complex.I * (m (0 : Fin 3) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord2 u B) m := by
-  rw [productVelocityCrossWeakCurlCoord1,
-    productScalarFourierAnalysisFlat_sub,
-    productVelocityCrossCoord0_hasFlatAxialDerivative u B m,
-    productVelocityCrossCoord2_hasFlatTransverseDerivative u B (0 : Fin 2) m]
-  rfl
-
-/-- Fourier symbol of the third component of `curl (u × B)`: its coefficient at frequency `m` is
-`2πi m₀` times the coefficient of `(u × B)₁` minus `2πi m₁` times that of `(u × B)₀`. -/
-theorem productVelocityCrossWeakCurlCoord2_flatCoeff
-    (u : TransverseRealW1Inf) (B : ProductC3H2)
-    (m : FlatTorus3Frequency) :
-    productScalarFourierAnalysisFlat
-        (productVelocityCrossWeakCurlCoord2 u B) m =
-      (2 * Real.pi * Complex.I * (m (0 : Fin 3) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord1 u B) m -
-        (2 * Real.pi * Complex.I * (m (1 : Fin 3) : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossCoord0 u B) m := by
-  rw [productVelocityCrossWeakCurlCoord2,
-    productScalarFourierAnalysisFlat_sub,
-    productVelocityCrossCoord1_hasFlatTransverseDerivative u B (0 : Fin 2) m,
-    productVelocityCrossCoord0_hasFlatTransverseDerivative u B (1 : Fin 2) m]
-  rfl
-
-/-- The nested Fourier coefficient at transverse frequency `n` and axial frequency `k` of the
-`i`-th coordinate of a product `L²` vector field is the flat three-torus Fourier coefficient of
-that coordinate at the concatenated frequency `Fin.snoc n k`. -/
-theorem productCoeffCLM_eq_flatCoordAnalysis
-    (V : ProductC3L2) (n : TransverseFrequency) (k : ℤ) (i : Fin 3) :
-    productCoeffCLM n k i V =
-      productScalarFourierAnalysisFlat (productCoordL2 i V) (Fin.snoc n k) := by
-  rw [← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
-    productScalarFourierAnalysisNested_apply]
-
-/-- The coordinatewise weak curl candidate is distributionally
-divergence-free. -/
-theorem productVelocityCrossWeakCurl_solenoidal
-    (u : TransverseRealW1Inf) (B : ProductC3H2) :
-    IsProductSolenoidal (productVelocityCrossWeakCurl u B) := by
-  intro n k
-  simp only [Fin.sum_univ_two]
-  rw [productCoeffCLM_eq_flatCoordAnalysis,
-    productCoeffCLM_eq_flatCoordAnalysis,
-    productCoeffCLM_eq_flatCoordAnalysis]
-  rw [productCoordL2_productVelocityCrossWeakCurl u B (Fin.castSucc 0),
-    productCoordL2_productVelocityCrossWeakCurl u B (Fin.castSucc 1),
-    productCoordL2_productVelocityCrossWeakCurl u B (2 : Fin 3)]
-  change
-    (2 * Real.pi * Complex.I * (n 0 : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossWeakCurlCoord0 u B) (Fin.snoc n k) +
-        (2 * Real.pi * Complex.I * (n 1 : ℂ)) *
-          productScalarFourierAnalysisFlat
-            (productVelocityCrossWeakCurlCoord1 u B) (Fin.snoc n k) +
-      (2 * Real.pi * Complex.I * (k : ℂ)) *
-        productScalarFourierAnalysisFlat
-          (productVelocityCrossWeakCurlCoord2 u B) (Fin.snoc n k) = 0
-  rw [productVelocityCrossWeakCurlCoord0_flatCoeff,
-    productVelocityCrossWeakCurlCoord1_flatCoeff,
-    productVelocityCrossWeakCurlCoord2_flatCoeff]
-  have hm0 : (Fin.snoc n k : Fin 3 → ℤ) (0 : Fin 3) = n 0 := by
-    change (Fin.snoc n k : Fin 3 → ℤ) (Fin.castSucc (0 : Fin 2)) = n 0
-    rw [Fin.snoc_castSucc]
-  have hm1 : (Fin.snoc n k : Fin 3 → ℤ) (1 : Fin 3) = n 1 := by
-    change (Fin.snoc n k : Fin 3 → ℤ) (Fin.castSucc (1 : Fin 2)) = n 1
-    rw [Fin.snoc_castSucc]
-  have hm2 : (Fin.snoc n k : Fin 3 → ℤ) (2 : Fin 3) = k := by
-    change (Fin.snoc n k : Fin 3 → ℤ) (Fin.last 2) = k
-    rw [Fin.snoc_last]
-  rw [hm0, hm1, hm2]
-  ring
+/-- The Fourier coefficients of `curl (u × V)` are those of the distributional curl. -/
+theorem productCoeffCLM_productVelocityCrossCurl (u : TransverseRealW1Inf) (V : ProductC3H1)
+    (n : TransverseFrequency) (k : ℤ) (i : Fin 3) :
+    productCoeffCLM n k i (productVelocityCrossCurl u V) =
+      productPartialSymbol (i + 1) n k *
+          productScalarFourierAnalysisNested (productVelocityCrossCoord u V (i + 2)) k n -
+        productPartialSymbol (i + 2) n k *
+          productScalarFourierAnalysisNested (productVelocityCrossCoord u V (i + 1)) k n := by
+  rw [← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM, productVelocityCrossCurl,
+    productCoordL2_productC3OfFun, productVelocityCrossCurlCoord,
+    productScalarFourierAnalysisNested_sub_apply,
+    hasProductScalarPartial_productVelocityCrossCoord u V (i + 1) (i + 2) k n,
+    hasProductScalarPartial_productVelocityCrossCoord u V (i + 2) (i + 1) k n]
 
 /-! ## The vector identity -/
 
-/-- Multiplication by the transverse divergence of a divergence-free
-velocity vanishes. -/
+/-- Multiplication by the transverse divergence of a divergence-free velocity vanishes. -/
 theorem productVelocityDiagonalDerivMul_add_eq_zero
     (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u)
     (f : ProductScalarL2) :
@@ -617,79 +315,64 @@ theorem productVelocityDiagonalDerivMul_add_eq_zero
   rw [← add_apply, ← map_add, ← map_add, hdiv]
   simp
 
-/-- First component of the vector identity `-(u·∇)B + (B·∇)u + u (div B) = curl (u × B)` for an
-`x₃`-independent divergence-free velocity; this is the transport--stretching divergence
-identity of the module header. -/
-theorem productInductionLowerCoord_add_velocityDiv_coord0
-    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u)
-    (B : ProductC3H2) :
-    productInductionLowerCoord u B (0 : Fin 3) +
-        productVelocityMul u (0 : Fin 3) (productDivergenceFromH2 B) =
-      productVelocityCrossWeakCurlCoord0 u B := by
-  have hd := productVelocityDiagonalDerivMul_add_eq_zero u hdiv
-    (productH2Coord B (0 : Fin 3))
-  rw [productDivergenceFromH2_apply]
-  simp only [productInductionLowerCoord, Fin.sum_univ_two,
-    productVelocityCrossWeakCurlCoord0,
-    productVelocityCrossTransverseDerivCoord2,
-    productVelocityCrossAxialDerivCoord1,
-    productVelocityMul_add, productH2Coord,
-    productH2TransverseDerivCoord, productH2AxialDerivCoord] at hd ⊢
-  have hc0 : Fin.castSucc (0 : Fin 2) = (0 : Fin 3) := by decide
-  have hc1 : Fin.castSucc (1 : Fin 2) = (1 : Fin 3) := by decide
-  rw [hc0, hc1]
-  rw [eq_neg_of_add_eq_zero_left hd]
-  module
+/-- For `V ∈ H¹` and an `x₃`-independent divergence-free `u ∈ W^{1,∞}`,
+`(V·∇)u - (u·∇)V + u Div V = curl (u × V)`. -/
+theorem productTransportStretching_add_velocityDiv_eq_curl
+    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u) (V : ProductC3H1) :
+    productTransportStretching u V + productVelocityTimesScalar u (productDivergenceFromH1 V) =
+      productVelocityCrossCurl u V := by
+  refine productC3L2_ext_coord fun i ↦ ?_
+  have hd := eq_neg_of_add_eq_zero_left
+    (productVelocityDiagonalDerivMul_add_eq_zero u hdiv (productScalarH1Embedding (V i)))
+  have hu : productCoordL2 i (productVelocityTimesScalar u (productDivergenceFromH1 V)) =
+      productVelocityMul u i (productDivergenceFromH1 V) :=
+    productCoordL2_productVelocityTimesScalar u _ i
+  rw [map_add, hu, productTransportStretching, productVelocityCrossCurl,
+    productCoordL2_productC3OfFun, productCoordL2_productC3OfFun, productDivergenceFromH1_apply,
+    productVelocityMul_add, productVelocityMul_add]
+  fin_cases i <;>
+  · simp only [productTransportStretchingCoord, productVelocityCrossCurlCoord,
+      productVelocityCrossPartialCoord, productVelocityMulPartial, productVelocityPartialMul,
+      Fin.sum_univ_three, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.reduceAdd, zero_add,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hd ⊢
+    rw [hd]
+    module
 
-/-- Second component of the vector identity `-(u·∇)B + (B·∇)u + u (div B) = curl (u × B)` for an
-`x₃`-independent divergence-free velocity; this is the transport--stretching divergence
-identity of the module header. -/
-theorem productInductionLowerCoord_add_velocityDiv_coord1
-    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u)
-    (B : ProductC3H2) :
-    productInductionLowerCoord u B (1 : Fin 3) +
-        productVelocityMul u (1 : Fin 3) (productDivergenceFromH2 B) =
-      productVelocityCrossWeakCurlCoord1 u B := by
-  have hd := productVelocityDiagonalDerivMul_add_eq_zero u hdiv
-    (productH2Coord B (1 : Fin 3))
-  rw [productDivergenceFromH2_apply]
-  simp only [productInductionLowerCoord, Fin.sum_univ_two,
-    productVelocityCrossWeakCurlCoord1,
-    productVelocityCrossAxialDerivCoord0,
-    productVelocityCrossTransverseDerivCoord2,
-    productVelocityMul_add, productH2Coord,
-    productH2TransverseDerivCoord, productH2AxialDerivCoord] at hd ⊢
-  have hc0 : Fin.castSucc (0 : Fin 2) = (0 : Fin 3) := by decide
-  have hc1 : Fin.castSucc (1 : Fin 2) = (1 : Fin 3) := by decide
-  rw [hc0, hc1]
-  rw [eq_neg_of_add_eq_zero_left hd]
-  module
+/-- **The curl identity of the proof of `lem:axial-recovery`**: if `u` and `V ∈ H¹` are
+divergence-free, then `curl (u × V) = (V·∇)u - (u·∇)V`. -/
+theorem productVelocityCrossCurl_eq_of_divergenceFree
+    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u) (V : ProductC3H1)
+    (hV : productDivergenceFromH1 V = 0) :
+    productVelocityCrossCurl u V = productTransportStretching u V := by
+  rw [← productTransportStretching_add_velocityDiv_eq_curl u hdiv, hV, map_zero, add_zero]
 
-/-- Third component of the vector identity `-(u·∇)B + (B·∇)u + u (div B) = curl (u × B)` for an
-`x₃`-independent divergence-free velocity; this is the transport--stretching divergence
-identity of the module header. -/
-theorem productInductionLowerCoord_add_velocityDiv_coord2
-    (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u)
-    (B : ProductC3H2) :
-    productInductionLowerCoord u B (2 : Fin 3) +
-        productVelocityMul u (2 : Fin 3) (productDivergenceFromH2 B) =
-      productVelocityCrossWeakCurlCoord2 u B := by
-  have hd := productVelocityDiagonalDerivMul_add_eq_zero u hdiv
-    (productH2Coord B (2 : Fin 3))
-  rw [productDivergenceFromH2_apply]
-  simp only [productInductionLowerCoord, Fin.sum_univ_two,
-    productVelocityCrossWeakCurlCoord2,
-    productVelocityCrossTransverseDerivCoord1,
-    productVelocityCrossTransverseDerivCoord0,
-    productVelocityMul_add, productH2Coord,
-    productH2TransverseDerivCoord, productH2AxialDerivCoord] at hd ⊢
-  have hc0 : Fin.castSucc (0 : Fin 2) = (0 : Fin 3) := by decide
-  have hc1 : Fin.castSucc (1 : Fin 2) = (1 : Fin 3) := by decide
-  rw [hc0, hc1]
-  rw [eq_neg_of_add_eq_zero_left hd]
-  module
+/-! ## Fields of class `H²` -/
 
-/-- The lower-order induction action plus `u (div B)` is the weak curl of
+/-- The lower-order induction field `(B·∇)u - (u·∇)B` of an `H²` field. -/
+def productInductionLowerField (u : TransverseRealW1Inf)
+    (B : ProductC3H2) : ProductC3L2 :=
+  productTransportStretching u (productH2ToH1 B)
+
+/-- The `L²` field `curl (u × B)` of an `H²` field. -/
+def productVelocityCrossWeakCurl
+    (u : TransverseRealW1Inf) (B : ProductC3H2) : ProductC3L2 :=
+  productVelocityCrossCurl u (productH2ToH1 B)
+
+/-- The field `curl (u × B)` is distributionally divergence-free. -/
+theorem productVelocityCrossWeakCurl_solenoidal
+    (u : TransverseRealW1Inf) (B : ProductC3H2) :
+    IsProductSolenoidal (productVelocityCrossWeakCurl u B) := by
+  intro n k
+  have h0 : (2 * Real.pi * Complex.I * (n 0 : ℂ)) = productPartialSymbol 0 n k := rfl
+  have h1 : (2 * Real.pi * Complex.I * (n 1 : ℂ)) = productPartialSymbol 1 n k := rfl
+  have h2 : (2 * Real.pi * Complex.I * (k : ℂ)) = productPartialSymbol 2 n k := rfl
+  rw [Fin.sum_univ_two, h0, h1, h2, productVelocityCrossWeakCurl,
+    productCoeffCLM_productVelocityCrossCurl, productCoeffCLM_productVelocityCrossCurl,
+    productCoeffCLM_productVelocityCrossCurl]
+  simp only [Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceAdd, zero_add]
+  ring
+
+/-- The lower-order induction action plus `u Div B` is the weak curl of
 `u × B`. -/
 theorem productInductionLowerField_add_velocityDiv_eq_weakCurl
     (u : TransverseRealW1Inf) (hdiv : IsTransverseDivergenceFree u)
@@ -697,96 +380,73 @@ theorem productInductionLowerField_add_velocityDiv_eq_weakCurl
     productInductionLowerField u B +
         productVelocityTimesScalar u (productDivergenceFromH2 B) =
       productVelocityCrossWeakCurl u B := by
-  apply productC3L2_ext_coeff
-  intro n k i
-  have hi :
-      productCoordL2 i
-          (productInductionLowerField u B +
-            productVelocityTimesScalar u (productDivergenceFromH2 B)) =
-        productCoordL2 i (productVelocityCrossWeakCurl u B) := by
-    rw [map_add, productCoordL2_productInductionLowerField,
-      productCoordL2_productVelocityTimesScalar,
-      productCoordL2_productVelocityCrossWeakCurl]
-    fin_cases i
-    · exact productInductionLowerCoord_add_velocityDiv_coord0 u hdiv B
-    · exact productInductionLowerCoord_add_velocityDiv_coord1 u hdiv B
-    · exact productInductionLowerCoord_add_velocityDiv_coord2 u hdiv B
-  have hc := congrArg
-    (fun f : ProductScalarL2 =>
-      productScalarFourierAnalysisNested f k n) hi
-  simpa only [productScalarFourierAnalysisNested_coord_eq_productCoeffCLM]
-    using hc
+  rw [← productDivergenceFromH1_productH2ToH1]
+  exact productTransportStretching_add_velocityDiv_eq_curl u hdiv (productH2ToH1 B)
 
 /-! ## Identification with the operator action -/
 
-/-- The `i`-th coordinate of the transverse transport term `(u_⊥·∇_⊥)B` is the sum over the two
-transverse directions `j` of `uⱼ ∂ⱼBᵢ`. -/
+/-- Coordinate `i` of the transverse transport term `(u⊥·∇⊥)B`. -/
 theorem productCoordL2_productInductionTransverseTransport
     (u : TransverseRealW1Inf) (B : ProductC3H2) (i : Fin 3) :
     productCoordL2 i (productInductionTransverseTransport u B) =
-      ∑ j : Fin 2,
-        productVelocityMul u j.castSucc
-          (productH2TransverseDerivCoord B j i) := by
-  rw [productInductionTransverseTransport_apply, map_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [productCoordL2_scalarVectorMulProduct]
-  rfl
+      productVelocityMul u 0 (productCoordL2 i (productTransverseDerivFromH2 0 B)) +
+        productVelocityMul u 1 (productCoordL2 i (productTransverseDerivFromH2 1 B)) := by
+  rw [productInductionTransverseTransport_apply, Fin.sum_univ_two, map_add]
+  exact congrArg₂ (· + ·) (productCoordL2_scalarVectorMulProduct _ _ i)
+    (productCoordL2_scalarVectorMulProduct _ _ i)
 
-/-- The `i`-th coordinate of the axial transport term `u₃ ∂₃B` is `u₃ ∂₃Bᵢ`. -/
+/-- Coordinate `i` of the axial transport term `u₃ ∂₃B`. -/
 theorem productCoordL2_productInductionAxialTransport
     (u : TransverseRealW1Inf) (B : ProductC3H2) (i : Fin 3) :
     productCoordL2 i (productInductionAxialTransport u B) =
-      productVelocityMul u (2 : Fin 3)
-        (productH2AxialDerivCoord B i) := by
-  rw [productInductionAxialTransport_apply,
-    productCoordL2_scalarVectorMulProduct]
-  rfl
+      productVelocityMul u 2 (productCoordL2 i (productAxialDerivFromH2 B)) :=
+  productCoordL2_scalarVectorMulProduct _ _ i
 
-/-- The `i`-th coordinate of the stretching term `(B·∇)u` is the sum over the two transverse
-directions `j` of `(∂ⱼuᵢ) Bⱼ`; there is no axial column because `u` is `x₃`-independent. -/
+/-- Coordinate `i` of the stretching term `(B·∇)u`; there is no axial column because `u` does not
+depend on `x₃`. -/
 theorem productCoordL2_productInductionStretching
     (u : TransverseRealW1Inf) (B : ProductC3H2) (i : Fin 3) :
     productCoordL2 i (productInductionStretching u B) =
-      ∑ j : Fin 2,
-        productVelocityDerivMul u j i (productH2Coord B j.castSucc) := by
-  rw [productInductionStretching_apply, map_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [productCoordL2_vectorScalarMulProduct_pullTransverseDeriv]
+      productVelocityDerivMul u 0 i (productCoordL2 0 (productH2Embedding B)) +
+        productVelocityDerivMul u 1 i (productCoordL2 1 (productH2Embedding B)) := by
+  rw [productInductionStretching_apply, Fin.sum_univ_two, map_add]
+  exact congrArg₂ (· + ·) (productCoordL2_vectorScalarMulProduct_pullTransverseDeriv u 0 i _)
+    (productCoordL2_vectorScalarMulProduct_pullTransverseDeriv u 1 i _)
+
+/-- Coordinate `i` of the lower-order field of an `H²` field. -/
+theorem productTransportStretchingCoord_productH2ToH1
+    (u : TransverseRealW1Inf) (B : ProductC3H2) (i : Fin 3) :
+    productTransportStretchingCoord u (productH2ToH1 B) i =
+      productVelocityDerivMul u 0 i (productCoordL2 0 (productH2Embedding B)) +
+          productVelocityDerivMul u 1 i (productCoordL2 1 (productH2Embedding B)) + 0 -
+        (productVelocityMul u 0 (productCoordL2 i (productTransverseDerivFromH2 0 B)) +
+          productVelocityMul u 1 (productCoordL2 i (productTransverseDerivFromH2 1 B)) +
+          productVelocityMul u 2 (productCoordL2 i (productAxialDerivFromH2 B))) := by
+  have h0 := productScalarPartialFromH1_castSucc_productH2ToH1 B 0 i
+  have h1 := productScalarPartialFromH1_castSucc_productH2ToH1 B 1 i
+  rw [Fin.castSucc_zero] at h0
+  rw [Fin.castSucc_one] at h1
+  rw [productTransportStretchingCoord, Fin.sum_univ_three, Fin.sum_univ_three, h0, h1,
+    productScalarPartialFromH1_two_productH2ToH1]
+  simp only [productScalarH1Embedding_productH2ToH1]
   rfl
 
-/-- The coordinatewise lower field is exactly the three lower-order terms
-used in `productInductionAction`; it is not a separate stand-in for the
-PDE action. -/
+/-- The lower-order field of an `H²` field is the sum of the three lower-order terms used in
+`productInductionAction`. -/
 theorem productInductionLowerField_eq_operatorLower
     (u : TransverseRealW1Inf) (B : ProductC3H2) :
     productInductionLowerField u B =
       -productInductionTransverseTransport u B -
         productInductionAxialTransport u B +
           productInductionStretching u B := by
-  apply productC3L2_ext_coeff
-  intro n k i
-  have hi :
-      productCoordL2 i (productInductionLowerField u B) =
-        productCoordL2 i
-          (-productInductionTransverseTransport u B -
-            productInductionAxialTransport u B +
-              productInductionStretching u B) := by
-    rw [map_add, map_sub, map_neg,
-      productCoordL2_productInductionLowerField,
-      productCoordL2_productInductionTransverseTransport,
-      productCoordL2_productInductionAxialTransport,
-      productCoordL2_productInductionStretching]
-    rfl
-  have hc := congrArg
-    (fun f : ProductScalarL2 =>
-      productScalarFourierAnalysisNested f k n) hi
-  simpa only [productScalarFourierAnalysisNested_coord_eq_productCoeffCLM]
-    using hc
+  refine productC3L2_ext_coord fun i ↦ ?_
+  rw [map_add, map_sub, map_neg, productCoordL2_productInductionTransverseTransport,
+    productCoordL2_productInductionAxialTransport, productCoordL2_productInductionStretching,
+    productInductionLowerField, productTransportStretching, productCoordL2_productC3OfFun,
+    productTransportStretchingCoord_productH2ToH1]
+  module
 
-/-- The full operator action is diffusion plus the rigorously identified
-lower-order field. -/
+/-- The full operator action is diffusion plus the lower-order field. -/
 theorem productInductionAction_eq_diffusion_add_lower
     (u : TransverseRealW1Inf) (ε : ℝ) (B : ProductC3H2) :
     productInductionAction u ε B =

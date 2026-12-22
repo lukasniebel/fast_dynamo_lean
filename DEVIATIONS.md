@@ -1067,46 +1067,7 @@ Lipschitz constant in the supremum metric of `Torus 3` it carries the factor `�
 
 ### §5 — The horizontal operator on `T²` and the scaling identity
 
-#### Statements
-
-**C5.1. Lemma 5.1 without `div⊥ w⊥ = 0`.**  (`lem:torus-sector-basic`) \
-**Paper:** for `w ∈ W^{1,∞}(T²;ℝ³)` with `div⊥ w⊥ = 0`: `A_{ε,K}[w]` is closed, has non-empty
-resolvent set, graph norm equivalent to the `H²` norm, compact resolvent, and `z − A` is
-Fredholm of index zero `H² → L²` for every `z`. \
-**Lean:** `horizontalInductionOperator_basic u ε K hε : HorizontalTorusSectorBasic u ε K`
-(`FastDynamo/Operator/HorizontalSectorBasic.lean`) for an arbitrary `u : TransverseRealW1Inf`, with
-no divergence hypothesis.  The graph-norm clause is bundled one way, `‖b‖_{H²} ≤ ‖(z−A)⁻¹‖(|z|‖b‖ +
-‖Ab‖)` at every resolvent point (the converse is continuity of the embedding and of the action);
-compactness is stated for every available resolvent; index zero for every `z`
-(`isFredholm_horizontalInductionPencil`, `index_horizontalInductionPencil_eq_zero`). \
-**Effect:** **stronger** (no divergence hypothesis).
-
-**C5.2. Lemma 5.2.**  (`lem:exact-renormalization`, `eq:scaling`) \
-**Paper:** `U_n⁻¹A^{(n)}_{ε,n}U_n = 𝓛_{δ_n} − iτ` as operators with domain `H²`, with
-`K_nℓ_n = 1`. \
-**Lean:** for an arbitrary scaling record `WholePlaneExactScalingParameters`
-(`δ = ε/ℓ²`, `N = 2πKℓ`, `τ = 2πKa`); since `U_n` is two maps (an `L²` isometry and an `H²`
-equivalence), the identity is a conjugation of each summand, of the action, of the embedding and
-of the pencil (`exactScalingC2_selectedOperator_pencil_conjugated`,
-`FastDynamo/Reduction/ExactScalingC2.lean`), not an equality of `DomainOperator`s.  The
-eigenpair correspondence `exactScalingC2_eigenpair_iff` is added. \
-**Effect:** **different form**, more general (A9), with an extra clause.
-
-#### Arguments
-
-**C5.3. Route of Lemma 5.1.**  (proof of `lem:torus-sector-basic`) \
-**Paper:** `z − A` differs from the isomorphism `id − εΔ⊥ : H² → L²` by an `H¹ → L²`-bounded,
-hence compact, operator, so index zero; injectivity of `z₀ − A` for real
-`z₀ > ‖∇⊥w⊥‖_∞` by a coercivity estimate that uses `div⊥ w⊥ = 0` and real `w₃`;
-surjectivity from index zero; bounded inverse theorem; compact embedding. \
-**Lean:** a resolvent point from a Neumann series along the real ray around the exact
-Fourier-diagonal inverse of the diffusion part (the lower-order terms composed with it decay
-like `σ^{−1/2}` and `σ^{−1}`; `FastDynamo/Operator/HorizontalSectorBasic.lean`,
-`FastDynamo/Operator/FixedSectorLowerOrderDecay.lean`); index zero at
-every `z` from the compact-base-point factorisation `z − A = [1 + (z−z₀)(z₀−A)⁻¹](z₀−A)` on the
-ambient `L²` (`FastDynamo/Operator/CompactBaseFredholm.lean`).  Neither coercivity nor
-`div⊥ w⊥ = 0` is used. \
-**Effect:** **different route**, giving C5.1.
+No deviation other than the axial wave number `N = 2πk_*` in Lemma 5.2 (A9).
 
 ### §6 — The background resolvent
 
@@ -1136,74 +1097,19 @@ object agreeing with the first on `𝒢_τ`).
 **Lean:** the record `BackgroundParameters` (`FastDynamo/Global/TorusBackgroundParameters.lean`)
 requires `τ ≥ backgroundTauThreshold = max(2M²/g_*, 2(C₀+1)/c_q²)` (which gives both halves of
 `eq:axial-separation-choice`) and `C₁δ₊ℓ₀ ≤ g_*/4` with `C₁ = backgroundDiffusionConstant = 18
-L_ϑ²`, `L_ϑ = axialPlateauLipschitzConstant` a Lipschitz constant of `ϑ`; `C₀` is an explicit
-formula (`FastDynamo/Global/TorusBackgroundWeightedEnergy.lean`); the resolvent constant is
+L_ϑ²`, `L_ϑ = axialPlateauLipschitzConstant` a Lipschitz constant of `ϑ`; `C₀ =
+backgroundCoercivityConstant` is an explicit formula; the constant of
+`eq:background-multiplier-bounds` is `3√2 L_ϑ`; the lower bound `eq:background-coercivity`
+(`re_inner_weightedTransverseState_horizontalInductionPencil_ge`,
+`FastDynamo/Global/TorusBackgroundWeightedEnergy.lean`) keeps the non-negative term
+`ε(2πK_n)²‖h‖²` of `I₂`; the resolvent constant is
 `backgroundResolventConstant g = √2/g + 2/√g` at `g = g_*/2`; `M` is any upper bound for `|Im ζ|` on
 `𝒢`. \
 **Effect:** **choice** (explicit thresholds) and **stronger** (explicit constants).
 
-**C6.3. Corollary 6.2: the gradient bound per coordinate.**  (`cor:scaled-local-resolvents`,
-`eq:local-gradient`) \
-**Lean:** `sqrt_epsilon_mul_norm_deriv_scaledLocalResolventInv_le`
-(`FastDynamo/Global/WholePlaneScaledLocalResolvent.lean`) bounds `√ε‖∂_jR_n(z)f‖` for
-`j = 0,1`, which gives the displayed bound with a factor `√2`; the underlying seed bound is
-`L² → H²` (C2.8). \
-**Effect:** **different form**, equivalent up to the constant.
-
-#### Arguments
-
-**C6.4. The multiplier-gradient defect.**  (proof of `prop:background-resolvent`, estimate of
-`I₁` in `eq:background-testing`) \
-**Paper:** majorises the defect by `∫|∇⊥β_n||h||∇⊥h|` (pointwise Cauchy–Schwarz in the index
-`j`) and absorbs it by Young. \
-**Lean:** majorises the exact defect `Σ_j Im⟨(∂_jβ)h, ∂_jh⟩` by `Σ_j ‖(∂_jβ)h‖₂‖∂_jh‖₂`
-(Cauchy–Schwarz in `L²`, one `j` at a time; `transverseWeightedGradientDefect`,
-`re_inner_weightedTransverseState_neg_laplacian_ge`,
-`FastDynamo/Analysis/TransverseWeightedDiffusion.lean`) and absorbs it by the same Young step;
-`‖∇β‖²_∞` becomes `TransverseScalarW1Inf.gradSupNormSq β = Σ_j‖∂_jβ‖²_∞`. \
-**Effect:** **different route**; the two majorants are incomparable, the resulting bound for
-`I₁` has the paper's form.
-
-**C6.5. Bookkeeping of the four-term identity.**  (`eq:background-testing`,
-`eq:background-coercivity`) \
-**Paper:** `I₁` diffusion, `I₂` zeroth order, `I₃` weighted transport, `I₄` stretching and
-local axial multiplier; `eq:background-coercivity` drops `ε(2πK_n)²‖h‖²`. \
-**Lean:** splits the pairing into the five terms of `horizontalInductionPencil_apply_eq`
-(`FastDynamo/Global/TorusBackgroundWeightedEnergy.lean`); the zeroth-order and local axial terms
-are estimated together, with the phase bound `eq:background-phase-positive` merged with the
-local axial bound of `eq:background-local-coefficients`; the stretching is bounded with the
-factor `2` (`|(1+iβ)h| ≤ 2|h|`); the non-negative term `ε(2πK_n)²‖h‖²` is kept;
-`BackgroundCoercivity` asks only `τc_q²/2 ≥ C₀`. \
-**Effect:** **different route**, same estimate.
-
-**C6.6. The multiplier `β_n`.**  (`eq:background-multiplier`, `eq:background-multiplier-bounds`) \
-**Paper:** `s_n, β_n ∈ W^{1,∞}` and the bounds by the chain rule. \
-**Lean:** `β_n + 1 = Σ_m (F(r_mϑ_m) + 1)` as a disjoint-support series summable in `L^∞`, with no
-`W^{1,∞}` chain rule; explicitly `F'(s) = (3−s)/(1+s)³`, `|F'| ≤ 3` and an explicit bound for
-`√ε‖∇β_n‖` of the form `C√δ₊ d(K₀)` (`FastDynamo/Global/BackgroundMultiplierScalarAlgebra.lean`,
-`FastDynamo/Global/TorusBackgroundMultiplier.lean`). \
-**Effect:** **different route**.
-
 ### §7 — The approximate inverse and the unstable eigenvalue
 
 #### Statements
-
-**C7.1. Proposition 7.1 per cell, with explicit hypotheses.**  (`prop:global-spectral-transfer`,
-`eq:scaled-witness-support`) \
-**Paper:** `K₀` can be chosen so that for every `0 < ε ≤ ε₀` and every admissible `n`,
-`Γ_τ ⊂ ρ(A_{ε,K_n})`, `Q_{ε,n} ≠ 0`, and there is an eigenvalue inside `Γ_τ` with real part at
-least `g_*`. \
-**Lean:** `exists_growing_horizontalInduction_eigenpair_cell`
-(`FastDynamo/Global/TorusGlobalSpectralTransfer.lean`) for one cell given as `SelectedCellData`,
-with the two numerical smallness conditions as explicit hypotheses and the support fit in the
-non-strict form `L_*ℓ_n ≤ R_n/5`; the hypotheses are discharged at the witnesses in
-`FastDynamo/Global/GlobalSpectralTransferConcrete.lean`
-(`exists_growing_reducedInduction_eigenpair_matchingCell`) and at every admissible cell in
-`FastDynamo/Global/GlobalSpectralTransferAllCells.lean`.  The conclusion is an eigenpair; the
-every-cell clause `MainEveryAdmissibleCellClauses` keeps only the eigenvalue with `Re λ ≥ g_*`
-(lifted to three components). \
-**Effect:** **different form**; the resolvent inclusion and `Q ≠ 0` are separate lemmas (C7.2,
-C7.3).
 
 **C7.2. Explicit constants in Lemmas 7.2 and 7.3.**  (`lem:parametrix-error`,
 `lem:global-contour-resolvent`, `eq:explicit-error`, `eq:error-small`) \
@@ -1231,30 +1137,20 @@ norm (`norm_rieszProjection_sub_contourOperator_le_cell`) with the explicit majo
 
 **C7.4. The selected summand of `𝓡_app`.**  (`eq:Rapp`, proof of `lem:parametrix-error`) \
 **Paper:** extends `φ_nf` by zero, applies the resolvent on `ℝ²` for the selected cell, multiplies
-by `ψ_n` and restricts to the torus. \
-**Lean:** both summands are instances of one localised-summand algebra
-(`FastDynamo/Global/TorusTwoSummandParametrix.lean`) with the partition hypothesis
-`χ_n(1−φ_n) + ψ_nφ_n = id`; the selected output is transported as `ψ̃_n·(R_n(z)φ_n·)` with an
-auxiliary cut-off `ψ̃_n ≡ 1` on `supp ψ_n` (`FastDynamo/Global/TorusChartC2AuxiliaryCutoff.lean`,
-`FastDynamo/Global/TorusSelectedCellChartAgreement.lean`).  The commutator formula is proved with the transport
-term `−(u⊥·∇χ)h` and specialised to the paper's case `u⊥·∇χ = 0`
-(`FastDynamo/Global/HorizontalCutoffCommutator.lean`). \
-**Effect:** **different route**.
+by `ψ_n` and restricts to the torus.  The error contains `[A_{ε,K_n}, ψ_n]R_n(z)φ_n`, an operator
+on `T²` applied to a field on `ℝ²`. \
+**Lean:** the same approximate inverse (`TwoSummandParametrixData.approximateInverse`,
+`FastDynamo/Global/TorusTwoSummandParametrix.lean`) and the same two commutators.  In the second
+one the field `R_n(z)φ_nf` is read on the torus as `ψ̃_n·R_n(z)φ_nf`, with an auxiliary cut-off
+`ψ̃_n ≡ 1` on `supp ψ_n` (`FastDynamo/Global/TorusChartC2AuxiliaryCutoff.lean`,
+`FastDynamo/Global/TorusSelectedCellChartAgreement.lean`); the commutator does not depend on the
+choice of `ψ̃_n`.  The commutator formula is proved with the transport term `−(u⊥·∇χ)h` and
+specialised to the paper's case `u⊥·∇χ = 0` (`FastDynamo/Global/HorizontalCutoffCommutator.lean`). \
+**Effect:** **choice** (of `ψ̃_n`); the paper's argument.
 
 ### §8 — Recovery of the magnetic field
 
 #### Statements
-
-**C8.1. Lemma 8.1 in sector form.**  (`lem:axial-recovery`) \
-**Paper:** concludes on `T³`: `0 ≠ V ∈ H²(T³;ℂ³) ∩ L²_σ`, `L_{ε,u}V = λV`. \
-**Lean:** `exists_reducedInductionEigenpair_of_horizontalEigenpair`
-(`FastDynamo/Finish/AxialRecovery.lean`) concludes that `b = (h, b₃)` is an eigenvector of
-`reducedInductionOperator u ε K` with `fixedSectorDivergence K b = 0` and `productDivergenceFromH2
-(axialLiftH2 K b) = 0`; the curl-form identity on the product torus is derived downstream
-(`productInductionEigenpair_to_physical`, `FastDynamo/Operator/Compatibility.lean`;
-`realStrongModeCertificate_of_reducedEigenpair`, `FastDynamo/Finish/RealSolution.lean`), in `H⁻²`
-(A6). \
-**Effect:** **different form**.
 
 **C8.2. Corollary 8.3 at the witnesses, with explicit constants.**  (`cor:magnetic-scale`) \
 **Paper:** for the eigenmode `V^ε` of Theorem 1.2 there are `c, C > 0` independent of `ε`
@@ -1290,19 +1186,6 @@ the clause "its solution" of B6(c) is not part of it. \
 **Effect:** **different form**, **stronger** (explicit constants).
 
 #### Arguments
-
-**C8.3. Route of Lemma 8.1: the scalar equation for `b₃`.**  (proof of `lem:axial-recovery`) \
-**Paper:** `V ∈ H¹` is divergence-free by construction; `F = λV − εΔV − curl(u×V) ∈ H⁻¹`;
-`curl(u×V) = (V·∇)u − (u·∇)V`, `F⊥ = 0`, `Div F = 0 = ∂_{x₃}F₃ = 2πiKF₃` in distributions,
-so `F = 0`; elliptic regularity gives `V ∈ H²`. \
-**Lean:** takes the sector divergence of `A_{ε,K}h = λh` through the transport–stretching
-divergence identity `Div[−(w·∇)F + (F·∇)w] = −w·∇ Div F`, obtaining the scalar equation
-`(λ − S)b₃ = (h·∇⊥)u₃` with right-hand side in `L²`; `b₃ ∈ H²` follows from the Fourier multiplier
-bound `ε(1+4π²|n|²) ≤ ε(4π²|n|² + (2πK)²)` for `K ≠ 0`
-(`FastDynamo/Finish/AxialRecoveryDivergence.lean`, `FastDynamo/Finish/AxialRecoveryRegularity.lean`).  No `H⁻¹`
-object and no elliptic-regularity theorem is used; the curl form of A6 lives in `H⁻²` against
-`H²`, one derivative below the paper's `H⁻¹`–`H¹` pairing. \
-**Effect:** **different route**.
 
 **C8.4. The real solution and its identification.**  (proof of `thm:main`) \
 **Paper:** writes `B^ε(t) = e^{α_εt}Re(e^{iω_εt}V^ε)` as "its solution", since the coefficients

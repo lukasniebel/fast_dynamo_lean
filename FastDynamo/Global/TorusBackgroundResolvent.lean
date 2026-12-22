@@ -2,8 +2,6 @@ module
 
 public import FastDynamo.Global.TorusBackgroundParameters
 public import FastDynamo.Operator.HorizontalSectorBasic
-public import FastDynamo.Operator.CompactBaseInjectiveResolvent
-public import FastDynamo.Operator.PointwiseResolvent
 
 /-!
 # The uniform background resolvent
@@ -19,18 +17,11 @@ and of the final enlargement of `K_0` (`eq:bg-resolvent`).
 
 ## Route
 
-**This is the paper's own route** (the end of the proof of `prop:background-resolvent`): the
-paper uses the coercivity only for *injectivity* of the pencil and takes surjectivity from
-`lem:torus-sector-basic`, where the pencil is Fredholm of index zero, so that injective implies
-boundedly invertible with a domain-valued inverse.  The chain is:
-
-* `BackgroundCoercivity.pencil_injective` — the kernel of `z - A^bg` is trivial on `cG_tau`;
-* `exists_positiveReal_compactStateResolvent_horizontalInductionOperator` — one base point with
-  a compact state resolvent, from `lem:torus-sector-basic`;
-* `DomainOperator.hasResolventAt_of_compactStateResolvent_of_pencil_injective` — injective plus
-  compact base gives a two-sided inverse at each `z`;
-* `DomainOperator.hasResolventOnOfPointwiseTwoSidedInverses` — the pointwise inverses are
-  assembled into one continuous family on `cG_tau`.
+As at the end of the proof of `prop:background-resolvent`, coercivity gives injectivity of the
+pencil (`BackgroundCoercivity.pencil_injective`), and Fredholm index zero from
+`lem:torus-sector-basic` (`pencilFredholmIndexZeroOn_horizontalInductionOperator`) turns
+injectivity into a bounded inverse `L² → H²`
+(`CompactBaseFredholm.PencilFredholmIndexZeroOn.nonempty_hasResolventOn`).
 
 No elliptic-regularity theorem is needed: the domain of the operator is `H^2` by construction
 and the Fredholm step produces a domain-valued inverse directly.
@@ -118,27 +109,17 @@ variable {p : LocalSeedParameters} {r : ScaleRatios p}
 **`cG_tau ⊆ rho(A^bg_{eps,n})`** (statement of `prop:background-resolvent`).
 
 The coercivity of `eq:background-coercivity` makes the pencil injective at every `z` of the
-translated region; `lem:torus-sector-basic` supplies a base point with compact state resolvent;
-the Fredholm alternative then yields a two-sided inverse at each such `z`, and the pointwise
-inverses are assembled into a single continuous family.
+translated region, and the pencil is Fredholm of index zero by `lem:torus-sector-basic`; hence it
+is boundedly invertible there.
 -/
 theorem exists_hasResolventOn_shiftedRegion
     (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ) {ε : ℝ}
     (heps : 0 < ε) (hlow : B.diffusivityLower * P.scaleFamily.ell n ^ 2 ≤ ε)
     (hupp : ε ≤ B.diffusivityUpper * P.scaleFamily.ell n ^ 2) :
-    Nonempty (HasResolventOn (B.operator ε n) B.shiftedRegion) := by
-  obtain ⟨t, h₀, hcompact⟩ :=
-    exists_positiveReal_compactStateResolvent_horizontalInductionOperator
-      (B.velocity n) ε (B.fourierIndex n) heps
-  have hbase : ((Real.exp t : ℝ) : ℂ) ∈ ({((Real.exp t : ℝ) : ℂ)} : Set ℂ) := rfl
-  refine ⟨DomainOperator.hasResolventOnOfPointwiseTwoSidedInverses (B.operator ε n)
-    ((Real.exp t : ℝ) : ℂ) (h₀.inv _) (h₀.left_inv _ hbase) (h₀.right_inv _ hbase)
-    B.shiftedRegion ?_⟩
-  intro z hz
-  obtain ⟨hres⟩ :=
-    DomainOperator.hasResolventAt_of_compactStateResolvent_of_pencil_injective
-      (B.operator ε n) h₀ hcompact (B.pencil_injective n heps hlow hupp hz)
-  exact ⟨hres.inv z, hres.left_inv z rfl, hres.right_inv z rfl⟩
+    Nonempty (HasResolventOn (B.operator ε n) B.shiftedRegion) :=
+  (pencilFredholmIndexZeroOn_horizontalInductionOperator (B.velocity n) ε (B.fourierIndex n)
+    heps B.shiftedRegion).nonempty_hasResolventOn
+      fun _z hz ↦ B.pencil_injective n heps hlow hupp hz
 
 /-- The chosen background resolvent family `R_bg(z)` on `cG_tau`. -/
 def resolvent (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ) {ε : ℝ}

@@ -23,10 +23,11 @@ discharges the two thresholds from the chain's own field `eq:error-small`
 (`GlobalParameterChoice.scaleErrorMajorant_lt_errorTarget`) and from
 `GlobalSeedInterface.mul_errorTarget_div_lt_quarter` (`eq:global-projection-error`).
 
-The conclusion is the closing sentence of the paper's proof of `prop:global-spectral-transfer`,
-"every eigenvalue in this region has real part at least `g_*`": an eigenpair of
-`reducedInductionOperator u eps K_n` whose eigenvalue has real part at least the seed's growth
-floor `g_*`, with a divergence-free `H²` amplitude.
+`HorizontalMode.globalSpectralTransfer` is the proposition as stated in the paper:
+`Γ_τ ⊂ ρ(A_{ε,K_n})`, `Q_{ε,n} ≠ 0`, and an eigenvalue inside `Γ_τ` with real part at least `g_*`.
+`HorizontalMode.exists_growing_reducedInduction_eigenpair_matchingCell` is the composite with
+`lem:axial-recovery`: an eigenpair of `reducedInductionOperator u eps K_n` with a divergence-free
+`H²` amplitude and the same lower bound for the eigenvalue.
 -/
 
 @[expose] public section
@@ -218,7 +219,53 @@ def matchingCellShiftedContourResolvent (hbase : s.parameters.kStar ≤ Theta.ba
     (Gamma := s.contour) (matchingCellData s Theta hpos c) hpos
     (cellErrorMajorant_matchingCellData_lt_one s Theta hpos c hbase)
 
+/-- **`cor:scaled-local-resolvents` at an arbitrary matching cell**: for `z ∈ Γ_τ` the resolvent
+`cR_n(z)` of the selected whole-plane operator satisfies
+`‖cR_n(z) f‖₂ + √ε ‖∇_⊥ cR_n(z) f‖₂ ≤ (1 + √δ₊) C_* ‖f‖₂`; the constant depends only on the seed,
+not on `n`, `δ_n` or `z`. -/
+theorem norm_add_sqrt_epsilon_gradientNorm_matchingCell_le
+    (c : ScaleFamily.MatchingCell Theta.scaleFamily epsilon) {z : ℂ}
+    (hz : z ∈ (backgroundShiftedContour s.contour Theta.tau).boundary) (f : WholePlaneC2L2) :
+    ‖wholePlaneH2Embedding C2 ((s.scaledResolvent
+          (pairToWholePlane (Theta.scaleFamily.cellCenter c.index))
+          (c.exactScalingParameters Theta.tau) rfl c.delta_mem_interval).inv z f)‖ +
+        Real.sqrt epsilon * wholePlaneGradientNorm ((s.scaledResolvent
+          (pairToWholePlane (Theta.scaleFamily.cellCenter c.index))
+          (c.exactScalingParameters Theta.tau) rfl c.delta_mem_interval).inv z f) ≤
+      (1 + Real.sqrt s.toGlobalSeedInterface.parameters.deltaPlus) * s.resolventBound * ‖f‖ :=
+  norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventOnShiftedContour_le s.coefficients
+    (pairToWholePlane (Theta.scaleFamily.cellCenter c.index)) (c.exactScalingParameters Theta.tau)
+    (matchingCellSeedBound s Theta c) c.delta_pos.le c.admissible.2 hz f
+
 /-! ## The transfer -/
+
+include hpos in
+/-- **`prop:global-spectral-transfer` at the constructed velocity**, at an arbitrary matching
+cell of an arbitrary diffusivity `ε > 0`: `Γ_τ ⊂ ρ(A_{ε,K_n})`, `Q_{ε,n} ≠ 0`, and `A_{ε,K_n}`
+has an eigenvalue inside `Γ_τ`, with real part at least `g_*`. -/
+theorem globalSpectralTransfer_matchingCell (hbase : s.parameters.kStar ≤ Theta.baseIndex) :
+    ∃ h : HasResolventOn
+        (horizontalInductionOperator Theta.velocity epsilon (Theta.fourierIndex c))
+        (backgroundShiftedContour s.contour Theta.tau).boundary,
+      h.rieszProjection ≠ 0 ∧
+        ∃ (lam : ℂ) (hfun : TransverseC2H2),
+          lam ∈ ball (backgroundShiftedContour s.contour Theta.tau).center
+              (backgroundShiftedContour s.contour Theta.tau).radius ∧
+            s.growthFloor ≤ lam.re ∧
+              (horizontalInductionOperator Theta.velocity epsilon
+                (Theta.fourierIndex c)).IsEigenpair lam hfun :=
+  TorusGlobalSpectralTransfer.globalSpectralTransfer_cell
+    (v := s.coefficients) (s := c.exactScalingParameters Theta.tau) (u := Theta.velocity)
+    (ubg := Theta.backgroundParameters.velocity c.index)
+    (p := pairToWholePlane (Theta.scaleFamily.cellCenter c.index))
+    (R := Theta.scaleFamily.bufferRadius c.index)
+    (deltaUpper := s.toGlobalSeedInterface.parameters.deltaPlus) (bound := s.resolventBound)
+    (Lstar := s.witnessSupportRadius) (Gamma := s.contour)
+    (matchingCellData s Theta hpos c) hpos
+    (cellErrorMajorant_matchingCellData_lt_one s Theta hpos c hbase)
+    s.witness s.norm_witness s.witness_ae_zero (le_of_lt (Theta.witnessSupport c.index))
+    (re_inner_projection_matchingCellData s Theta hpos c)
+    (projectionError_matchingCellData_lt_quarter s Theta hpos c hbase)
 
 include hpos in
 /-- **`prop:global-spectral-transfer` at the constructed velocity** (including the eigenvalue
@@ -258,6 +305,28 @@ end LocalSeedC2
 namespace HorizontalMode
 
 open GlobalSeedInterface
+
+/-- **`prop:global-spectral-transfer`.**  At the constructed velocity, for every `ε > 0` and every
+`n` with `ε/ℓ_n² ∈ I`: the contour `Γ_τ` lies in `ρ(A_{ε,K_n})`, the Riesz projection
+`Q_{ε,n} = (2πi)⁻¹ ∮_{Γ_τ} (z - A_{ε,K_n})⁻¹ dz` is non-zero, and `A_{ε,K_n}` has an eigenvalue
+inside `Γ_τ`, with real part at least `g_*`.  The parameter `K_0` is the one fixed in
+`mainParameterChoice`. -/
+theorem globalSpectralTransfer {epsilon : ℝ} (hpos : 0 < epsilon) (n : ℕ)
+    (hn : mainParameterChoice.scaleFamily.rescaledDiffusivity epsilon n ∈
+      globalSeedInterface.parameters.interval) :
+    ∃ h : HasResolventOn
+        (horizontalInductionOperator mainParameterChoice.velocity epsilon
+          (mainParameterChoice.scaleFamily.fourierIndex n : ℤ))
+        (backgroundShiftedContour localSeedC2.contour mainParameterChoice.tau).boundary,
+      h.rieszProjection ≠ 0 ∧
+        ∃ (lam : ℂ) (hfun : TransverseC2H2),
+          lam ∈ ball (backgroundShiftedContour localSeedC2.contour mainParameterChoice.tau).center
+              (backgroundShiftedContour localSeedC2.contour mainParameterChoice.tau).radius ∧
+            globalSeedInterface.growthFloor ≤ lam.re ∧
+              (horizontalInductionOperator mainParameterChoice.velocity epsilon
+                (mainParameterChoice.scaleFamily.fourierIndex n : ℤ)).IsEigenpair lam hfun :=
+  localSeedC2.globalSpectralTransfer_matchingCell mainParameterChoice hpos ⟨n, hn⟩
+    kStar_le_mainParameterChoice_baseIndex
 
 /-- **`prop:global-spectral-transfer` at the concrete chain and an arbitrary matching cell.**
 For every `0 < eps` and every cell of the chain's scale family matched to `eps`, the reduced

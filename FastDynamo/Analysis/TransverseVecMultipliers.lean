@@ -17,11 +17,13 @@ This module states that once, generically in the fibre map and in the index type
   with Hölder multiplication by a scalar `L∞` (resp. `L²`) factor;
 * `transverseCoordL2_scalarVectorMulTransverseVec` — a scalar `L∞` coefficient acts
   componentwise on a `ℂ^ι`-valued field, with the three-component specialisation
-  `transverseCoordL2_scalarVectorMulTransverse` that the reduced induction operator uses.
+  `transverseCoordL2_scalarVectorMulTransverse` that the reduced induction operator uses;
+* `transverseCoordL2_vectorScalarMulTransverse` — the `i`-th coordinate of a `ℂ³`-valued `L∞`
+  coefficient times a scalar `L²` field.
 
 Nothing here is specific to a step of the proof; the statements are used in
 `Operator/HorizontalSector.lean`, `Global/HorizontalCutoffCommutator.lean`,
-`Global/PeriodicSecondOrderCutoffs.lean` and `Finish/AxialRecoveryDivergence.lean`.
+`Global/PeriodicSecondOrderCutoffs.lean` and `Finish/AxialRecovery.lean`.
 -/
 
 @[expose] public section
@@ -81,6 +83,26 @@ theorem transverseCoordL2_scalarVectorMulTransverse
     transverseCoordL2 i (scalarVectorMulTransverse a f) =
       scalarMulTransverse a (transverseCoordL2 i f) :=
   transverseCoordL2_scalarVectorMulTransverseVec a f i
+
+/-- At the scalar fibre the two Hölder multiplications agree: `a • g = g • a`. -/
+theorem vectorScalarMulL2_scalar_eq
+    (a : TransverseScalarLInf) (g : TransverseScalarL2) :
+    vectorScalarMulL2 transverseMeasure a g = scalarMulTransverse a g := by
+  apply Lp.ext
+  filter_upwards [vectorScalarMulL2_coe_ae transverseMeasure a g,
+    scalarMulTransverse_coe_ae a g] with x h1 h2
+  rw [h1, h2]
+  simp [mul_comm]
+
+/-- The `i`-th coordinate of the product of a `ℂ³`-valued `L∞` coefficient with a scalar `L²`
+field is the product of the `i`-th coefficient component with that field: `(a g)_i = a_i g`. -/
+theorem transverseCoordL2_vectorScalarMulTransverse
+    (a : TransverseC3LInf) (g : TransverseScalarL2) (i : Fin 3) :
+    transverseCoordL2 i (vectorScalarMulTransverse a g) =
+      scalarMulTransverse (transverseCoordLInf i a) g := by
+  have h := compLpL_vectorScalarMulL2 (EuclideanSpace.proj (𝕜 := ℂ) i) a g
+  rw [vectorScalarMulL2_scalar_eq] at h
+  exact h
 
 end
 

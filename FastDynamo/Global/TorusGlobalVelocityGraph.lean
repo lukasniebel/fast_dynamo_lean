@@ -15,7 +15,8 @@ derivative, hence Lipschitz by the mean value theorem
 of `TransverseRealW1Inf` whose value is the velocity `eq:global-u` and whose derivatives are its
 classical derivatives.  It is divergence free
 (`parameterizedFullGlobalW1Inf_isTransverseDivergenceFree`) and non-zero
-(`parameterizedFullGlobalW1Inf_ne_zero`).
+(`parameterizedFullGlobalW1Inf_ne_zero`).  For `Ω = U = 0` it is the added axial velocity of
+`eq:axial-offset` (`axialGlobalW1Inf`), from which `eq:background-multiplier` forms `s_n`.
 -/
 
 @[expose] public section
@@ -232,6 +233,81 @@ theorem parameterizedFullGlobalW1Inf_ne_zero
   rw [parameterizedFullGlobalRealTorusSource_eq_axialShift_of_mem_witnessNeighborhood
     h P angularSpeed axialSpeed tau 0 hqmem] at hqzero
   exact axialAmplitude_smul_axialUnitR3_ne_zero P htau 0 hqzero
+
+/-! ## The added axial velocity -/
+
+/-- For `Ω = U = 0` the local velocity profile vanishes. -/
+theorem parameterizedSmoothedVelocity_zero_zero : parameterizedSmoothedVelocity h 0 0 = 0 := by
+  ext x i
+  fin_cases i <;> simp [parameterizedSmoothedVelocity]
+
+/-- For `Ω = U = 0` the sum of the helical cells vanishes. -/
+theorem parameterizedHelicalGlobalRealTorusSource_zero_zero (q : TransverseTorus) :
+    parameterizedHelicalGlobalRealTorusSource h P 0 0 q = 0 := by
+  have hcell : ∀ n, parameterizedHelicalCellSource h P 0 0 n = 0 := fun n ↦ by
+    funext x
+    simp [parameterizedHelicalCellSource, parameterizedSmoothedVelocity_zero_zero]
+  have hsum : parameterizedHelicalGlobalTorusSource h P 0 0 q = 0 := by
+    refine (tsum_congr fun n ↦ ?_).trans tsum_zero
+    change P.torusPeriodizedExtension n (parameterizedHelicalCellSource h P 0 0 n) q = 0
+    simp [hcell, torusPeriodizedExtension]
+  rw [parameterizedHelicalGlobalRealTorusSource, hsum]
+  ext i
+  simp [vecRe]
+
+/-- For `Ω = U = 0` the derivatives of the sum of the helical cells vanish. -/
+theorem parameterizedHelicalGlobalRealTorusFirstDerivative_zero_zero (j : Fin 2)
+    (q : TransverseTorus) :
+    parameterizedHelicalGlobalRealTorusFirstDerivative h P 0 0 j q = 0 := by
+  have hcell : ∀ n, parameterizedHelicalCellSourceDeriv h P 0 0 n j = 0 := fun n ↦ by
+    funext x
+    simp [parameterizedHelicalCellSourceDeriv, parameterizedSmoothedVelocity_zero_zero]
+  have hsum : parameterizedHelicalGlobalTorusFirstDerivative h P 0 0 j q = 0 := by
+    refine (tsum_congr fun n ↦ ?_).trans tsum_zero
+    change P.torusPeriodizedExtension n (parameterizedHelicalCellSourceDeriv h P 0 0 n j) q = 0
+    simp [hcell, torusPeriodizedExtension]
+  rw [parameterizedHelicalGlobalRealTorusFirstDerivative, hsum]
+  ext i
+  simp [vecRe]
+
+variable {h tau}
+
+/-- **The added axial velocity of `eq:axial-offset` as an element of `W^{1,∞}`**: it is the global
+velocity for `Ω = U = 0`. -/
+def axialGlobalW1Inf : TransverseRealW1Inf :=
+  parameterizedFullGlobalW1Inf h P 0 0 tau htau
+
+/-- The coordinates of the added axial velocity are represented a.e. by those of the pointwise
+sum over the cells. -/
+theorem axialGlobalW1Inf_valueCoord_coe_ae (i : Fin 3) :
+    (transverseW1InfComplexValueCoordLInf i (axialGlobalW1Inf P htau) : TransverseTorus → ℂ)
+      =ᵐ[transverseMeasure] fun q ↦ ((P.axialOffsetGlobalTorus tau q i : ℝ) : ℂ) := by
+  filter_upwards [(EuclideanSpace.proj (𝕜 := ℂ) i).coeFn_compLpL
+      (transverseW1InfComplexValueLInf (axialGlobalW1Inf P htau)),
+    transverseW1InfComplexValueLInf_coe_ae (axialGlobalW1Inf P htau),
+    transverseW1InfValue_parameterizedFullGlobalW1Inf_coe_ae h P 0 0 tau htau]
+      with q hcoord hcomplex hvalue
+  refine hcoord.trans ?_
+  rw [hcomplex, axialGlobalW1Inf, hvalue, parameterizedHelicalGlobalRealTorusSource_zero_zero,
+    zero_add]
+  exact complexifyR3_apply _ i
+
+/-- The coordinates of the derivatives of the added axial velocity are represented a.e. by those
+of the pointwise sum over the cells. -/
+theorem axialGlobalW1Inf_derivCoord_coe_ae (j : Fin 2) (i : Fin 3) :
+    (transverseW1InfComplexDerivCoordLInf j i (axialGlobalW1Inf P htau) :
+        TransverseTorus → ℂ)
+      =ᵐ[transverseMeasure]
+        fun q ↦ ((P.axialOffsetGlobalTorusDerivative tau j q i : ℝ) : ℂ) := by
+  filter_upwards [(EuclideanSpace.proj (𝕜 := ℂ) i).coeFn_compLpL
+      (transverseW1InfComplexDerivLInf j (axialGlobalW1Inf P htau)),
+    transverseW1InfComplexDerivLInf_coe_ae j (axialGlobalW1Inf P htau),
+    transverseW1InfDeriv_parameterizedFullGlobalW1Inf_coe_ae h P 0 0 tau htau j]
+      with q hcoord hcomplex hderiv
+  refine hcoord.trans ?_
+  rw [hcomplex, axialGlobalW1Inf, hderiv,
+    parameterizedHelicalGlobalRealTorusFirstDerivative_zero_zero, zero_add]
+  exact complexifyR3_apply _ i
 
 end FullVelocityConcrete
 

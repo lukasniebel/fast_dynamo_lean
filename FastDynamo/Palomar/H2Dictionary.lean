@@ -2,6 +2,7 @@ module
 
 public import FastDynamo.Palomar.FourierDictionary
 public import FastDynamo.Analysis.ProductH2DenseEmbedding
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # The `H²` dictionary of the Challenge statement

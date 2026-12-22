@@ -13,7 +13,8 @@ For a partially defined linear map `T : X →ₗ.[ℂ] X` on a complex normed sp
 resolvent set and the spectrum are defined from this notion, following the definition of the
 spectrum of an unbounded operator used in the paper (Appendix A).  A `DomainOperator` is read as a
 partially defined map with domain the range of its embedding, and a `HasResolventOn` yields
-resolvents in this sense.  If one resolvent is compact, every resolvent is compact and every point
+resolvents in this sense.  `LinearPMap.conj` is the conjugate `U⁻¹TU` of a partially defined
+operator by an isomorphism `U` of `X`, with domain `U⁻¹D(T)`.  If one resolvent is compact, every resolvent is compact and every point
 of the spectrum is an eigenvalue.
 -/
 
@@ -41,6 +42,23 @@ def resolventSet (T : X →ₗ.[ℂ] X) : Set ℂ := {z | ∃ R : X →L[ℂ] X,
 
 /-- The spectrum of a partially defined operator: the complement of its resolvent set. -/
 def spectrum (T : X →ₗ.[ℂ] X) : Set ℂ := (resolventSet T)ᶜ
+
+/-- The conjugate `U⁻¹TU` of a partially defined operator by an isomorphism `U` of `X`; its domain
+is `{x | U x ∈ D(T)}`. -/
+def conj (U : X ≃L[ℂ] X) (T : X →ₗ.[ℂ] X) : X →ₗ.[ℂ] X where
+  domain := T.domain.comap (U : X →ₗ[ℂ] X)
+  toFun := (U.symm : X →ₗ[ℂ] X) ∘ₗ T.toFun ∘ₗ
+    (U : X →ₗ[ℂ] X).restrict (p := T.domain.comap (U : X →ₗ[ℂ] X)) (q := T.domain) fun _ hx ↦ hx
+
+/-- The domain of `U⁻¹TU` consists of the `x` with `U x ∈ D(T)`. -/
+theorem mem_conj_domain_iff (U : X ≃L[ℂ] X) (T : X →ₗ.[ℂ] X) (x : X) :
+    x ∈ (conj U T).domain ↔ U x ∈ T.domain :=
+  Iff.rfl
+
+/-- `(U⁻¹TU) x = U⁻¹ (T (U x))`. -/
+theorem conj_apply (U : X ≃L[ℂ] X) (T : X →ₗ.[ℂ] X) (x : (conj U T).domain) :
+    conj U T x = U.symm (T ⟨U x, (mem_conj_domain_iff U T x).1 x.2⟩) :=
+  rfl
 
 end LinearPMap
 
@@ -77,6 +95,27 @@ theorem toLinearPMap_apply_embedding (A : DomainOperator X D) (d : D) :
     A.toLinearPMap ⟨A.embedding d, LinearMap.mem_range_self (A.embedding : D →ₗ[ℂ] X) d⟩ =
       A.op d :=
   toLinearPMap_apply_of_embedding_eq A _ rfl
+
+/-- Two domain operators `A` on `D` and `B` on `E` that correspond to each other under an
+isomorphism `U` of `X` and an isomorphism `V : E → D` of the domains satisfy `U⁻¹AU = B`, as an
+equality of partially defined operators. -/
+theorem conj_toLinearPMap_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (A : DomainOperator X D) (B : DomainOperator X E) (U : X ≃L[ℂ] X) (V : E ≃L[ℂ] D)
+    (hembedding : ∀ e, A.embedding (V e) = U (B.embedding e))
+    (hop : ∀ e, A.op (V e) = U (B.op e)) :
+    LinearPMap.conj U A.toLinearPMap = B.toLinearPMap := by
+  refine LinearPMap.ext (Submodule.ext fun x ↦ ?_) fun x hx hx' ↦ ?_
+  · rw [LinearPMap.mem_conj_domain_iff, mem_toLinearPMap_domain_iff, mem_toLinearPMap_domain_iff]
+    constructor
+    · rintro ⟨d, hd⟩
+      refine ⟨V.symm d, U.injective ?_⟩
+      rw [← hembedding, V.apply_symm_apply, hd]
+    · rintro ⟨e, rfl⟩
+      exact ⟨V e, hembedding e⟩
+  · obtain ⟨e, rfl⟩ := (mem_toLinearPMap_domain_iff B x).1 hx'
+    refine (congrArg U.symm (toLinearPMap_apply_of_embedding_eq A
+      ((LinearPMap.mem_conj_domain_iff U _ _).1 hx) (hembedding e))).trans ?_
+    rw [toLinearPMap_apply_of_embedding_eq B _ rfl, hop, U.symm_apply_apply]
 
 /-- A resolvent of a domain operator in the sense of `HasResolventOn`, composed with the
 embedding, is a resolvent of the associated partially defined map. -/

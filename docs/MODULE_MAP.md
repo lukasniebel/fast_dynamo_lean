@@ -319,8 +319,9 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Operator/FixedSector.lean` | the reduced operator `A^{(3)}_{ε,K}` on one axial Fourier sector |
 | `Operator/HorizontalProjection.lean` | the pointwise projection `ℂ³ → ℂ²` and its isometric right inverse |
 | `Operator/HorizontalSector.lean` | `horizontalInductionOperator u ε K` = `eq:torus-sector`; the intertwining `π⊥ ∘ A₃ = A₂ ∘ π⊥` |
-| `Operator/HorizontalSectorBasic.lean` | `lem:torus-sector-basic` for an arbitrary `u ∈ W^{1,∞}(T²;ℝ³)`, with no `div⊥ u⊥ = 0` hypothesis; resolvent point by a Neumann series, index zero from a compact base point |
-| `Reduction/ExactScalingC2.lean` | `lem:exact-renormalization`: `U_n⁻¹ A^{(n)} U_n = 𝓛_{δ_n} − iτ` (`eq:scaling`) |
+| `Operator/HorizontalSectorBasic.lean` | `lem:torus-sector-basic`: `z − A_{ε,K}[w]` is a compact perturbation of `id − εΔ⊥`, hence Fredholm of index zero; coercivity gives a resolvent point |
+| `Operator/HorizontalSectorCoercivity.lean` | the coercivity estimate of the proof of `lem:torus-sector-basic`, under `div⊥ w⊥ = 0` |
+| `Reduction/ExactScalingC2.lean` | `lem:exact-renormalization`: `U_n⁻¹ A^{(n)} U_n = 𝓛_{δ_n} − iτ` (`eq:scaling`) as an equality of operators with domain `H²` |
 | `Reduction/ExactScalingParameters.lean` | the scaling record `WholePlaneExactScalingParameters`, the rescaled velocity coefficients and the scaling arithmetic |
 
 ## §6 — the background resolvent (`prop:background-resolvent`)
@@ -328,12 +329,13 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | module | content |
 |---|---|
 | `Global/BackgroundMultiplierScalarAlgebra.lean` | `F(s) = (s−1)/(1+s)²`, `\|F\| ≤ 1`, `\|sF(s)\| ≤ 1`, `\|F'\| ≤ 3`, the phase inequality `eq:background-phase-positive`, `c_q`, `τ₀` |
-| `Analysis/TransverseWeightedDiffusion.lean` | the weighted diffusion integration by parts and the defect majorant |
-| `Analysis/TransverseWeightedLeibniz.lean` | the weighted test field `(1 + iβ)h`, the remaining terms of `eq:background-testing`, the Young absorption |
+| `Analysis/TransverseChainRule.lean` | the chain rule `∂_j F(s) = F'(s) ∂_j s` in `W^{1,∞}(T²)` |
+| `Analysis/TransverseWeightedDiffusion.lean` | the weighted diffusion integration by parts, the defect `∫|∇β||h||∇h|` and its Young absorption (`I₁` of `eq:background-testing`) |
+| `Analysis/TransverseWeightedLeibniz.lean` | the weighted test field `(1 + iβ)h` against the zeroth-order and axial-multiplier terms |
 | `Global/TorusBackgroundVelocity.lean` | `u^bg_n = u − u^loc_n` of `eq:background-velocity` and `A^bg_{ε,n}` of `eq:background-operator` |
-| `Global/TorusBackgroundMultiplierCell.lean`, `Global/TorusBackgroundMultiplier.lean` | `s_n`, `β_n = F(s_n)` of `eq:background-multiplier` as a placed disjoint-support series, `eq:background-multiplier-bounds` |
-| `Global/TorusBackgroundWeightedEnergy.lean` | `eq:background-coercivity` |
-| `Global/TorusBackgroundParameters.lean` | `τ`, `Γ_τ = backgroundShiftedContour`, `BackgroundParameters`, the phase and transport bounds |
+| `Global/TorusBackgroundMultiplier.lean` | `s_n`, `β_n = F(s_n)` of `eq:background-multiplier`, `eq:background-multiplier-bounds` |
+| `Global/TorusBackgroundWeightedEnergy.lean` | `eq:background-testing` with its four terms, `eq:background-coercivity` |
+| `Global/TorusBackgroundParameters.lean` | `τ`, `Γ_τ = backgroundShiftedContour`, `BackgroundParameters`, `eq:background-phase-positive` and `eq:background-local-coefficients` |
 | `Global/TorusBackgroundResolvent.lean` | `𝒢_τ ⊂ ρ(A^bg)`: coercivity for injectivity, `lem:torus-sector-basic` for index zero, hence surjectivity, as in the paper; `eq:bg-resolvent` with `C = √2/g + 2/√g` at `g = g_*/2` |
 | `Global/TorusBackgroundResolventHolomorphic.lean` | a clause that `prop:background-resolvent` does not state: the background resolvent is holomorphic on a neighbourhood of `𝒢_τ`, namely the intrinsic resolvent set (`BackgroundParameters.exists_isOpen_hasResolventOn_analyticOnNhd`) |
 | `Global/WholePlaneScaledLocalResolvent.lean` | `cor:scaled-local-resolvents` |
@@ -378,7 +380,7 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Global/LocalizedSummandAlgebra.lean` | the localised summands of a parametrix, their commutators with the operator and their errors (`CompatibleCutoff`, `localSummand`, `localError`) |
 | `Global/ParametrixNeumannCorrection.lean` | the right error of a parametrix, its Neumann correction, a resolvent from a right parametrix and Fredholm index zero (`hasResolventOnOfRightParametrixIndexZero`), and the contour operator |
 | `Global/CorrectedRieszProjectionSpectralCalculus.lean`, `Global/CorrectedRieszProjectionEigenmode.lean` | an eigenpair in a disc from a non-zero Riesz projection with finite-dimensional invariant range |
-| `Global/MatchingCellScalingParameters.lean` | the scaling parameters `exactScalingParameters` of the matching cell |
+| `Global/MatchingCellScalingParameters.lean` | the scaling parameters `exactScalingParameters` of the matching cell; `lem:exact-renormalization` at that cell |
 | `Global/TorusChartMultiplierDescent.lean` | multiplication operators and the diffusion term through the chart of a cell |
 | `Global/WholePlaneCutoffCommutator.lean` | the whole-plane local action against a cut-off (`wholePlaneLocalAction_cutoffCommutator_apply`) |
 | `Global/WholePlaneAESupport.lean` | `IsAEL2SupportedIn`: almost-everywhere support of `L²` fields |
@@ -387,10 +389,13 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 
 | module | content |
 |---|---|
-| `Finish/AxialRecoveryDivergence.lean`, `Finish/AxialRecoveryRegularity.lean`, `Finish/AxialRecovery.lean` | `lem:axial-recovery`: `b₃ = −div⊥h/(2πiK)`, the `H²` upgrade, `Div V = 0` by construction — a scalar route; the paper forms `F = λV − εΔV − curl(u×V) ∈ H⁻¹`, one derivative below the `H⁻²` realisation of the curl form in Lean |
+| `Finish/AxialRecoveredField.lean` | the field of `lem:axial-recovery`: `b₃ = −div⊥h/(2πiK)`, `b = (h, b₃)`, `V = e^{2πiKx₃}b ∈ H¹`, and `Div V = 0` |
+| `Finish/AxialRecovery.lean` | `lem:axial-recovery`: `F = λV − εΔV − curl(u×V) ∈ H⁻¹`, `F⊥ = 0`, `Div F = 0`, hence `F = 0`; `V ∈ H²` by elliptic regularity |
+| `Operator/CurlFormHMinus1.lean` | the Fourier model of `H⁻¹(T³;ℂ³)`: Laplacian and curl into it, its divergence, elliptic regularity, comparison with the `H⁻²` model |
+| `Analysis/ProductVectorH1.lean` | `H¹(T³;ℂ³)` in the Fourier model, its three partial derivatives, its divergence and the inclusion of `H²` |
 | `Operator/Product.lean` | the auxiliary all-frequency operator on the product torus |
 | `Operator/Compatibility.lean` | the curl-form operator `L_{ε,u}` into `H⁻²` and its agreement with the auxiliary one on divergence-free fields |
-| `Analysis/InductionDivergence.lean` | `Div[−(u·∇)B + (B·∇)u] = −u·∇ Div B` (for the solenoidality lemma) |
+| `Analysis/InductionDivergence.lean` | `curl(u×V) = (V·∇)u − (u·∇)V + u Div V` for `V ∈ H¹`; the divergence of the auxiliary action (for the solenoidality lemma) |
 | `Fourier/AxialL2.lean` | `lem:real-axial-mode` |
 | `Finish/RealSolution.lean`, `Operator/Evolution.lean`, `Analysis/Realification.lean`, `Operator/RealCompatibility.lean` | `RealStrongModeCertificate`: the real datum, the norm law `eq:main-thm-growth`, the strong solution |
 | `Finish/GrowingModeEvolution.lean` | the norm of an eigentrajectory (`norm_embedding_eigenTrajectory`) |
@@ -413,7 +418,7 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | `Operator/StrongHolomorphy.lean` | strong holomorphy plus local boundedness gives holomorphy in operator norm (`differentiableOn_of_forall_apply`) |
 | `Dynamics/AnalyticSemigroup.lean` | `IsAnalyticSemigroup S δ` (holomorphic extension to the sector `Σ_δ`) |
 | `Dynamics/AnalyticSemigroupGenerator.lean` | `S(t)` maps into `D(G)` with `G S(t)` bounded; with a compact resolvent, `S(t)` is compact for `t > 0` (`IsAnalyticSemigroup.isCompactOperator`) |
-| `Operator/UnboundedResolvent.lean` | resolvent set and spectrum of a partially defined operator, the notion of the paper's Appendix A; with one compact resolvent every point of the spectrum is an eigenvalue |
+| `Operator/UnboundedResolvent.lean` | resolvent set and spectrum of a partially defined operator, the notion of the paper's Appendix A; with one compact resolvent every point of the spectrum is an eigenvalue; the conjugate `U⁻¹TU` with its domain |
 | `Dynamics/SemigroupSpectralMapping.lean` | for an analytic semigroup with compact resolvent: `σ(S(t)) \ {0} = exp(t σ(G))` (`IsAnalyticSemigroup.spectrum_diff_zero`) and `growthBound = sup Re σ(G)`, attained at an eigenvalue (`IsAnalyticSemigroup.growthBound_eq_iSup`) |
 | `Dynamics/SemigroupSpectrumHalfPlane.lean` | Engel–Nagel V.3.2 for an analytic semigroup with compact resolvent: finitely many points of `σ(G)` in `{Re z ≥ a}` (`IsAnalyticSemigroup.finite_spectrum_re_ge`), hence a point with the largest real part (`IsAnalyticSemigroup.exists_mem_spectrum_isMax_re`) |
 | `Dynamics/HilleYosida/OperatorExp.lean` | exponentials of bounded operators |
@@ -559,17 +564,17 @@ Operator theory, `Operator/` and `Analysis/`:
 | `Operator/RieszSpectralMomentCalculus.lean` | the Riesz projection commutes with its first spectral moment |
 | `Operator/RieszEigenvalueLocalization.lean` | eigenvalue localisation by a Riesz contour |
 | `Operator/CompactOperatorSum.lean` | finite sums of compact operators |
+| `Operator/DiagonalCompact.lean` | diagonal operators on `ℓ²` with a multiplier tending to zero are compact |
 | `Operator/CompactAdjoint.lean` | Schauder's theorem on a Hilbert space |
 | `Operator/CompactAtkinson.lean`, `Operator/CompactAtkinsonIndexZero.lean` | compact perturbations of the identity; index zero |
-| `Operator/CompactBaseFredholm.lean` | the compact-base Fredholm and index-zero bridge |
-| `Operator/CompactBaseInjectiveResolvent.lean` | resolvents from a compact base resolvent and injectivity |
+| `Operator/CompactBaseFredholm.lean` | isomorphism minus compact is Fredholm of index zero; injectivity at index zero gives the resolvent |
 | `Operator/AnalyticFredholm.lean`, `Operator/AnalyticFredholmContinuation.lean` | analytic Fredholm theory and its continuation |
 | `Operator/FredholmIsolation.lean` | Fredholm and finite-rank spectral bridges |
 | `Operator/DomainPencilFredholm.lean` | Fredholm bridges for bundled-domain pencils |
 | `Operator/DomainOperatorClosedRangeAdjoint.lean` | closed range and adjoint criteria |
 | `Operator/AdjointRealizationFromResolvent.lean` | maximal adjoint realisations from one resolvent pair |
 | `Operator/FiniteDimensionalDeterminant.lean` | determinants on finite-dimensional ranges and the finite-dimensional invertibility criterion for scalar reductions |
-| `Operator/FixedSectorBasic.lean` | closed graph and compact resolvent in a fixed sector |
+| `Operator/FixedSectorBasic.lean` | closed graph and compact resolvent in a fixed sector; `H²(T²) ↪ H¹(T²)` is compact |
 | `Operator/FixedSectorDiffusionInverse.lean` | the positive-real fixed-sector diffusion inverse |
 | `Operator/FixedSectorLowerOrderDecay.lean` | Fourier decay of the lower-order terms |
 | `Operator/FixedSectorResolvent.lean` | a Neumann construction of a fixed-sector resolvent |

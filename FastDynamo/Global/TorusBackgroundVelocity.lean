@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Global.TorusGlobalVelocityGraph
+public import FastDynamo.Global.TorusBackgroundMultiplier
 public import FastDynamo.Global.TorusBackgroundWeightedEnergy
 
 /-!
@@ -595,6 +595,38 @@ theorem transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_coe_ae
     h P angularSpeed axialSpeed tau htau n 2] with q hq
   rw [hq, selectedBackgroundTorusSource]
   simp [complexifyR3_apply]
+
+/-- The local axial velocity `Σ_{m≠n}(u_m^loc)_3` of `eq:background-testing`: the axial component
+of the background velocity without the added axial velocity (`τ = 0`). -/
+def backgroundLocalAxial (n : ℕ) : TransverseScalarLInf :=
+  transverseW1InfComplexValueCoordLInf 2
+    (selectedBackgroundVelocity h P angularSpeed axialSpeed 0 le_rfl n)
+
+/-- The local axial velocity is represented a.e. by the axial component of the nonselected
+helical cells. -/
+theorem backgroundLocalAxial_coe_ae (n : ℕ) :
+    (backgroundLocalAxial h P angularSpeed axialSpeed n : TransverseTorus → ℂ)
+      =ᵐ[transverseMeasure]
+        fun q ↦ selectedBackgroundHelicalSource h P angularSpeed axialSpeed n q 2 := by
+  filter_upwards [transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_coe_ae
+    h P angularSpeed axialSpeed 0 le_rfl n] with q hq
+  rw [backgroundLocalAxial, hq, P.axialOffsetGlobalTorus_apply_two]
+  simp [ScaleFamily.axialAmplitude]
+
+/-- `(u^bg_n)_3 = (u^ax)_3 + Σ_{m≠n}(u_m^loc)_3`. -/
+theorem transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_eq (n : ℕ) :
+    transverseW1InfComplexValueCoordLInf 2
+        (selectedBackgroundVelocity h P angularSpeed axialSpeed tau htau n) =
+      backgroundLocalAxial h P angularSpeed axialSpeed n +
+        transverseW1InfComplexValueCoordLInf 2 (axialGlobalW1Inf P htau) := by
+  apply Lp.ext
+  filter_upwards [transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_coe_ae
+      h P angularSpeed axialSpeed tau htau n,
+    Lp.coeFn_add (backgroundLocalAxial h P angularSpeed axialSpeed n)
+      (transverseW1InfComplexValueCoordLInf 2 (axialGlobalW1Inf P htau)),
+    backgroundLocalAxial_coe_ae h P angularSpeed axialSpeed n,
+    axialGlobalW1Inf_valueCoord_coe_ae P htau 2] with q hq hadd hlocal haxial
+  rw [hq, hadd, Pi.add_apply, hlocal, haxial]
 
 end Velocity
 

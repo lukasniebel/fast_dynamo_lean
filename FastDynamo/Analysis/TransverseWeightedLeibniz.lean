@@ -10,12 +10,11 @@ estimate of `I₁` in the proof of `prop:background-resolvent` and its Young abs
 module continues it with everything else the §6 assembly of `prop:background-resolvent`
 reads off the weighted form `a_z(h, (1 + i beta_n)h)`:
 
-* the zeroth-order, axial-multiplier and stretching terms;
-* the transport term, whose weighted part is the only one that does not cancel;
-* the three bridges: an a.e. pointwise lower bound on a real `L∞` coefficient integrates to a
-  lower bound on `Re <a f, f>` (localised by an indicator, this is
-  `eq:background-phase-positive` in integrated form), `‖h‖₂ ≤ ‖(1 + i beta)h‖₂`,
-  and an a.e. pointwise bound on an `L∞` class bounds its norm.
+* the zeroth-order and axial-multiplier terms, and Cauchy–Schwarz against the test field for the
+  stretching term;
+* the transport operator `transverseCoefficientTransport`;
+* the pairing `Re <a f, f>` with an `L∞` coefficient as an integral, `‖h‖₂ ≤ ‖(1 + i beta)h‖₂`,
+  and the passage from an a.e. pointwise bound on an `L∞` class to a bound for its norm.
 
 Conventions, the fibre-genericity and the scalar multiplier type are those of the base module.
 The docstrings abbreviate `k_n = 2πK_n`, `w = (u_n^bg)_⊥`, `a = (u_n^bg)_3` and
@@ -196,64 +195,6 @@ def transverseCoefficientTransport (a : Fin 2 → TransverseScalarLInf)
     (h : TransverseVecH2 ι) : TransverseVecL2 ι :=
   ∑ j : Fin 2, scalarVectorMulTransverseVec ι (a j) (transverseVecDerivFromH2 ι j h)
 
-/-- **Splitting of the weighted transport term.**  The unweighted half
-`Re ⟨h, w·∇_⊥ h⟩` vanishes for a divergence-free `w ∈ W^{1,∞}`; that is
-`Global/ReducedInductionEnergyIdentity.re_inner_reducedInductionTransport_eq_zero`
-and is reused unchanged.  Only the weighted half has to be estimated. -/
-theorem re_inner_weightedTransverseState_transport_eq
-    (β : TransverseScalarW1Inf) (a : Fin 2 → TransverseScalarLInf)
-    (h : TransverseVecH2 ι) :
-    (inner ℂ (weightedTransverseState β h)
-        (transverseCoefficientTransport a h)).re =
-      (inner ℂ (transverseH2Embedding h)
-          (transverseCoefficientTransport a h)).re +
-        (inner ℂ (Complex.I • scalarVectorMulTransverseVec ι β.value
-          (transverseH2Embedding h))
-            (transverseCoefficientTransport a h)).re := by
-  rw [weightedTransverseState, inner_add_left, Complex.add_re]
-
-/-- **The weighted transport estimate.**  For real `L∞` coefficients `a_j`,
-
-`|Re ⟨iβh, Σ_j a_j ∂_j h⟩| ≤ Σ_j ‖a_j β h‖₂ ‖∂_j h‖₂`,
-
-which is the Cauchy–Schwarz form of the paper's
-`∫ |β_n w| |h| |∇_⊥ h|` (the estimate of `I₃`).
-The background layer combines it
-with `|β_n w| ≤ C √ε 1_{𝒞_n}` from `eq:background-local-coefficients` and one
-more Young inequality to reach `(ε/4)‖∇h‖² + C ∫_{𝒞_n}|h|²`. -/
-theorem abs_re_inner_weightedPart_transport_le (β : TransverseScalarW1Inf)
-    {a : Fin 2 → TransverseScalarLInf}
-    (ha : ∀ j, IsRealTransverseScalarLInf (a j)) (h : TransverseVecH2 ι) :
-    |(inner ℂ (Complex.I • scalarVectorMulTransverseVec ι β.value
-        (transverseH2Embedding h))
-          (transverseCoefficientTransport a h)).re| ≤
-      ∑ j : Fin 2,
-        ‖scalarVectorMulTransverseVec ι (a j)
-            (scalarVectorMulTransverseVec ι β.value (transverseH2Embedding h))‖ *
-          ‖transverseVecDerivFromH2 ι j h‖ := by
-  have hterm : ∀ j : Fin 2,
-      inner ℂ (Complex.I • scalarVectorMulTransverseVec ι β.value
-          (transverseH2Embedding h))
-        (scalarVectorMulTransverseVec ι (a j) (transverseVecDerivFromH2 ι j h)) =
-      (-Complex.I) *
-        inner ℂ (scalarVectorMulTransverseVec ι (a j)
-            (scalarVectorMulTransverseVec ι β.value (transverseH2Embedding h)))
-          (transverseVecDerivFromH2 ι j h) := by
-    intro j
-    rw [inner_smul_left,
-      inner_scalarVectorMulTransverse_real_selfAdjoint (ha j)]
-    simp [Complex.conj_I]
-  rw [transverseCoefficientTransport, inner_sum]
-  rw [Finset.sum_congr rfl (fun j _ ↦ hterm j)]
-  rw [Complex.re_sum]
-  refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
-  apply Finset.sum_le_sum
-  intro j hj
-  refine le_trans (Complex.abs_re_le_norm _) ?_
-  rw [norm_mul]
-  simp only [norm_neg, Complex.norm_I, one_mul]
-  exact norm_inner_le_norm _ _
-
 /-! ## Bridges for the §6 assembly
 
 `eq:background-phase-positive` is an almost
@@ -271,14 +212,6 @@ hypothesis `‖β.value‖ ≤ 1` used by `norm_weightedTransverseState_le`.
 -/
 
 omit [DecidableEq ι] in
-/-- The self-pairing of a vector of the fibre is its squared norm. -/
-private theorem re_inner_self_point (v : EuclideanSpace ℂ ι) :
-    (inner ℂ v v : ℂ).re = ‖v‖ ^ 2 := by
-  have h : (inner ℂ v v : ℂ) = ((‖v‖ : ℝ) : ℂ) ^ 2 :=
-    inner_self_eq_norm_sq_to_K v
-  rw [h, ← Complex.ofReal_pow, Complex.ofReal_re]
-
-omit [DecidableEq ι] in
 /-- The real part of a scalar multiple of the self-pairing, at one point of the
 fibre: `Re ⟨c v, v⟩ = (Re c) ‖v‖²`. -/
 private theorem re_inner_smul_self_point (c : ℂ) (v : EuclideanSpace ℂ ι) :
@@ -290,34 +223,6 @@ private theorem re_inner_smul_self_point (c : ℂ) (v : EuclideanSpace ℂ ι) :
   ring
 
 omit [DecidableEq ι] in
-/-- The real part of an `L²` pairing is the integral of the pointwise real
-parts. -/
-private theorem re_inner_eq_integral (f g : TransverseVecL2 ι) :
-    (inner ℂ f g : ℂ).re =
-      ∫ x, (inner ℂ (f x) (g x) : ℂ).re ∂transverseMeasure := by
-  rw [MeasureTheory.L2.inner_def]
-  have h := integral_re (L2.integrable_inner (𝕜 := ℂ) f g)
-  simp only [RCLike.re_to_complex] at h
-  exact h.symm
-
-omit [DecidableEq ι] in
-/-- **Parseval in physical space**: `‖f‖₂² = ∫ |f|²`. -/
-theorem sq_norm_transverseVecL2_eq_integral (f : TransverseVecL2 ι) :
-    ‖f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂transverseMeasure := by
-  rw [← re_inner_self f, re_inner_eq_integral f f]
-  refine integral_congr_ae ?_
-  filter_upwards with x
-  exact re_inner_self_point _
-
-omit [DecidableEq ι] in
-/-- The pointwise squared norm of an `L²` field is integrable. -/
-theorem integrable_sq_norm_transverseVecL2 (f : TransverseVecL2 ι) :
-    Integrable (fun x ↦ ‖f x‖ ^ 2) transverseMeasure := by
-  refine ((L2.integrable_inner (𝕜 := ℂ) f f).re).congr ?_
-  filter_upwards with x
-  exact re_inner_self_point _
-
-omit [DecidableEq ι] in
 /-- **The multiplier pairing as an integral**: for any essentially bounded
 scalar coefficient `a`, `Re ⟨a f, f⟩ = ∫ (Re a) |f|²`.  Reality of `a` is not
 needed: only its real part enters. -/
@@ -325,7 +230,7 @@ theorem re_inner_scalarVectorMulTransverseVec_self_eq_integral
     (a : TransverseScalarLInf) (f : TransverseVecL2 ι) :
     (inner ℂ (scalarVectorMulTransverseVec ι a f) f).re =
       ∫ x, (a x).re * ‖f x‖ ^ 2 ∂transverseMeasure := by
-  rw [re_inner_eq_integral]
+  rw [re_inner_transverseVecL2_eq_integral]
   refine integral_congr_ae ?_
   filter_upwards [scalarVectorMulTransverseVec_coe_ae a f] with x hx
   rw [hx]

@@ -28,7 +28,9 @@ This module states and proves the stronger statement.
 
 A conclusion that picked one sector per diffusivity would be narrower than
 `prop:global-spectral-transfer`, which is stated for every `n` with `ε / ℓ_n² ∈ I`.
-`exists_growing_eigenpair_of_admissible_index` is that uniform statement: for a fixed `0 < ε`,
+`HorizontalMode.globalSpectralTransfer` (`Global/GlobalSpectralTransferConcrete.lean`) is the
+proposition itself; `exists_growing_eigenpair_of_admissible_index` is its composite with
+`lem:axial-recovery`, in the same generality: for a fixed `0 < ε`,
 *every* scale index `n` whose rescaled diffusivity `ε / ℓ_n²` lies in the seed's admissible
 interval carries a growing eigenpair in the sector `K_n`.  (No upper bound on `ε` is needed: on
 this route the threshold `ε₀` only enters through the *existence* of a matching cell.)

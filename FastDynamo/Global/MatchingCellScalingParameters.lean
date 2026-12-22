@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Reduction.ExactScalingParameters
+public import FastDynamo.Reduction.ExactScalingC2
 public import FastDynamo.Global.CellGeometry
 public import FastDynamo.Local.ParameterizedHelicalProfile
 public import FastDynamo.Analysis.WholePlaneL4FormPerturbationHolder
@@ -29,7 +29,7 @@ wavenumber are the cell's, its translation slot is `tau`, and the frequency and 
 identities required by `eq:scaling` are proved from the matching conditions of the cell.  The
 `simp` lemmas below read off each slot.  `Global/GlobalSpectralTransferConcrete.lean` uses the
 package, with `tau` the global contour translation, to rescale the local resolvent of the
-selected cell.
+selected cell.  `MatchingCell.selectedOperator_conj_eq` is Lemma 5.2 at the selected cell.
 -/
 
 @[expose] public section
@@ -108,6 +108,20 @@ in `lem:exact-renormalization`. -/
     (c : MatchingCell f epsilon) (tau : ℝ) :
     (c.exactScalingParameters tau).tau = tau :=
   rfl
+
+/-- **Lemma 5.2 at the selected cell** (`lem:exact-renormalization`, `eq:scaling`): for the cell
+`n = n(ε)` with `δ_n = ε/ℓ_n² ∈ I`, centre `y`, and `u_n^loc(y + ℓ_nY) = ℓ_n v(Y)`,
+`U_n⁻¹ A^{(n)}_{ε,n} U_n = 𝓛_{δ_n} - iτ` as operators with domain `H²(ℝ²; ℂ²)`. -/
+theorem selectedOperator_conj_eq (c : MatchingCell f epsilon) (tau : ℝ)
+    (v : WholePlaneVelocityCoefficients) (y : WholePlane) :
+    LinearPMap.conj
+        (wholePlaneRescaleLinearIsometryEquiv C2 y (f.ell c.index)
+          (f.ell_pos c.index)).toContinuousLinearEquiv
+        (selectedWholePlaneC2InductionOperator
+          (rescaledWholePlaneVelocityCoefficients v y (f.ell c.index) (f.ell_pos c.index))
+          epsilon (f.fourierIndex c.index) (f.axialAmplitude tau c.index)).toLinearPMap =
+      (shiftedWholePlaneC2LocalOperator v c.delta p.wavenumber tau).toLinearPMap :=
+  exactScalingC2_selectedOperator_conj_eq v y (c.exactScalingParameters tau)
 
 end ScaleFamily.MatchingCell
 

@@ -1,5 +1,6 @@
 module
 
+public import FastDynamo.Operator.UnboundedResolvent
 public import FastDynamo.Operator.WholePlaneLocalC2
 public import FastDynamo.Reduction.ExactScalingParameters
 
@@ -11,7 +12,7 @@ operators of
 `FastDynamo/Operator/WholePlaneLocalC2.lean`:
 
 `U_n⁻¹ A^{(n)}_{ε,n} U_n = 𝓛_{δ_n} - iτ` as operators with domain `H²(ℝ²; ℂ²)`
-(`eq:scaling`).
+(`eq:scaling`), which is `exactScalingC2_selectedOperator_conj_eq`.
 
 The unitary `U_n` displayed before the lemma is
 
@@ -320,8 +321,7 @@ theorem exactScalingC2_selectedAction_clm :
   intro b
   exact exactScalingC2_selectedAction_conjugated v p s b
 
-/-- The domain embedding is conjugated by the same, separately typed, `H²`- and
-`L²`-rescaling maps. -/
+/-- The domain embedding intertwines the `H²`- and the `L²`-realisation of `U_n`. -/
 theorem exactScalingC2_embedding (b : WholePlaneC2H2) :
     wholePlaneH2Embedding C2 (rescaleDomain p s b) =
       rescaleState p s (wholePlaneH2Embedding C2 b) := by
@@ -354,6 +354,18 @@ theorem exactScalingC2_selectedOperator_embedding_conjugated (b : WholePlaneC2H2
           s.epsilon s.K s.a).embedding (rescaleDomain p s b)) =
       (shiftedWholePlaneC2LocalOperator v s.delta s.N s.tau).embedding b :=
   exactScalingC2_embedding_conjugated p s b
+
+/-- **Lemma 5.2** (`lem:exact-renormalization`, `eq:scaling`):
+`U_n⁻¹ A^{(n)}_{ε,n} U_n = 𝓛_{δ_n} - iτ` as operators on `L²(ℝ²; ℂ²)` with domain
+`H²(ℝ²; ℂ²)`.  Both sides are partially defined operators on `L²(ℝ²; ℂ²)`; the equality comprises
+the equality of the domains. -/
+theorem exactScalingC2_selectedOperator_conj_eq :
+    LinearPMap.conj (rescaleState p s).toContinuousLinearEquiv
+        (selectedWholePlaneC2InductionOperator (uLocScaled v p s)
+          s.epsilon s.K s.a).toLinearPMap =
+      (shiftedWholePlaneC2LocalOperator v s.delta s.N s.tau).toLinearPMap :=
+  DomainOperator.conj_toLinearPMap_eq _ _ _ (rescaleDomain p s)
+    (exactScalingC2_embedding p s) (exactScalingC2_selectedAction v p s)
 
 /-- Conjugating the selected whole-plane pencil gives the pencil of the shifted local operator
 at the same spectral parameter. -/

@@ -301,8 +301,10 @@ conjunction each such statement abbreviates.
 -- `lem:torus-sector-basic`: the two-component horizontal induction operator.
 #check FastDynamo.horizontalInductionOperator_basic
 -- `lem:exact-renormalization` (`eq:scaling`) in its two-component form on
--- `H²(ℝ²;ℂ²)`: `U_n⁻¹ A^{(n)}_{ε,n} U_n = 𝓛_{δ_n} − iτ`, as an eigenpair
--- equivalence ...
+-- `H²(ℝ²;ℂ²)`: `U_n⁻¹ A^{(n)}_{ε,n} U_n = 𝓛_{δ_n} − iτ`, as an equality of operators with
+-- their domains ...
+#check FastDynamo.ScaleFamily.MatchingCell.selectedOperator_conj_eq
+-- ... as an eigenpair equivalence ...
 #check FastDynamo.exactScalingC2_eigenpair_iff
 -- ... and in the direction that transports a selected eigenpair to the local one.
 #check FastDynamo.exactScalingC2_selectedEigenpair_to_local
@@ -311,8 +313,10 @@ conjunction each such statement abbreviates.
 -- ... holomorphic on an open neighbourhood of the shifted region (a clause the paper does not
 -- state) ...
 #check FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.exists_isOpen_hasResolventOn_analyticOnNhd
--- ... and `cor:scaled-local-resolvents`, the rescaled seed resolvent on the same one.
+-- ... and `cor:scaled-local-resolvents`, the rescaled seed resolvent on the same one, with
+-- `eq:local-gradient`.
 #check FastDynamo.scaledLocalResolventOnShiftedContour
+#check FastDynamo.norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventOnShiftedContour_le
 -- `lem:parametrix-error`: the two-summand parametrix identity
 -- `(z − A_{ε,K_n})R_app(z) = id + E_n(z)` ...
 #check FastDynamo.TorusTwoSummandParametrix.TwoSummandParametrixData.right_error_identity
@@ -324,11 +328,16 @@ conjunction each such statement abbreviates.
 #check FastDynamo.HorizontalMode.mainSelectedCellResolvent
 -- `lem:global-riesz-nonzero`: the Riesz projection does not vanish at the placed witness.
 #check FastDynamo.TorusGlobalRieszNonzero.rieszProjection_ne_zero_cell
--- `prop:global-spectral-transfer` at one selected cell ...
+-- `prop:global-spectral-transfer`: `Γ_τ ⊂ ρ(A_{ε,K_n})`, `Q_{ε,n} ≠ 0` and an eigenvalue inside
+-- `Γ_τ` ...
+#check FastDynamo.HorizontalMode.globalSpectralTransfer
+-- ... at one selected cell, composed with `lem:axial-recovery` ...
 #check FastDynamo.TorusGlobalSpectralTransfer.exists_growing_reducedInduction_eigenpair_cell
 -- ... and at every matching cell of the parameter chain.
 #check FastDynamo.HorizontalMode.exists_growing_reducedInduction_eigenpair_matchingCell
--- `lem:axial-recovery`: the finish bridge from two to three components.
+-- `lem:axial-recovery`: `V = e^{2πiKx₃}(h, -div⊥h/(2πiK))` satisfies `L_{ε,u}V = λV` ...
+#check FastDynamo.exists_physicalInductionEigenpair_of_horizontalEigenpair
+-- ... and `b = (h, b₃)` is an eigenvector of the three-component sector operator.
 #check FastDynamo.exists_reducedInductionEigenpair_of_horizontalEigenpair
 -- `lem:real-axial-mode` (`eq:real-part-norm`): `‖Re(e^{iφ}e^{2πiKx₃}b)‖² = ½‖b‖²` ...
 #check FastDynamo.phaseAxialFieldL2_norm_sq

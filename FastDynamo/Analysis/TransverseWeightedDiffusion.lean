@@ -19,8 +19,7 @@ for a real `beta` in `W^{1,infty}(T²)` and `h` in `H²(T²)`, together with the
 
 that follows it in the estimate of `I₁` and enters `eq:background-coercivity`.
 
-The companion identities for the remaining terms of the weighted form `a_z(h, (1 + i beta)h)`,
-the transport term and the three bridges consumed by the §6 assembly are in
+The companion facts for the remaining terms of the weighted form `a_z(h, (1 + i beta)h)` are in
 `Analysis/TransverseWeightedLeibniz.lean`.
 
 ## Conventions
@@ -549,6 +548,54 @@ theorem im_inner_self (f : TransverseVecL2 ι) :
   have h : inner ℂ f f = ((‖f‖ : ℝ) : ℂ) ^ 2 := inner_self_eq_norm_sq_to_K f
   rw [h, ← Complex.ofReal_pow, Complex.ofReal_im]
 
+/-! ## `L²` pairings and norms as integrals -/
+
+omit [DecidableEq ι] in
+/-- The real part of an `L²` pairing is the integral of the pointwise real parts. -/
+theorem re_inner_transverseVecL2_eq_integral (f g : TransverseVecL2 ι) :
+    (inner ℂ f g : ℂ).re =
+      ∫ x, (inner ℂ (f x) (g x) : ℂ).re ∂transverseMeasure := by
+  rw [MeasureTheory.L2.inner_def]
+  have h := integral_re (L2.integrable_inner (𝕜 := ℂ) f g)
+  simp only [RCLike.re_to_complex] at h
+  exact h.symm
+
+omit [DecidableEq ι] in
+/-- The pointwise real part of an `L²` pairing is integrable. -/
+theorem integrable_re_inner_transverseVecL2 (f g : TransverseVecL2 ι) :
+    Integrable (fun x ↦ (inner ℂ (f x) (g x) : ℂ).re) transverseMeasure :=
+  (L2.integrable_inner (𝕜 := ℂ) f g).re
+
+omit [DecidableEq ι] in
+/-- The self-pairing of a vector of the fibre is its squared norm. -/
+private theorem re_inner_self_point (v : EuclideanSpace ℂ ι) :
+    (inner ℂ v v : ℂ).re = ‖v‖ ^ 2 := by
+  have h : (inner ℂ v v : ℂ) = ((‖v‖ : ℝ) : ℂ) ^ 2 :=
+    inner_self_eq_norm_sq_to_K v
+  rw [h, ← Complex.ofReal_pow, Complex.ofReal_re]
+
+omit [DecidableEq ι] in
+/-- The `L²` norm as an integral: `‖f‖₂² = ∫ |f|²`. -/
+theorem sq_norm_transverseVecL2_eq_integral (f : TransverseVecL2 ι) :
+    ‖f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂transverseMeasure := by
+  rw [← re_inner_self f, re_inner_transverseVecL2_eq_integral f f]
+  exact integral_congr_ae (.of_forall fun _ ↦ re_inner_self_point _)
+
+omit [DecidableEq ι] in
+/-- The pointwise squared norm of an `L²` field is integrable. -/
+theorem integrable_sq_norm_transverseVecL2 (f : TransverseVecL2 ι) :
+    Integrable (fun x ↦ ‖f x‖ ^ 2) transverseMeasure :=
+  ((L2.integrable_inner (𝕜 := ℂ) f f).re).congr (.of_forall fun _ ↦ re_inner_self_point _)
+
+/-- An `L^∞` field is bounded almost everywhere by its norm. -/
+theorem ae_norm_transverseScalarLInf_le (f : TransverseScalarLInf) :
+    ∀ᵐ x ∂transverseMeasure, ‖f x‖ ≤ ‖f‖ := by
+  filter_upwards [ae_le_eLpNormEssSup (f := (f : TransverseTorus → ℂ)) (μ := transverseMeasure)]
+    with x hx
+  have htop := eLpNorm_exponent_top (Lp.aestronglyMeasurable f)
+  rw [Lp.norm_def, htop, ← toReal_enorm]
+  exact ENNReal.toReal_mono (htop ▸ Lp.eLpNorm_ne_top f) hx
+
 /-! ## The weighted test field `(1 + iβ)h` -/
 
 omit [DecidableEq ι] in
@@ -593,79 +640,191 @@ theorem transverseGradientEnergy_nonneg (h : TransverseVecH2 ι) :
     0 ≤ transverseGradientEnergy h :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
-/--
-The weighted gradient defect `Σ_j ‖(∂_j β) h‖₂ ‖∂_j h‖₂`.
+/-- The Euclidean length `|∇_⊥ β|` of the gradient of the multiplier. -/
+def TransverseScalarW1Inf.gradLength (β : TransverseScalarW1Inf) (x : TransverseTorus) : ℝ :=
+  Real.sqrt (∑ j : Fin 2, ‖β.grad j x‖ ^ 2)
 
-The exact defect produced by the integration by parts is `Σ_j Im ⟨(∂_j β)h,
-∂_j h⟩`.  The paper majorises it by `∫_{T²} |∇_⊥ β| |h| |∇_⊥ h| dy`
-(estimate of `I₁` in the proof of `prop:background-resolvent`), that is by pointwise
-Cauchy–Schwarz over `j` followed by integration; here it is majorised instead by
-`Σ_j ‖(∂_j β) h‖₂ ‖∂_j h‖₂`, that is by Cauchy–Schwarz in `L²`, one `j` at a
-time.  **The two majorants are incomparable** — either can be the smaller, for
-instance when one of `∂_1 β`, `∂_2 h` vanishes identically.  Both are absorbed
-by the same Young inequality, which is all §6 uses, so nothing
-downstream depends on the choice.
--/
+/-- The Euclidean length `|∇_⊥ h|` of the gradient. -/
+def transverseGradientLength (h : TransverseVecH2 ι) (x : TransverseTorus) : ℝ :=
+  Real.sqrt (∑ j : Fin 2, ‖transverseVecDerivFromH2 ι j h x‖ ^ 2)
+
+/-- `|∇_⊥ β| ≥ 0`. -/
+theorem TransverseScalarW1Inf.gradLength_nonneg (β : TransverseScalarW1Inf)
+    (x : TransverseTorus) : 0 ≤ β.gradLength x :=
+  Real.sqrt_nonneg _
+
+/-- `|∇_⊥ h| ≥ 0`. -/
+theorem transverseGradientLength_nonneg (h : TransverseVecH2 ι) (x : TransverseTorus) :
+    0 ≤ transverseGradientLength h x :=
+  Real.sqrt_nonneg _
+
+/-- `|∇_⊥ β|² ≤ Σ_j ‖∂_j β‖_∞²` almost everywhere. -/
+theorem TransverseScalarW1Inf.sq_gradLength_le (β : TransverseScalarW1Inf) :
+    ∀ᵐ x ∂transverseMeasure, β.gradLength x ^ 2 ≤ β.gradSupNormSq := by
+  filter_upwards [ae_norm_transverseScalarLInf_le (β.grad 0),
+    ae_norm_transverseScalarLInf_le (β.grad 1)] with x h0 h1
+  rw [gradLength, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _), gradSupNormSq,
+    Fin.sum_univ_two, Fin.sum_univ_two]
+  exact add_le_add (pow_le_pow_left₀ (norm_nonneg _) h0 2)
+    (pow_le_pow_left₀ (norm_nonneg _) h1 2)
+
+/-- `‖∇_⊥ h‖₂² = ∫ |∇_⊥ h|²`. -/
+theorem transverseGradientEnergy_eq_integral (h : TransverseVecH2 ι) :
+    transverseGradientEnergy h = ∫ x, transverseGradientLength h x ^ 2 ∂transverseMeasure := by
+  rw [transverseGradientEnergy, Finset.sum_congr rfl fun j _ ↦
+      sq_norm_transverseVecL2_eq_integral (transverseVecDerivFromH2 ι j h),
+    ← integral_finsetSum _ fun j _ ↦ integrable_sq_norm_transverseVecL2 _]
+  refine integral_congr_ae (.of_forall fun x ↦ ?_)
+  exact (Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).symm
+
+/-- `|∇_⊥ h|²` is integrable. -/
+theorem integrable_sq_transverseGradientLength (h : TransverseVecH2 ι) :
+    Integrable (fun x ↦ transverseGradientLength h x ^ 2) transverseMeasure := by
+  refine (integrable_finsetSum Finset.univ fun j _ ↦
+    integrable_sq_norm_transverseVecL2 (transverseVecDerivFromH2 ι j h)).congr
+      (.of_forall fun x ↦ ?_)
+  exact (Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).symm
+
+/-- The weighted gradient defect `∫_{T²} |∇_⊥ β| |h| |∇_⊥ h| dy` of the estimate of `I₁` in the
+proof of `prop:background-resolvent`. -/
 def transverseWeightedGradientDefect (β : TransverseScalarW1Inf)
     (h : TransverseVecH2 ι) : ℝ :=
-  ∑ j : Fin 2,
-    ‖scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h)‖ *
-      ‖transverseVecDerivFromH2 ι j h‖
+  ∫ x, β.gradLength x * ‖transverseH2Embedding h x‖ * transverseGradientLength h x
+    ∂transverseMeasure
+
+/-- Young's inequality for the integrand of the weighted gradient defect:
+`|∇β| |h| |∇h| ≤ |∇h|²/4 + ‖∇β‖_∞² |h|²`. -/
+private theorem weightedGradientDefect_integrand_le (β : TransverseScalarW1Inf)
+    (h : TransverseVecH2 ι) :
+    ∀ᵐ x ∂transverseMeasure,
+      β.gradLength x * ‖transverseH2Embedding h x‖ * transverseGradientLength h x ≤
+        transverseGradientLength h x ^ 2 / 4 +
+          β.gradSupNormSq * ‖transverseH2Embedding h x‖ ^ 2 := by
+  filter_upwards [β.sq_gradLength_le] with x hx
+  have h1 := mul_le_mul_of_nonneg_right hx (sq_nonneg ‖transverseH2Embedding h x‖)
+  nlinarith [sq_nonneg (transverseGradientLength h x / 2 -
+    β.gradLength x * ‖transverseH2Embedding h x‖)]
+
+/-- The integrand of the weighted gradient defect is integrable. -/
+theorem integrable_weightedGradientDefect (β : TransverseScalarW1Inf)
+    (h : TransverseVecH2 ι) :
+    Integrable (fun x ↦ β.gradLength x * ‖transverseH2Embedding h x‖ *
+      transverseGradientLength h x) transverseMeasure := by
+  refine (((integrable_sq_transverseGradientLength h).div_const 4).add
+    ((integrable_sq_norm_transverseVecL2 (transverseH2Embedding h)).const_mul
+      β.gradSupNormSq)).mono' ?_ ?_
+  · refine (AEStronglyMeasurable.mul ?_ (Lp.aestronglyMeasurable _).norm).mul ?_
+    · exact Real.continuous_sqrt.comp_aestronglyMeasurable
+        (Finset.aestronglyMeasurable_fun_sum _ fun j _ ↦
+          (Lp.aestronglyMeasurable (β.grad j)).norm.pow 2)
+    · exact Real.continuous_sqrt.comp_aestronglyMeasurable
+        (Finset.aestronglyMeasurable_fun_sum _ fun j _ ↦
+          (Lp.aestronglyMeasurable (transverseVecDerivFromH2 ι j h)).norm.pow 2)
+  · filter_upwards [weightedGradientDefect_integrand_le β h] with x hx
+    rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (β.gradLength_nonneg x) (norm_nonneg _))
+      (transverseGradientLength_nonneg h x))]
+    exact hx
 
 omit [DecidableEq ι] in
-/-- One direction of the elementary weighted estimate: for `c` the derivative
-`∂_j h`, `a` the defect field `(∂_j β) h` and `b` a field whose quadratic
-pairing with `c` is real, `Re ⟨c + i(a + b), c⟩ ≥ ‖c‖² - ‖a‖ ‖c‖`. -/
-private theorem re_inner_weighted_ge {a b c : TransverseVecL2 ι}
+/-- `Re ⟨c + i(a + b), c⟩ = ‖c‖² + Im ⟨a, c⟩` when `⟨b, c⟩` is real. -/
+private theorem re_inner_weighted_eq {a b c : TransverseVecL2 ι}
     (hb : (inner ℂ b c).im = 0) :
-    ‖c‖ ^ 2 - ‖a‖ * ‖c‖ ≤ (inner ℂ (c + Complex.I • (a + b)) c).re := by
+    (inner ℂ (c + Complex.I • (a + b)) c).re = ‖c‖ ^ 2 + (inner ℂ a c).im := by
   have hcc : (inner ℂ c c).re = ‖c‖ ^ 2 := re_inner_self c
-  have hexp : (inner ℂ (c + Complex.I • (a + b)) c).re =
-      (inner ℂ c c).re + (inner ℂ a c).im + (inner ℂ b c).im := by
-    simp only [inner_add_left, inner_smul_left, Complex.conj_I]
-    simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.neg_re,
-      Complex.neg_im, Complex.I_re, Complex.I_im]
+  simp only [inner_add_left, inner_smul_left, Complex.conj_I]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.neg_re,
+    Complex.neg_im, Complex.I_re, Complex.I_im, hcc, hb]
+  ring
+
+omit [DecidableEq ι] in
+/-- Pointwise Cauchy--Schwarz over `j`: `Σ_j |⟨c_j v, w_j⟩| ≤ |c| |v| |w|`. -/
+private theorem sum_norm_inner_smul_le (c : Fin 2 → ℂ) (v : EuclideanSpace ℂ ι)
+    (w : Fin 2 → EuclideanSpace ℂ ι) :
+    ∑ j : Fin 2, ‖(inner ℂ (c j • v) (w j) : ℂ)‖ ≤
+      Real.sqrt (∑ j : Fin 2, ‖c j‖ ^ 2) * ‖v‖ * Real.sqrt (∑ j : Fin 2, ‖w j‖ ^ 2) := by
+  have hterm : ∀ j : Fin 2, ‖(inner ℂ (c j • v) (w j) : ℂ)‖ ≤ ‖v‖ * (‖c j‖ * ‖w j‖) := fun j ↦ by
+    refine (norm_inner_le_norm _ _).trans_eq ?_
+    rw [norm_smul]
     ring
-  have hbound : -(‖a‖ * ‖c‖) ≤ (inner ℂ a c).im := by
-    have h1 : |(inner ℂ a c).im| ≤ ‖inner ℂ a c‖ := Complex.abs_im_le_norm _
-    have h2 : ‖inner ℂ a c‖ ≤ ‖a‖ * ‖c‖ := norm_inner_le_norm _ _
-    have h3 := abs_le.mp (le_trans h1 h2)
-    linarith [h3.1]
-  rw [hexp, hcc, hb]
-  linarith
+  calc ∑ j : Fin 2, ‖(inner ℂ (c j • v) (w j) : ℂ)‖
+      ≤ ‖v‖ * ∑ j : Fin 2, ‖c j‖ * ‖w j‖ := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_le_sum fun j _ ↦ hterm j
+    _ ≤ ‖v‖ * (Real.sqrt (∑ j : Fin 2, ‖c j‖ ^ 2) * Real.sqrt (∑ j : Fin 2, ‖w j‖ ^ 2)) :=
+        mul_le_mul_of_nonneg_left (Real.sum_mul_le_sqrt_mul_sqrt _ _ _) (norm_nonneg _)
+    _ = _ := by ring
 
-/-- **The weighted diffusion integration by parts**, the one new analytic
-estimate of §6 (estimate of `I₁` in the proof of `prop:background-resolvent`):
+/-- `|Σ_j Im ⟨(∂_j β)h, ∂_j h⟩| ≤ ∫ |∇_⊥ β| |h| |∇_⊥ h|`. -/
+theorem abs_sum_im_inner_grad_le_weightedGradientDefect (β : TransverseScalarW1Inf)
+    (h : TransverseVecH2 ι) :
+    |∑ j : Fin 2, (inner ℂ (scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h))
+        (transverseVecDerivFromH2 ι j h)).im| ≤ transverseWeightedGradientDefect β h := by
+  have hint : ∀ j : Fin 2, Integrable (fun x ↦
+      (inner ℂ (scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h) x)
+        (transverseVecDerivFromH2 ι j h x) : ℂ)) transverseMeasure :=
+    fun j ↦ L2.integrable_inner _ _
+  have him : ∀ j : Fin 2, Integrable (fun x ↦
+      (inner ℂ (scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h) x)
+        (transverseVecDerivFromH2 ι j h x) : ℂ).im) transverseMeasure :=
+    fun j ↦ (hint j).im
+  have hsum : ∑ j : Fin 2,
+      (inner ℂ (scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h))
+        (transverseVecDerivFromH2 ι j h)).im =
+      ∫ x, ∑ j : Fin 2,
+        (inner ℂ (scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h) x)
+          (transverseVecDerivFromH2 ι j h x) : ℂ).im ∂transverseMeasure := by
+    rw [integral_finsetSum _ fun j _ ↦ him j]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [MeasureTheory.L2.inner_def]
+    exact (integral_im (hint j)).symm
+  rw [hsum]
+  refine (abs_integral_le_integral_abs).trans
+    (integral_mono_ae (integrable_finsetSum _ fun j _ ↦ him j).abs
+      (integrable_weightedGradientDefect β h) ?_)
+  filter_upwards [scalarVectorMulTransverseVec_coe_ae (β.grad 0) (transverseH2Embedding h),
+    scalarVectorMulTransverseVec_coe_ae (β.grad 1) (transverseH2Embedding h)] with x h0 h1
+  have hcoe : ∀ j : Fin 2,
+      scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h) x =
+        β.grad j x • transverseH2Embedding h x := fun j ↦ by
+    fin_cases j
+    exacts [h0, h1]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun j _ ↦
+    (Complex.abs_im_le_norm _).trans_eq (by rw [hcoe j])).trans
+      (sum_norm_inner_smul_le (fun j ↦ β.grad j x) _ fun j ↦ transverseVecDerivFromH2 ι j h x))
 
-`Re ⟨(1 + iβ)h, -Δ_⊥ h⟩ ≥ ‖∇_⊥ h‖₂² - Σ_j ‖(∂_j β) h‖₂ ‖∂_j h‖₂`,
+/-- **Integration by parts in the diffusion term**, the identity behind `I₁` of
+`eq:background-testing`: `⟨(1 + iβ)h, -Δ_⊥ h⟩ = Σ_j ⟨∂_j((1 + iβ)h), ∂_j h⟩`. -/
+theorem inner_weightedTransverseState_neg_laplacian_eq
+    (β : TransverseScalarW1Inf) (h : TransverseVecH2 ι) :
+    inner ℂ (weightedTransverseState β h) (-transverseVecLaplacianFromH2 ι h) =
+      ∑ j : Fin 2, inner ℂ (weightedTransverseStateDeriv β h j)
+        (transverseVecDerivFromH2 ι j h) := by
+  rw [inner_neg_right, inner_transverseLaplacianFromH2_eq_neg_sum
+    (hasTransverseFourierDerivative_weightedTransverseState β h) h, neg_neg]
 
-where the subtracted term is the `L²` Cauchy–Schwarz majorant of the exact
-defect `Σ_j Im ⟨(∂_j β)h, ∂_j h⟩`; see `transverseWeightedGradientDefect` for
-why it is *not* comparable with the paper's `∫ |∇_⊥ β| |h| |∇_⊥ h|`, and
-why that is immaterial.  Only the reality of `β` and its `L∞` weak gradient
-enter; the estimate is blind to the fibre. -/
+/-- **The weighted diffusion inequality** (estimate of `I₁` in the proof of
+`prop:background-resolvent`):
+
+`Re ⟨(1 + iβ)h, -Δ_⊥ h⟩ = Re ⟨∇_⊥((1 + iβ)h), ∇_⊥ h⟩ ≥ ‖∇_⊥ h‖₂² - ∫ |∇_⊥ β| |h| |∇_⊥ h|`.
+
+Only the reality of `β` and its `L∞` weak gradient enter. -/
 theorem re_inner_weightedTransverseState_neg_laplacian_ge
     (β : TransverseScalarW1Inf) (h : TransverseVecH2 ι) :
     transverseGradientEnergy h - transverseWeightedGradientDefect β h ≤
       (inner ℂ (weightedTransverseState β h)
         (-transverseVecLaplacianFromH2 ι h)).re := by
-  have hibp := inner_transverseLaplacianFromH2_eq_neg_sum
-    (hasTransverseFourierDerivative_weightedTransverseState β h) h
-  have hneg : inner ℂ (weightedTransverseState β h)
-      (-transverseVecLaplacianFromH2 ι h) =
-      ∑ j : Fin 2, inner ℂ (weightedTransverseStateDeriv β h j)
-        (transverseVecDerivFromH2 ι j h) := by
-    rw [inner_neg_right, hibp, neg_neg]
-  rw [hneg, Complex.re_sum]
-  rw [transverseGradientEnergy, transverseWeightedGradientDefect,
-    ← Finset.sum_sub_distrib]
-  apply Finset.sum_le_sum
-  intro j hj
-  exact re_inner_weighted_ge
-    (im_inner_scalarVectorMulTransverse_self_eq_zero β.value_isReal
+  have hterm : ∀ j : Fin 2, (inner ℂ (weightedTransverseStateDeriv β h j)
+      (transverseVecDerivFromH2 ι j h)).re =
+        ‖transverseVecDerivFromH2 ι j h‖ ^ 2 +
+          (inner ℂ (scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h))
+            (transverseVecDerivFromH2 ι j h)).im := fun j ↦
+    re_inner_weighted_eq (im_inner_scalarVectorMulTransverse_self_eq_zero β.value_isReal
       (transverseVecDerivFromH2 ι j h))
+  rw [inner_weightedTransverseState_neg_laplacian_eq, Complex.re_sum,
+    Finset.sum_congr rfl fun j _ ↦ hterm j, Finset.sum_add_distrib, ← transverseGradientEnergy]
+  linarith [(abs_le.mp (abs_sum_im_inner_grad_le_weightedGradientDefect β h)).1]
 
-/-! ## Hölder and Young absorption -/
+/-! ## Young absorption -/
 
 /-- **Young absorption of the diffusion defect**, the Young step of the estimate of `I₁` in the
 proof of `prop:background-resolvent`:
@@ -676,24 +835,14 @@ theorem transverseWeightedGradientDefect_young (β : TransverseScalarW1Inf)
     transverseWeightedGradientDefect β h ≤
       transverseGradientEnergy h / 4 +
         β.gradSupNormSq * ‖transverseH2Embedding h‖ ^ 2 := by
-  rw [transverseWeightedGradientDefect, transverseGradientEnergy,
-    TransverseScalarW1Inf.gradSupNormSq, Finset.sum_div, Finset.sum_mul,
-    ← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
-  intro j hj
-  have hhold : ‖scalarVectorMulTransverseVec ι (β.grad j)
-      (transverseH2Embedding h)‖ ≤
-      ‖β.grad j‖ * ‖transverseH2Embedding h‖ :=
-    norm_scalarVectorMulTransverseVec_apply_le _ _
-  have hnn : (0 : ℝ) ≤ ‖scalarVectorMulTransverseVec ι (β.grad j)
-      (transverseH2Embedding h)‖ := norm_nonneg _
-  have hsq : ‖scalarVectorMulTransverseVec ι (β.grad j)
-      (transverseH2Embedding h)‖ ^ 2 ≤
-      ‖β.grad j‖ ^ 2 * ‖transverseH2Embedding h‖ ^ 2 := by
-    have := mul_self_le_mul_self hnn hhold
-    nlinarith [this]
-  nlinarith [sq_nonneg (‖transverseVecDerivFromH2 ι j h‖ / 2 -
-    ‖scalarVectorMulTransverseVec ι (β.grad j) (transverseH2Embedding h)‖), hsq]
+  have hgrad := (integrable_sq_transverseGradientLength h).div_const 4
+  have hvalue := (integrable_sq_norm_transverseVecL2 (transverseH2Embedding h)).const_mul
+    β.gradSupNormSq
+  refine (integral_mono_ae (integrable_weightedGradientDefect β h) (hgrad.add hvalue)
+    (weightedGradientDefect_integrand_le β h)).trans_eq ?_
+  rw [transverseGradientEnergy_eq_integral, sq_norm_transverseVecL2_eq_integral,
+    ← integral_div, ← integral_const_mul]
+  exact integral_add hgrad hvalue
 
 /-- The `ε`-weighted Young absorption used in `eq:background-coercivity`:
 `ε ∫ |∇β| |h| |∇h| ≤ (ε/4) ‖∇h‖₂² + ε ‖∇β‖_∞² ‖h‖₂²`. -/

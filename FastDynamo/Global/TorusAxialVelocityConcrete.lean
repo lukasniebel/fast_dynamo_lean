@@ -119,6 +119,26 @@ theorem axialOffsetTorusDerivative_transverseDivergence
       P.axialOffsetTorusDerivative_eq_zero_of_not_mem_buffer tau n 1 hq]
     simp
 
+/-- Uniform pointwise bound on the descended displayed derivative:
+`‖∇u_n^ax‖ ≤ ‖ϑ'‖_∞ (a_n / R_n)`, the paper's gradient estimate for the added axial
+velocity (§3.3, after `eq:axial-offset`). -/
+theorem norm_axialOffsetTorusDerivative_le
+    (P : TorusCellPlacement (r := r) supportRadius) {tau : ℝ} (htau : 0 ≤ tau)
+    (n : ℕ) (j : Fin 2) (q : TransverseTorus) :
+    ‖P.axialOffsetTorusDerivative tau n j q‖ ≤
+      (axialPlateauLipschitzConstant : ℝ) *
+        P.scaleFamily.axialGradientScale tau n := by
+  classical
+  by_cases hq : q ∈ P.torusBufferDisk n
+  · rw [axialOffsetTorusDerivative, torusPeriodizedExtension, dite_eq_left hq]
+    exact P.norm_axialOffsetEuclideanDerivative_le htau n j _
+  · rw [P.axialOffsetTorusDerivative_eq_zero_of_not_mem_buffer tau n j hq,
+      norm_zero]
+    exact mul_nonneg (NNReal.coe_nonneg _)
+      (by rw [P.scaleFamily.axialGradientScale_formula tau n]
+          exact mul_nonneg (div_nonneg htau p.wavenumber_pos.le)
+            (P.scaleFamily.bufferRadius_nonneg n))
+
 /-! ## Disjoint-support global series -/
 
 /-- The pointwise sum of all added axial velocities. -/

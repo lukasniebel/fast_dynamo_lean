@@ -216,7 +216,6 @@ release gate checks that the two agree.
 -- --------------------------------------------------------------------------
 
 #print axioms FastDynamo.DomainOperator.adjointRealization_and_closedGraph_of_formalAdjoint_reference
-#print axioms FastDynamo.DomainOperator.hasResolventAt_of_compactStateResolvent_of_pencil_injective
 #print axioms FastDynamo.exists_wholePlaneH2_of_laplacian_eq_l2
 
 -- --------------------------------------------------------------------------
@@ -801,47 +800,56 @@ release gate checks that the two agree.
 #print axioms FastDynamo.modifiedBessel_denominators_ne_zero_on_segment
 #print axioms FastDynamo.exists_certifiedInterfaceData_of_segment
 #print axioms FastDynamo.exists_certifiedInterfaceData_two_pi
--- the background multiplier's scalar algebra and the transverse weighted Leibniz rule (§6)
+-- the background multiplier's scalar algebra, the transverse weighted Leibniz rule and the chain
+-- rule in `W^{1,∞}(T²)` (§6)
 #print axioms FastDynamo.abs_backgroundMultiplierF_le_one
 #print axioms FastDynamo.backgroundMultiplierF_phase_lower_bound
 #print axioms FastDynamo.exists_backgroundTau
 #print axioms FastDynamo.re_inner_weightedTransverseState_neg_laplacian_ge
 #print axioms FastDynamo.re_inner_weightedTransverseState_neg_laplacian_ge_young
 #print axioms FastDynamo.re_inner_weightedTransverseState_axialMultiplier
-#print axioms FastDynamo.abs_re_inner_weightedPart_transport_le
+#print axioms FastDynamo.transverseWeightedGradientDefect_young
+#print axioms FastDynamo.HasTransverseScalarFourierDerivative.comp_real
+#print axioms FastDynamo.TransverseScalarW1Inf.comp
 -- the radial axial plateau of the placed velocity (`eq:global-u`, §3.3)
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.axialPlateauBump
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.axialPlateauRadial
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.axialPlateau_eq_axialPlateauRadial
 -- `lem:torus-sector-basic`: the two-component horizontal induction operator (§5)
 #print axioms FastDynamo.horizontalProjL2_reducedInductionAction
-#print axioms FastDynamo.eventually_hasResolventOn_horizontalInductionOperator_expRay
+#print axioms FastDynamo.re_inner_horizontalInductionPencil_ge
 #print axioms FastDynamo.pencilFredholmIndexZeroOn_horizontalInductionOperator
 #print axioms FastDynamo.horizontalInductionOperator_basic
 -- `lem:exact-renormalization`: the two-component scaling `eq:scaling` on `H²(ℝ²;ℂ²)` (§5)
+#print axioms FastDynamo.exactScalingC2_selectedOperator_conj_eq
+#print axioms FastDynamo.ScaleFamily.MatchingCell.selectedOperator_conj_eq
 #print axioms FastDynamo.exactScalingC2_eigenpair_iff
 #print axioms FastDynamo.exactScalingC2_selectedEigenpair_to_local
 -- the weighted coercivity of the background pencil and the background velocity and multiplier
 -- (proof of `prop:background-resolvent`, §6)
 #print axioms FastDynamo.re_inner_horizontalInductionTransport_eq_zero
 #print axioms FastDynamo.horizontalInductionPencil_apply_eq
+#print axioms FastDynamo.re_inner_weightedTransverseState_horizontalInductionPencil_eq
 #print axioms FastDynamo.re_inner_weightedTransverseState_horizontalInductionPencil_ge
 #print axioms FastDynamo.BackgroundCoercivity.re_inner_pencil_ge
 #print axioms FastDynamo.BackgroundCoercivity.pencil_injective
 #print axioms FastDynamo.BackgroundCoercivity.norm_add_sqrt_eps_gradientEnergy_le
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.selectedBackgroundVelocity_isTransverseDivergenceFree
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.norm_transverseW1InfHorizontalDeriv_selectedBackgroundVelocity_le
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.backgroundCell_hasFourierWeakDerivative
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.backgroundRatioSumW1Inf
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.backgroundMultiplier
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.norm_backgroundMultiplier_value_le_one
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.gradSupNormSq_backgroundMultiplier_le
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.exists_backgroundShiftedGlobalTorus_sub_one_eq
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.backgroundMultiplier_value_coe_ae
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.backgroundMultiplier_grad_coe_ae
 -- `lem:axial-recovery`: the finish bridge from two to three components (§8)
-#print axioms FastDynamo.fixedSectorDivergenceCoeff_reducedInductionAction
-#print axioms FastDynamo.transverseCoordL2_reducedInductionAction
-#print axioms FastDynamo.transverseSnocH2
-#print axioms FastDynamo.axialRecoveredComponent_coeff_equation
-#print axioms FastDynamo.axialRecoveredCertificate_eq
+#print axioms FastDynamo.productDivergenceFromH1_axialRecoveredField
+#print axioms FastDynamo.productVelocityCrossCurl_eq_of_divergenceFree
+#print axioms FastDynamo.axialRecoveryResidual_horizontal
+#print axioms FastDynamo.axialRecoveryResidual_eq_zero
+#print axioms FastDynamo.exists_productH2ToH1_eq_of_laplacian_eq
+#print axioms FastDynamo.exists_productH2ToH1_eq_axialRecoveredField
+#print axioms FastDynamo.exists_physicalInductionEigenpair_of_horizontalEigenpair
 #print axioms FastDynamo.exists_reducedInductionEigenpair_of_horizontalEigenpair
 -- `prop:global-spectral-transfer`, the eigenvalue extraction (§7)
 #print axioms FastDynamo.ParametrixNeumannCorrection.ne_zero_of_inner_contour_test
@@ -850,8 +858,9 @@ release gate checks that the two agree.
 #print axioms FastDynamo.HorizontalSpectralExtraction.exists_growthFloor_horizontalInduction_eigenpair_of_rieszProjection_ne_zero
 -- `prop:background-resolvent` and `cor:scaled-local-resolvents` (§6)
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.pairEuclideanDist_representative_le_of_mem_torusLocalCoreDisk
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.backgroundShiftedGlobalTorus_sub_one_eq_of_mem_torusLocalCoreDisk
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.backgroundRatioSum_eq_of_mem_torusLocalCoreDisk
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.phase_bound
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.localAxial_bound
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.transport_bound
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.coercivity
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.exists_hasResolventOn_shiftedRegion
@@ -866,6 +875,7 @@ release gate checks that the two agree.
 #print axioms FastDynamo.scaledLocalResolventOnShiftedContour
 #print axioms FastDynamo.norm_embedding_scaledLocalResolventInv_le
 #print axioms FastDynamo.sqrt_epsilon_mul_norm_deriv_scaledLocalResolventInv_le
+#print axioms FastDynamo.norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventOnShiftedContour_le
 -- the two-summand parametrix, its cut-offs, commutators and error (§7.1)
 #print axioms FastDynamo.ParametrixCutoffs.backgroundCutoff_eq_zero_of_dist_le
 #print axioms FastDynamo.ParametrixCutoffs.backgroundCutoff_eq_one_of_radius_le_dist
@@ -1017,6 +1027,7 @@ release gate checks that the two agree.
 #print axioms FastDynamo.TorusGlobalRieszNonzero.re_inner_contourOperator_placedWitness_gt_half
 #print axioms FastDynamo.TorusGlobalRieszNonzero.re_inner_rieszProjection_placedWitness_gt_quarter
 #print axioms FastDynamo.TorusGlobalRieszNonzero.rieszProjection_ne_zero_cell
+#print axioms FastDynamo.TorusGlobalSpectralTransfer.globalSpectralTransfer_cell
 #print axioms FastDynamo.TorusGlobalSpectralTransfer.exists_growing_horizontalInduction_eigenpair_cell
 #print axioms FastDynamo.TorusGlobalSpectralTransfer.exists_growing_reducedInduction_eigenpair_cell
 -- the velocity agreement on the selected cell, the error target `< 1/4` of the proof of
@@ -1054,6 +1065,9 @@ release gate checks that the two agree.
 #print axioms FastDynamo.LocalSeedC2.matchingCellSeedBound
 #print axioms FastDynamo.LocalSeedC2.matchingCellBackgroundDatum
 #print axioms FastDynamo.LocalSeedC2.matchingCellData
+#print axioms FastDynamo.LocalSeedC2.norm_add_sqrt_epsilon_gradientNorm_matchingCell_le
+#print axioms FastDynamo.LocalSeedC2.globalSpectralTransfer_matchingCell
+#print axioms FastDynamo.HorizontalMode.globalSpectralTransfer
 #print axioms FastDynamo.LocalSeedC2.exists_growing_reducedInduction_eigenpair_matchingCell
 #print axioms FastDynamo.HorizontalMode.exists_growing_reducedInduction_eigenpair_matchingCell
 #print axioms FastDynamo.mainVelocity_isTransverseDivergenceFree

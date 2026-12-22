@@ -381,8 +381,8 @@ theorem mainLiteralTorusClauses_holds : MainLiteralTorusClauses := by
 /-- Proposition 7.1 (`prop:global-spectral-transfer`) in eigenpair form at every admissible
 cell index of the parameter chain: whenever `ε / ℓ_n²` lies in the seed's diffusivity interval,
 the sector `K_n` is nonzero and carries a growing eigenpair of the reduced and of the
-auxiliary operator.  The paper's proposition also asserts `Γ_τ ⊂ ρ(A_{ε,K_n})`,
-`Q_{ε,n} ≠ 0` and that the eigenvalue lies inside `Γ_τ`; this clause keeps only the
+auxiliary operator.  The clauses `Γ_τ ⊂ ρ(A_{ε,K_n})`, `Q_{ε,n} ≠ 0` and the position of the
+eigenvalue inside `Γ_τ` are in `HorizontalMode.globalSpectralTransfer`; this clause keeps the
 eigenvalue with real part at least `g_*`, lifted to three components. -/
 def MainEveryAdmissibleCellClauses : Prop :=
   ∀ (eps : ℝ), 0 < eps → eps ≤ mainEps0 → ∀ n : ℕ,
