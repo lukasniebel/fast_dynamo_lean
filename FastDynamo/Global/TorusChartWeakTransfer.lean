@@ -203,20 +203,6 @@ def transverseIocRepresentative (q : TransverseTorus) : ℝ × ℝ :=
   ((AddCircle.equivIoc 1 0 (q 0) : ℝ),
     (AddCircle.equivIoc 1 0 (q 1) : ℝ))
 
-/-- First coordinate of the canonical `(0,1]²` representative: it is the `AddCircle.equivIoc`
-representative of the zeroth torus coordinate. -/
-@[simp] theorem transverseIocRepresentative_fst (q : TransverseTorus) :
-    (transverseIocRepresentative q).1 =
-      (AddCircle.equivIoc 1 0 (q 0) : ℝ) :=
-  rfl
-
-/-- Second coordinate of the canonical `(0,1]²` representative: it is the `AddCircle.equivIoc`
-representative of the first torus coordinate. -/
-@[simp] theorem transverseIocRepresentative_snd (q : TransverseTorus) :
-    (transverseIocRepresentative q).2 =
-      (AddCircle.equivIoc 1 0 (q 1) : ℝ) :=
-  rfl
-
 /-- The canonical representative maps back to the original torus point. -/
 @[simp] theorem transverseTorusPoint_transverseIocRepresentative
     (q : TransverseTorus) :
@@ -715,13 +701,6 @@ def transverseGradientLInf
     (C : EuclideanCellSourceCertificate P n) :
     TransverseR3GradientLInf :=
   toLp ∞ fun j ↦ C.transverseFirstDerivativeLInf j
-
-/-- The bundled gradient of a cell certificate evaluates in direction `j` to the single bundled
-derivative field `transverseFirstDerivativeLInf j`. -/
-@[simp] theorem transverseGradientLInf_apply
-    (C : EuclideanCellSourceCertificate P n) (j : Fin 2) :
-    C.transverseGradientLInf j = C.transverseFirstDerivativeLInf j :=
-  rfl
 
 /-- The statement needed to upgrade the measurable chart transfer to the
 repository's Fourier-graph `W^{1,∞}` space.  This is a property, not an

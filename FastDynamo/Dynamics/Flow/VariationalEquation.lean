@@ -217,7 +217,7 @@ theorem flowFDeriv_eq_one_add_integral (htau : 0 ≤ tau) (t : ℝ) (x : Torus 3
     (X := literalFlowLift h P angularSpeed axialSpeed tau)
     (DX := fun s b ↦ flowFDeriv h P angularSpeed axialSpeed tau s (literalTorusPoint b))
     (differentiable_literalVelocity_lift h P angularSpeed axialSpeed tau htau)
-    (K := 2 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau)
+    (K := globalVelocityLipschitzBound h P angularSpeed axialSpeed tau)
     (fun b ↦ by
       rw [← literalFDeriv_literalTorusPoint]
       exact norm_literalFDeriv_literalVelocity_le h P angularSpeed axialSpeed tau htau _)

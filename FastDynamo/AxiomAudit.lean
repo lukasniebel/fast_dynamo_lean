@@ -237,7 +237,6 @@ release gate checks that the two agree.
 -- the global parameter choice, and the concrete global velocity field.
 -- --------------------------------------------------------------------------
 
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.AxialWeakTransfer.hasFourierWeakDerivative
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.EuclideanCellSourceCertificate.hasFourierWeakTransfer
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.EuclideanCellSourceCertificate.integral_euclideanMonomial_mul_firstDerivativeCoord
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.norm_parameterizedFullGlobalEuclideanRealSource_le_dist_sq
@@ -245,6 +244,11 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.parameterizedFullGlobalTorusFirstDerivative_eq_rescaledLocalCopy_of_mem_core
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.parameterizedFullGlobalTorusSource_eq_cell_add_axialShift_of_mem_core
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.parameterizedFullGlobalTorusSource_eq_rescaledLocalCopy_add_axialShift_of_mem_core
+#print axioms FastDynamo.integral_mul_deriv_of_translation
+#print axioms FastDynamo.lipschitzW1Inf
+#print axioms FastDynamo.transverseW1InfValue_lipschitzW1Inf_coe_ae
+#print axioms FastDynamo.transverseW1InfDeriv_lipschitzW1Inf_coe_ae
+#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.norm_fderiv_parameterizedFullGlobalPeriodizedRealSource_le
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.parameterizedFullGlobalW1Inf
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.parameterizedFullGlobalW1Inf_isTransverseDivergenceFree
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.parameterizedFullGlobalW1Inf_ne_zero
@@ -253,11 +257,7 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.exists_matchingCell_with_placedCore
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.exists_matchingCell_with_torusPlacedCore
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.nonempty
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.norm_parameterizedHelicalGlobalTorusFirstDerivative_le
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.norm_parameterizedHelicalGlobalTorusSource_le
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.parameterizedHelicalGlobalTorusFirstDerivative_transverseDivergence
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.tendsto_integral_parameterizedHelicalPartialTorusFirstDerivative
-#print axioms FastDynamo.ScaleFamily.TorusCellPlacement.tendsto_integral_parameterizedHelicalPartialTorusSource
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.torusPeriodizedExtension_eq_zero_of_not_mem_torusLocalCoreDisk
 #print axioms FastDynamo.ScaleFamily.adjacent_ratio_bounds
 #print axioms FastDynamo.ScaleFamily.axial_wavenumber_match
@@ -266,7 +266,6 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.exists_matching_scale
 #print axioms FastDynamo.ScaleFamily.iUnion_diffusivityInterval
 #print axioms FastDynamo.ScaleFamily.neighboring_intervals_overlap
-#print axioms FastDynamo.ScaleFamily.summable_of_norm_le_axialGradientScale
 #print axioms FastDynamo.TorusChartH2.transverseLaplacianFromH2_wholePlaneChartToTransverseH2
 #print axioms FastDynamo.TorusChartH2.wholePlaneChartToTransverseH2
 #print axioms FastDynamo.exists_scale_selection
@@ -283,7 +282,6 @@ release gate checks that the two agree.
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.lipschitzWith_parameterizedFullGlobalRealTorusSource
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.lipschitzWith_literalVelocity_parameterizedFullGlobalRealTorusSource
 #print axioms FastDynamo.UnitBoxPeriodization.periodization
-#print axioms FastDynamo.UnitBoxPeriodization.lipschitzWith_periodization
 #print axioms FastDynamo.UnitBoxPeriodization.eventuallyEq_translate
 #print axioms FastDynamo.transverseTorusPoint
 #print axioms FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.supportedInPlacementChart_parameterizedFullGlobalEuclideanRealSource

@@ -399,7 +399,8 @@ Lean builds this in three stages (modules
 \texttt{FastDynamo/Global/TorusVelocityConcrete.lean},
 \texttt{FastDynamo/Global/TorusAxialVelocityConcrete.lean},
 \texttt{FastDynamo/Global/TorusFullVelocityConcrete.lean},
-\texttt{FastDynamo/Global/TorusGlobalVelocityLipschitz.lean}):
+\texttt{FastDynamo/Global/TorusGlobalVelocityLipschitz.lean},
+\texttt{FastDynamo/Global/TorusGlobalVelocityGraph.lean}):
 \begin{itemize}
   \item the \emph{chart-side representative}
     \texttt{parameterizedFullGlobalEuclideanRealSource}, the literal pointwise sum
@@ -414,10 +415,9 @@ Lean builds this in three stages (modules
     bundled with two $\Lp^\infty $ derivative fields subject to the Fourier
     weak-derivative identities
     $\widehat{\partial_ju}(m)=2\pi i\,m_j\,\widehat u(m) $.  Membership in
-    $\W^{1,\infty} $ is thus carried by the type; the class is the sum of a pointwise
-    disjoint-support limit (the helical part, whose cell derivatives are \emph{not}
-    $\Lp^\infty $-summable) and an absolutely convergent $\Lp^\infty $ series
-    (the axial part).
+    $\W^{1,\infty} $ is thus carried by the type; the class is the one that
+    \texttt{lipschitzW1Inf} associates with a Lipschitz periodic field, applied to the
+    periodisation of the previous item (Lemma~\ref{lem:velocity:lipschitz-w1inf}).
 \end{itemize}
 The axial shift is the parameter \texttt{tau}; the value used downstream is the chain's
 \texttt{axialShift}.  The velocity of the main theorem is
@@ -512,7 +512,8 @@ paper's distributional statement and not merely a pointwise one.
     FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.globalVelocityCoordinateDerivativeBound,
     FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.globalVelocityLipschitzBound,
     FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.norm_fderiv_parameterizedFullGlobalEuclideanRealSource_le,
-    FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.lipschitzWith_parameterizedFullGlobalEuclideanRealSource,
+    FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.norm_fderiv_parameterizedFullGlobalPeriodizedRealSource_le,
+    FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.lipschitzWith_parameterizedFullGlobalPeriodizedRealSource,
     FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.lipschitzWith_parameterizedFullGlobalRealTorusSource,
     FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.lipschitzWith_literalVelocity_parameterizedFullGlobalRealTorusSource}
   \leanok
@@ -525,15 +526,14 @@ paper's distributional statement and not merely a pointwise one.
     L=2\Bigl(\norm{\nabla v}_\infty+\norm{\vartheta'}_\infty\frac{a_0}{R_0}\Bigr)
   \]
   with $\norm{Du(x)}\leq L $ at every point of the chart.  Consequently $u $ is Lipschitz
-  with constant $2L $ on $\T^2 $ and, after the axial extension, on $\T^3 $.
+  with constant $L $ on $\T^2 $ and, after the axial extension, on $\T^3 $.
 \end{lemma}
 
 This is the quantitative half of the paper's $\W^{1,\infty} $ claim, in slightly
 different bookkeeping.  The proof of Lemma~3.1 of the paper bounds
 $\norm{Du}\leq\norm{\nabla v}_\infty+\eta_\mathrm{ax} $ at every point; Lean proves
-an everywhere bound on the chart carrying two extra factors of $2 $: one because the
-operator norm on the pair chart is estimated by the sum of the two coordinate derivatives,
-one because the periodisation estimate compares two competing integer translates.  The
+an everywhere bound on the chart carrying an extra factor of $2 $, because the
+operator norm on the pair chart is estimated by the sum of the two coordinate derivatives.  The
 role of $\norm{\nabla v}_\infty $ is played by the sum of the two first-order Schwartz
 seminorms of the smoothed profile.  The constant is explicit but not claimed optimal, and
 no later step uses its value.
@@ -620,6 +620,30 @@ This is harmless: the shift used downstream is strictly positive.
   $\Lp^\infty $ class.
 \end{proof}
 
+\begin{lemma}[Lipschitz periodic fields belong to $\W^{1,\infty} $]
+  \label{lem:velocity:lipschitz-w1inf}
+  \lean{FastDynamo.integral_mul_deriv_of_translation,
+    FastDynamo.lipschitzW1Inf,
+    FastDynamo.transverseW1InfValue_lipschitzW1Inf_coe_ae,
+    FastDynamo.transverseW1InfDeriv_lipschitzW1Inf_coe_ae}
+  \leanok
+  Let $U:\R^2\to\R^3 $ be Lipschitz and periodic under integer translations.  Then $U $,
+  read on $\T^2 $, belongs to $\W^{1,\infty} $, and its weak derivatives agree almost
+  everywhere with its classical derivatives.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  By Rademacher's theorem $U $ is differentiable almost everywhere, with derivatives bounded by
+  the Lipschitz constant.  Let $\chi $ be a character of $\T^2 $ with
+  $\chi(y)=\e^{bs}\chi(y+se_j) $.  By translation invariance
+  $\int\chi\,U(\cdot+se_j)=\e^{bs}\int\chi\,U $; divide the difference with the value at
+  $s=0 $ by $s $ and let $s\to0 $.  The difference quotients of $U $ are bounded by the
+  Lipschitz constant and converge almost everywhere, so dominated convergence gives
+  $\int\chi\,\partial_jU=b\int\chi\,U $, which is the weak derivative identity on Fourier
+  coefficients.
+\end{proof}
+
 \begin{lemma}[Regularity and incompressibility of the velocity field on $\T^3$]
   \label{lem:global-velocity}
   \lean{FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.parameterizedFullGlobalW1Inf,
@@ -628,7 +652,7 @@ This is harmless: the shift used downstream is strictly positive.
     FastDynamo.ScaleFamily.TorusCellPlacement.FullVelocityConcrete.lipschitzWith_literalVelocity_parameterizedFullGlobalRealTorusSource}
   \leanok
   \uses{def:velocity:global-velocity, lem:velocity:divergence-free, lem:velocity:w1inf-bound,
-    lem:velocity:accumulation-decay, lem:velocity:nonvanishing}
+    lem:velocity:lipschitz-w1inf, lem:velocity:accumulation-decay, lem:velocity:nonvanishing}
   The field $u $ is a non-zero real-valued autonomous vector field belonging to
   $\W^{1,\infty}(\T^3;\R^3) $.  It is independent of $x_3 $, and $\Div u=0 $.
 \end{lemma}
@@ -640,9 +664,9 @@ it is formalised for the chart-side representative and its periodisation in
 Lemma~\ref{lem:main:velocity-regularity}.
 
 Four remarks on the Lean form.  (a) Membership in $\W^{1,\infty} $ is carried by the type
-\texttt{TransverseRealW1Inf}, so it is true by construction rather than proved; the
-content is the construction itself --- that the infinite sum does define such an element
---- together with the explicit bound of Lemma~\ref{lem:velocity:w1inf-bound}.  The
+\texttt{TransverseRealW1Inf}; the content is the construction of the element from the
+Lipschitz bound of Lemma~\ref{lem:velocity:w1inf-bound} by
+Lemma~\ref{lem:velocity:lipschitz-w1inf}.  The
 $\W^{1,\infty} $ class lives on $\T^2 $ and reaches $\T^3 $ through the axially
 independent extension \texttt{literalVelocity}, which is proved Lipschitz; there is no
 separate $\W^{1,\infty}(\T^3) $ space in the development.  (b) Reality,
@@ -657,7 +681,7 @@ of $\C^1 $, in the node \texttt{lem:main:velocity-regularity} and its Lean predi
 \begin{proof}
   \leanok
   \uses{lem:velocity:divergence-free, lem:velocity:w1inf-bound,
-    lem:velocity:accumulation-decay, lem:velocity:nonvanishing,
+    lem:velocity:lipschitz-w1inf, lem:velocity:accumulation-decay, lem:velocity:nonvanishing,
     lem:velocity:disjoint-placement}
   Incompressibility and reality are Lemma~\ref{lem:velocity:divergence-free}, the uniform
   gradient bound is Lemma~\ref{lem:velocity:w1inf-bound}, non-vanishing is
@@ -673,29 +697,10 @@ of $\C^1 $, in the node \texttt{lem:main:velocity-regularity} and its Lean predi
   distributions.
 \end{proof}
 
-\textbf{Deviation: a Fourier dominated limit, not Rademacher.}  The route just narrated is
-the paper's, and the two steps it rests on --- global
-Lipschitz-ness from the mean value theorem on the periodic lift, and the vanishing of the
-classical divergence --- are proved in Lean exactly that way
-(\texttt{lipschitzWith\_parameterizedFullGlobalEuclideanRealSource}, obtained from
-\texttt{norm\_\allowbreak fderiv\_\allowbreak parameterizedFullGlobalEuclideanRealSource\_\allowbreak le} through Mathlib's mean value inequality, and
-\texttt{parameterizedFullGlobalTorusFirstDerivative\_transverseDivergence}, which is a
-pointwise identity on the displayed representatives).  The last step is not: membership in
-$\W^{1,\infty} $ is, in this development, membership in the closed Fourier graph
-\texttt{TransverseRealW1Inf}, and no bridge \emph{Lipschitz $\Rightarrow$ Fourier graph}
---- a Rademacher theorem on $\T^2 $ together with an integration by parts for Lipschitz maps
---- exists in this library or in Mathlib in the required form.  Lean therefore builds the
-graph element directly, by a route that needs neither a $\W^{1,1} $ summation of the cells
-nor the paper's a.e.\ identification of weak and classical derivatives: the helical part is a dominated
-limit of the Fourier coefficients of the partial sums (its cell derivatives are uniformly
-bounded but \emph{not} $\Lp^\infty $-summable, so the graph norms cannot simply be added),
-the axial part is an absolutely convergent $\Lp^\infty $ series, and the two graph elements
-are added
-(\texttt{integral\_parameterizedHelicalGlobal\_weakDerivative},
-\texttt{parameterizedHelicalGlobalW1Inf}, \texttt{axialGlobalW1Inf} in
-\texttt{FastDynamo/Global/TorusFullVelocityConcrete.lean}).  The conclusion --- that the
-stored derivative fields are the Fourier weak derivatives of the stored value, and that
-their diagonal sum vanishes --- is the paper's $u\in\W^{1,\infty} $, $\Div u=0 $.
+In Lean the steps are \texttt{differentiable\_parameterizedFullGlobalPeriodizedRealSource},
+\texttt{norm\_fderiv\_parameterizedFullGlobalPeriodizedRealSource\_le}, the mean value theorem in
+\texttt{lipschitzWith\_parameterizedFullGlobalPeriodizedRealSource}, and
+Lemma~\ref{lem:velocity:lipschitz-w1inf}.
 
 \section{Why the construction stops at Lipschitz regularity}
 

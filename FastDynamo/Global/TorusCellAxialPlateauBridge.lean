@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Global.TorusAxialVelocityWeakTransfer
+public import FastDynamo.Global.TorusAxialVelocityConcrete
 
 /-!
 # The axial plateau on a placed three-quarter buffer
@@ -133,6 +133,29 @@ theorem axialOffsetTorus_eq_axialAmplitude_of_representative_core
   rw [← transverseTorusPoint_transverseIocRepresentative q]
   exact P.axialOffsetTorus_eq_axialAmplitude_of_core tau m hq
 
+/-- The descended displayed derivative at a torus point represented inside the half-open unit box
+agrees with the Euclidean derivative at that representative. -/
+theorem axialOffsetTorusDerivative_transverseTorusPoint_eq_euclidean_of_mem_Ioc
+    (P : TorusCellPlacement (r := r) supportRadius) (tau : ℝ) (n : ℕ) (j : Fin 2) {x : ℝ × ℝ}
+    (hxzero : x.1 ∈ Set.Ioc (0 : ℝ) (0 + 1))
+    (hxone : x.2 ∈ Set.Ioc (0 : ℝ) (0 + 1)) :
+    P.axialOffsetTorusDerivative tau n j (transverseTorusPoint x) =
+      P.axialOffsetEuclideanDerivative tau n j x := by
+  have hrep : transverseIocRepresentative (transverseTorusPoint x) = x :=
+    transverseIocRepresentative_transverseTorusPoint_of_mem_Ioc hxzero hxone
+  have hbuffer_iff : transverseTorusPoint x ∈ P.torusBufferDisk n ↔
+      x ∈ P.scaleFamily.bufferDisk n := by
+    rw [P.mem_torusBufferDisk_iff_transverseIocRepresentative n, hrep]
+  by_cases hx : x ∈ P.scaleFamily.bufferDisk n
+  · change P.periodizedExtension n
+      (P.axialOffsetEuclideanDerivative tau n j) x = _
+    exact P.periodizedExtension_eq_source n _ hx
+  · have hq : transverseTorusPoint x ∉ P.torusBufferDisk n :=
+      hbuffer_iff.not.mpr hx
+    rw [P.axialOffsetTorusDerivative_eq_zero_of_not_mem_buffer tau n j hq,
+      P.axialOffsetEuclideanDerivative_eq_zero_of_not_mem_bufferDisk
+        tau n j hx]
+
 /-- Each descended displayed derivative vanishes on the closed
 three-quarter Euclidean core. -/
 theorem axialOffsetTorusDerivative_eq_zero_of_dist_le_three_quarters
@@ -146,7 +169,7 @@ theorem axialOffsetTorusDerivative_eq_zero_of_dist_le_three_quarters
     ⟨hchart.1.1, by linarith [hchart.1.2]⟩
   have hxone : x.2 ∈ Set.Ioc (0 : ℝ) (0 + 1) :=
     ⟨by linarith [hchart.2.1], by linarith [hchart.2.2]⟩
-  rw [AxialWeakTransfer.axialOffsetTorusDerivative_transverseTorusPoint_eq_euclidean_of_mem_Ioc
+  rw [axialOffsetTorusDerivative_transverseTorusPoint_eq_euclidean_of_mem_Ioc
     P tau m j hxzero hxone]
   exact P.axialOffsetEuclideanDerivative_eq_zero_of_dist_le_three_quarters
     tau m j hx

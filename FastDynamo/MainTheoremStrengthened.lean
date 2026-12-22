@@ -219,9 +219,9 @@ theorem lipschitzWith_mainVelocityChartRepresentative :
     mainParameterChoice.tau mainParameterChoice.tau_nonneg
 
 /-- The torus-side representative is Lipschitz for the quotient metric of the
-transverse torus, with twice the chart-side constant. -/
+transverse torus, with the same constant. -/
 theorem lipschitzWith_mainVelocityTorusRepresentative :
-    LipschitzWith (2 * Real.toNNReal mainVelocityLipschitzBound)
+    LipschitzWith (Real.toNNReal mainVelocityLipschitzBound)
       mainVelocityTorusRepresentative :=
   lipschitzWith_parameterizedFullGlobalRealTorusSource
     globalSeedInterface.smoothingWidth mainParameterChoice.placement
@@ -230,10 +230,9 @@ theorem lipschitzWith_mainVelocityTorusRepresentative :
 
 /-! ## Regularity of the periodised representative -/
 
-/-- The periodised representative is Lipschitz with twice the chart-side
-constant. -/
+/-- The periodised representative is Lipschitz with the same constant. -/
 theorem lipschitzWith_mainVelocityPeriodizedRepresentative :
-    LipschitzWith (2 * Real.toNNReal mainVelocityLipschitzBound)
+    LipschitzWith (Real.toNNReal mainVelocityLipschitzBound)
       mainVelocityPeriodizedRepresentative :=
   lipschitzWith_parameterizedFullGlobalPeriodizedRealSource
     globalSeedInterface.smoothingWidth mainParameterChoice.placement
@@ -300,7 +299,7 @@ def mainLiteralVelocity : Torus 3 → R3 :=
 
 /-- **The velocity is Lipschitz on the literal three-torus.** -/
 theorem lipschitzWith_mainLiteralVelocity :
-    LipschitzWith (2 * Real.toNNReal mainVelocityLipschitzBound) mainLiteralVelocity :=
+    LipschitzWith (Real.toNNReal mainVelocityLipschitzBound) mainLiteralVelocity :=
   lipschitzWith_literalVelocity_parameterizedFullGlobalRealTorusSource
     globalSeedInterface.smoothingWidth mainParameterChoice.placement
     globalSeedInterface.angularSpeed globalSeedInterface.axialSpeed
@@ -528,14 +527,14 @@ structure MainTheoremStrengthened : Prop where
     ¬ ContinuousAt (fderiv ℝ mainVelocityPeriodizedRepresentative) accumulationPoint
   /-- The periodised representative is Lipschitz. -/
   periodized_lipschitz :
-    LipschitzWith (2 * Real.toNNReal mainVelocityLipschitzBound)
+    LipschitzWith (Real.toNNReal mainVelocityLipschitzBound)
       mainVelocityPeriodizedRepresentative
   /-- The torus-side representative is Lipschitz for the quotient metric. -/
   torusRepresentative_lipschitz :
-    LipschitzWith (2 * Real.toNNReal mainVelocityLipschitzBound) mainVelocityTorusRepresentative
+    LipschitzWith (Real.toNNReal mainVelocityLipschitzBound) mainVelocityTorusRepresentative
   /-- The velocity on the literal three-torus is Lipschitz. -/
   literalVelocity_lipschitz :
-    LipschitzWith (2 * Real.toNNReal mainVelocityLipschitzBound) mainLiteralVelocity
+    LipschitzWith (Real.toNNReal mainVelocityLipschitzBound) mainLiteralVelocity
   /-- The magnetic clauses on the literal three-torus: the norm law of the transported real
   trajectory inside `L²(Torus 3; ℝ³)`, and the identification of its complexification with
   the orbit of the transported real datum under `literalInductionSemigroup`. -/

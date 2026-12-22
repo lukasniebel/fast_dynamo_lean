@@ -101,12 +101,12 @@ theorem hasFDerivAt_literalVelocity_lift (htau : 0 ≤ tau) (a : R3) :
   rw [literalFDeriv_literalTorusPoint]
   exact (differentiable_literalVelocity_lift h P angularSpeed axialSpeed tau htau a).hasFDerivAt
 
-/-- **The bound on `∇u`**: the lift of `u` is Lipschitz with twice the constant of
+/-- **The bound on `∇u`**: the lift of `u` is Lipschitz with the constant of
 `lem:global-velocity`. -/
 theorem norm_literalFDeriv_literalVelocity_le (htau : 0 ≤ tau) (x : Torus 3) :
     ‖literalFDeriv (literalVelocity
         (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) x‖ ≤
-      2 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
+      globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
   have hnn := globalVelocityLipschitzBound_nonneg h P angularSpeed axialSpeed tau htau
   have hproj : LipschitzWith 1 flowPairProjection := by
     refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
@@ -116,12 +116,7 @@ theorem norm_literalFDeriv_literalVelocity_le (htau : 0 ≤ tau) (x : Torus 3) :
     h P angularSpeed axialSpeed tau htau).comp hproj
   have := norm_fderiv_le_of_lipschitz (x₀ := literalIocRepresentative x) ℝ hlip
   rw [← literalVelocity_lift_eq h P angularSpeed axialSpeed tau] at this
-  have h2 : ((2 * Real.toNNReal (globalVelocityLipschitzBound h P angularSpeed axialSpeed tau) *
-      1 : ℝ≥0) : ℝ) = 2 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
-    push_cast
-    rw [Real.coe_toNNReal _ hnn, mul_one]
-  rw [h2] at this
-  exact this
+  rwa [mul_one, Real.coe_toNNReal _ hnn] at this
 
 /-- `∇u` is a measurable function on the torus. -/
 theorem measurable_literalFDeriv_literalVelocity :
@@ -230,7 +225,7 @@ theorem memLp_top_literalStretch (htau : 0 ≤ tau) :
       (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) x)) ∞
       (volume : Measure (Torus 3)) := by
   refine memLp_top_of_bound ?_
-    (6 * (2 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau))
+    (6 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau)
     (Filter.Eventually.of_forall fun x ↦ ?_)
   · exact (continuous_r3Complexify.measurable.comp
       (measurable_literalFDeriv_literalVelocity h P angularSpeed axialSpeed tau)
@@ -269,22 +264,22 @@ theorem literalStretchL2_coe_ae (htau : 0 ≤ tau) (B : LiteralC3L2) :
 theorem norm_literalStretchL2_le (htau : 0 ≤ tau) :
     ‖literalStretchL2 (literalVelocity
         (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau))‖ ≤
-      12 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
+      6 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
   have hnn := globalVelocityLipschitzBound_nonneg h P angularSpeed axialSpeed tau htau
   have hA : ‖literalStretchLInf (literalVelocity
       (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau))‖ ≤
-        12 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
+        6 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
     have hae : ∀ᵐ x : Torus 3 ∂(volume : Measure (Torus 3)),
         ‖(literalStretchLInf (literalVelocity
           (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) :
             Torus 3 → C3 →L[ℂ] C3) x‖ ≤
-          12 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
+          6 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
       filter_upwards [literalStretchLInf_coe_ae h P angularSpeed axialSpeed tau htau] with x hx
       rw [hx]
       calc _ ≤ 6 * ‖literalFDeriv (literalVelocity
               (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) x‖ :=
             norm_r3Complexify_le _
-        _ ≤ 6 * (2 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau) :=
+        _ ≤ 6 * globalVelocityLipschitzBound h P angularSpeed axialSpeed tau :=
             mul_le_mul_of_nonneg_left
               (norm_literalFDeriv_literalVelocity_le h P angularSpeed axialSpeed tau htau x)
               (by norm_num)

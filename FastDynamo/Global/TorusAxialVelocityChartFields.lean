@@ -1,7 +1,8 @@
 module
 
 public import FastDynamo.Global.TorusChartWeakTransfer
-public import FastDynamo.Global.CellSeriesSummability
+public import FastDynamo.Global.TorusCellPlacement
+public import FastDynamo.Local.ParameterizedHelicalProfile
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
@@ -25,9 +26,7 @@ Proved here: the exact constant-core and buffer support statements, pointwise re
 displayed classical derivatives and their divergence cancellation, and the scale bounds — all
 in the Euclidean chart.  The descent of these fields to the transverse torus, their
 pointwise summability and the disjoint-support formulae are in
-`Global/TorusAxialVelocityConcrete.lean`, which imports this module; the final identification
-of the descended derivative representatives as Fourier weak derivatives is carried out
-downstream in `Global/TorusAxialVelocityWeakTransfer.lean`.
+`Global/TorusAxialVelocityConcrete.lean`, which imports this module.
 -/
 
 @[expose] public section
@@ -467,27 +466,6 @@ theorem axialOffsetEuclidean_contDiff
     ContDiff ℝ (⊤ : ℕ∞) (P.axialOffsetEuclidean tau n) := by
   exact (ContDiff.const_smul (P.scaleFamily.axialAmplitude tau n)
     (P.axialCellCutoff_contDiff n)).smul_const axialUnitR3
-
-/-- The Euclidean axial cell field is measurable, being continuous. -/
-theorem axialOffsetEuclidean_measurable
-    (P : TorusCellPlacement (r := r) supportRadius) (tau : ℝ) (n : ℕ) :
-    Measurable (P.axialOffsetEuclidean tau n) :=
-  (P.axialOffsetEuclidean_contDiff tau n).continuous.measurable
-
-/-- The displayed transverse derivative of the Euclidean axial cell field is measurable, using
-measurability of `x ↦ fderiv` applied to a fixed vector. -/
-theorem axialOffsetEuclideanDerivative_measurable
-    (P : TorusCellPlacement (r := r) supportRadius) (tau : ℝ) (n : ℕ)
-    (j : Fin 2) : Measurable (P.axialOffsetEuclideanDerivative tau n j) := by
-  have hmeas : Measurable
-      (fun x : ℝ × ℝ ↦
-        fderiv ℝ (P.axialCellCutoff n) x (pairBasis j)) :=
-    measurable_fderiv_apply_const ℝ (P.axialCellCutoff n) (pairBasis j)
-  have hcut : Measurable (P.axialCellCutoffDerivative n j) := by
-    convert hmeas using 1
-    funext x
-    exact (P.fderiv_axialCellCutoff_apply_pairBasis n j x).symm
-  exact (hcut.const_mul _).smul_const axialUnitR3
 
 /-- The Fréchet derivative of the Euclidean axial cell field, evaluated on the `j`-th coordinate
 basis vector, is the displayed field `axialOffsetEuclideanDerivative`, namely

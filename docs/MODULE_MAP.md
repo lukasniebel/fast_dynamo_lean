@@ -218,13 +218,13 @@ The whole-plane substrate, `Analysis/` and `Operator/`:
 | `Global/TorusHelicalSource.lean` | `u_n^loc`, the rescaled helical copies of `eq:local-copy` |
 | `Global/TorusAxialVelocityChartFields.lean` | `u_n^ax = a_n ϑ(\|y − p_n\|/R_n) e₃` of `eq:axial-offset` on the chart |
 | `Global/TorusAxialVelocityConcrete.lean`, `Global/TorusAxialPlateauRadial.lean` | descent of the axial velocity to `T²`; the radial taper |
-| `Global/TorusAxialVelocityWeakTransfer.lean` | the weak derivatives of the axial fields after descent |
 | `Global/TorusChartWeakTransfer.lean`, `Global/TorusChartFourierWeakTransfer.lean` | transfer of placed Euclidean sources to `T²`, with their Fourier weak derivatives |
-| `Global/CellSeriesSummability.lean` | summability of the series of placed cell fields, from the amplitude and gradient scales |
 | `Global/TorusVelocityConcrete.lean` | the helical part of `u` on `T²` |
-| `Global/TorusFullVelocityConcrete.lean` | `u` of `eq:global-u` as `parameterizedFullGlobalW1Inf` |
+| `Global/TorusFullVelocityConcrete.lean` | the pointwise representatives of `u` of `eq:global-u` and of its derivatives |
 | `Global/TorusGlobalVelocityLipschitz.lean` | the global Lipschitz bound and the periodised representative |
-| `Global/TorusGlobalVelocityDerivativeBridge.lean` | the stored `W^{1,∞}` derivatives of `u` are its classical derivatives at every point of the plane, not only almost everywhere |
+| `Global/TorusGlobalVelocityDerivativeBridge.lean` | the sum of the cell derivatives is the classical derivative of `u` at every point of the plane |
+| `Global/LipschitzW1Inf.lean`, `Analysis/TranslationByParts.lean` | a periodic Lipschitz field belongs to `W^{1,∞}`, with its classical derivatives as weak derivatives (`lipschitzW1Inf`) |
+| `Global/TorusGlobalVelocityGraph.lean` | `u` as an element of `W^{1,∞}` (`parameterizedFullGlobalW1Inf`), divergence free and non-zero |
 | `Global/TorusGlobalVelocityRegularity.lean`, `Global/TorusGlobalVelocityQualitative.lean` | differentiable everywhere, smooth off the accumulation point, `Du = 0` there, not `C¹` (along the cell centres, where `Du` is the rotation generator of angular speed `Ω`, as in §3.4), non-zero |
 | `Global/PairChartRotation.lean` | rigid rotations `R_α` of the chart plane (also used in §4) |
 
@@ -233,10 +233,9 @@ The whole-plane substrate, `Analysis/` and `Operator/`:
 `witnessSupportRadius_le_placementRadius`; the parameter record carries the placement at that
 radius as the field `jointPlacement`, `placement` is the derived reading at `1+h` used by the
 velocity constructors, and `witnessSupport` (`L_* ℓ_n < R_n/5`) is a theorem rather than a
-field.  Lean proves `u ∈ W^{1,∞}` by a Fourier dominated limit for the helical part and an
-absolutely summable `L∞` series for the axial part, not by the paper's "the weak derivative of a
-Lipschitz function agrees a.e. with its classical derivative"; the global Lipschitz bound and the
-pointwise vanishing of the classical divergence are proved as the paper proves them.
+field.  `u ∈ W^{1,∞}` is proved as in the paper: `u` is differentiable everywhere with
+bounded derivative, so the mean value theorem on the periodic lift gives the global Lipschitz
+bound, and the weak derivative of a Lipschitz field agrees a.e. with its classical derivative.
 
 ## §4 — particle dynamics and the ideal induction group
 

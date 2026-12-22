@@ -1,7 +1,8 @@
 module
 
 public import FastDynamo.Global.TorusChartWeakTransfer
-public import FastDynamo.Global.CellSeriesSummability
+public import FastDynamo.Global.TorusCellPlacement
+public import FastDynamo.Local.ParameterizedHelicalProfile
 
 /-!
 # Fourier weak derivatives for quotient-periodized cell sources

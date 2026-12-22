@@ -1,6 +1,7 @@
 module
 
 public import FastDynamo.Analysis.LiteralTorusRepresentative
+public import FastDynamo.Analysis.TranslationByParts
 
 /-!
 # Fourier coefficients of the partial derivatives of a test function on `T³`
@@ -277,11 +278,6 @@ theorem exists_axis_increment_bound {w : Torus 3 → ℂ} (hw : ContDiff ℝ 1 (
 
 /-! ## Integration by parts along a coordinate axis -/
 
-/-- The slope at the origin of a complex-valued function of a real variable. -/
-theorem slope_zero_eq_div_complex (f : ℝ → ℂ) (s : ℝ) : slope f 0 s = (f s - f 0) / (s : ℂ) := by
-  show (s - 0)⁻¹ • (f s - f 0) = _
-  rw [sub_zero, Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
-
 /-- **Integration by parts along the `i`-th coordinate axis.**  If a bounded continuous weight
 `F` of unit modulus satisfies the exact translation law `F x = e^{b s} F(x + s eᵢ)` for every
 `s`, then testing the `i`-th partial derivative of a function `w` against `F` multiplies the
@@ -289,10 +285,8 @@ test of `w` itself by `b`.  The function `w` only needs an everywhere differenti
 increments bounded by `C |t|` (as for a Lipschitz lift).
 
 This is the abstract form of step (i) of the solenoidality argument of `cor:ideal-growth`
-(divergence-constraint paragraph of its proof).  No fundamental-domain computation and no Fubini
-theorem enters: the torus volume is translation invariant, so `s ↦ ∫ F · w(· + s eᵢ)` equals
-`e^{b s}` times its value at `s = 0`, and differentiating that identity at the origin — the
-difference quotients being dominated by a constant — is the assertion. -/
+(divergence-constraint paragraph of its proof), an instance of `integral_mul_deriv_of_translation`
+(`FastDynamo/Analysis/TranslationByParts.lean`). -/
 theorem integral_mul_torusGradient_of_translation_of_increment {w : Torus 3 → ℂ}
     (hw : Differentiable ℝ (torusLift w))
     (hinc : ∃ C : ℝ, ∀ (x : Torus 3) (i : Fin 3) (t : ℝ), |t| ≤ 1 →
@@ -307,101 +301,9 @@ theorem integral_mul_torusGradient_of_translation_of_increment {w : Torus 3 → 
   obtain ⟨M, hM⟩ := exists_bound_comp_literalIocRepresentative hwcont
   have hMw : ∀ x, ‖w x‖ ≤ M := fun x ↦ by simpa using hM x
   obtain ⟨C, hC⟩ := hinc
-  -- integrability of every translate
-  have hInt : ∀ s : ℝ, Integrable (fun x : Torus 3 ↦ F x * w (x + torusAxisShift i s))
-      (volume : Measure (Torus 3)) := by
-    intro s
-    refine torusIntegrable_of_bound (C := M)
-      (hFcont.measurable.mul (hwmeas.comp (measurable_add_const _))) fun x ↦ ?_
-    rw [norm_mul, hFnorm, one_mul]
-    exact hMw _
-  have hInt0 : Integrable (fun x : Torus 3 ↦ F x * w x) (volume : Measure (Torus 3)) := by
-    refine torusIntegrable_of_bound (C := M) (hFcont.measurable.mul hwmeas) fun x ↦ ?_
-    rw [norm_mul, hFnorm, one_mul]
-    exact hMw _
-  -- the exact translation law for the tested integral
-  have hJ : ∀ s : ℝ, (∫ x : Torus 3, F x * w (x + torusAxisShift i s))
-      = Complex.exp (b * (s : ℂ)) * ∫ x : Torus 3, F x * w x := by
-    intro s
-    have hshift : ∀ x : Torus 3, F x * w (x + torusAxisShift i s)
-        = (fun y : Torus 3 ↦ Complex.exp (b * (s : ℂ)) * (F y * w y))
-            (x + torusAxisShift i s) := by
-      intro x
-      show F x * w (x + torusAxisShift i s)
-        = Complex.exp (b * (s : ℂ)) * (F (x + torusAxisShift i s) * w (x + torusAxisShift i s))
-      rw [← mul_assoc, ← hFtrans s x]
-    have htrans : (∫ x : Torus 3, Complex.exp (b * (s : ℂ)) *
-        (F (x + torusAxisShift i s) * w (x + torusAxisShift i s)))
-        = ∫ y : Torus 3, Complex.exp (b * (s : ℂ)) * (F y * w y) :=
-      integral_add_right_eq_self
-        (fun y : Torus 3 ↦ Complex.exp (b * (s : ℂ)) * (F y * w y)) (torusAxisShift i s)
-    calc (∫ x : Torus 3, F x * w (x + torusAxisShift i s))
-        = ∫ x : Torus 3, Complex.exp (b * (s : ℂ)) *
-            (F (x + torusAxisShift i s) * w (x + torusAxisShift i s)) :=
-          integral_congr_ae (Filter.Eventually.of_forall hshift)
-      _ = ∫ y : Torus 3, Complex.exp (b * (s : ℂ)) * (F y * w y) := htrans
-      _ = Complex.exp (b * (s : ℂ)) * ∫ x : Torus 3, F x * w x := integral_const_mul _ _
-  have hJ0 : (∫ x : Torus 3, F x * w (x + torusAxisShift i 0))
-      = ∫ x : Torus 3, F x * w x := by simp
-  -- the derivative of the tested integral at the origin
-  have hderiv : HasDerivAt (fun s : ℝ ↦ ∫ x : Torus 3, F x * w (x + torusAxisShift i s))
-      (b * ∫ x : Torus 3, F x * w x) 0 := by
-    rw [funext hJ]
-    have h1 : HasDerivAt (fun s : ℝ ↦ (s : ℂ)) 1 0 := Complex.ofRealCLM.hasDerivAt
-    have h2 : HasDerivAt (fun s : ℝ ↦ b * (s : ℂ)) (b * 1) 0 := h1.const_mul b
-    simpa using h2.cexp.mul_const (∫ x : Torus 3, F x * w x)
-  -- a sequence of nonzero parameters tending to zero
-  have hτpos : ∀ n : ℕ, 0 < 1 / ((n : ℝ) + 1) := fun n ↦ by positivity
-  have hτle : ∀ n : ℕ, |1 / ((n : ℝ) + 1)| ≤ 1 := by
-    intro n
-    rw [abs_of_pos (hτpos n), div_le_one (by positivity)]
-    have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    linarith
-  have hτne : Filter.Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) Filter.atTop
-      (nhdsWithin 0 {(0 : ℝ)}ᶜ) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-      tendsto_one_div_add_atTop_nhds_zero_nat
-      (Filter.Eventually.of_forall fun n ↦ (hτpos n).ne')
-  -- first limit: the slope of the tested integral
-  have hlim1 : Filter.Tendsto
-      (fun n : ℕ ↦ ((∫ x : Torus 3, F x * w (x + torusAxisShift i (1 / ((n : ℝ) + 1))))
-          - ∫ x : Torus 3, F x * w x) / ((1 / ((n : ℝ) + 1) : ℝ) : ℂ))
-      Filter.atTop (nhds (b * ∫ x : Torus 3, F x * w x)) := by
-    refine ((hasDerivAt_iff_tendsto_slope.mp hderiv).comp hτne).congr fun n ↦ ?_
-    rw [Function.comp_apply, slope_zero_eq_div_complex, hJ0]
-  -- second limit: dominated convergence of the difference quotients
-  have hlim2 : Filter.Tendsto
-      (fun n : ℕ ↦ ∫ x : Torus 3, F x *
-          ((w (x + torusAxisShift i (1 / ((n : ℝ) + 1))) - w x) /
-            ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)))
-      Filter.atTop (nhds (∫ x : Torus 3, F x * torusGradient w x i)) := by
-    refine MeasureTheory.tendsto_integral_of_dominated_convergence (fun _ ↦ C) (fun n ↦ ?_)
-      (integrable_const C) (fun n ↦ ?_) ?_
-    · exact ((hFcont.measurable.mul (((hwmeas.comp (measurable_add_const _)).sub
-        hwmeas).div_const _))).aestronglyMeasurable
-    · filter_upwards with x
-      rw [norm_mul, hFnorm, one_mul, norm_div, Complex.norm_real, Real.norm_eq_abs,
-        div_le_iff₀ (abs_pos.mpr (hτpos n).ne')]
-      exact hC x i _ (hτle n)
-    · filter_upwards with x
-      have hd := hasDerivAt_torusAxisShift hw x i
-      refine Filter.Tendsto.const_mul (F x)
-        (((hasDerivAt_iff_tendsto_slope.mp hd).comp hτne).congr fun n ↦ ?_)
-      rw [Function.comp_apply, slope_zero_eq_div_complex]
-      simp
-  -- the two limits agree
-  have hEq : ∀ n : ℕ, (∫ x : Torus 3, F x *
-      ((w (x + torusAxisShift i (1 / ((n : ℝ) + 1))) - w x) /
-        ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)))
-      = ((∫ x : Torus 3, F x * w (x + torusAxisShift i (1 / ((n : ℝ) + 1))))
-          - ∫ x : Torus 3, F x * w x) / ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) := by
-    intro n
-    rw [show (fun x : Torus 3 ↦ F x * ((w (x + torusAxisShift i (1 / ((n : ℝ) + 1))) - w x)
-        / ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)))
-        = fun x : Torus 3 ↦ (F x * w (x + torusAxisShift i (1 / ((n : ℝ) + 1))) - F x * w x)
-          / ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) from funext fun x ↦ by ring,
-      integral_div, integral_sub (hInt _) hInt0]
-  exact tendsto_nhds_unique (hlim2.congr hEq) hlim1
+  exact integral_mul_deriv_of_translation (torusAxisShift_zero i) hFcont.measurable
+    (fun x ↦ (hFnorm x).le) hwmeas hMw (fun x t ht ↦ hC x i t ht)
+    (Filter.Eventually.of_forall fun x ↦ hasDerivAt_torusAxisShift hw x i) hFtrans
 
 /-- **Integration by parts against a character** on the literal three-torus: the `m`-th Fourier
 coefficient of the `i`-th partial derivative of a function with everywhere differentiable lift and

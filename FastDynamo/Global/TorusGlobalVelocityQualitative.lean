@@ -7,9 +7,8 @@ public import FastDynamo.Global.TorusIocFundamentalBox
 /-!
 # Qualitative properties of the concrete global velocity
 
-`TorusFullVelocityConcrete` constructs the actual global Fourier-`W^{1,∞}`
-graph element and proves reality, the weak derivative identities, transverse
-incompressibility, and the literal one-cell formula.  This file records the
+`TorusFullVelocityConcrete` defines the representatives of the global velocity and proves
+reality, transverse incompressibility, and the literal one-cell formula.  This file records the
 remaining elementary qualitative consequences which are visible directly
 from the cell geometry.
 
@@ -287,22 +286,6 @@ def parameterizedFullGlobalRealTorusSource
   parameterizedHelicalGlobalRealTorusSource h P angularSpeed axialSpeed q +
     P.axialOffsetGlobalTorus tau q
 
-/-- The value stored in the full global `W¹⁻∞` graph has the preceding
-literal real representative almost everywhere. -/
-theorem transverseW1InfValue_parameterizedFullGlobalW1Inf_eq_realSource_ae
-    (h : PonomarenkoSmoothingWidth)
-    (P : TorusCellPlacement (r := r) (1 + (h : ℝ)))
-    (angularSpeed axialSpeed tau : ℝ) (htau : 0 ≤ tau) :
-    (transverseW1InfValue (parameterizedFullGlobalW1Inf
-        h P angularSpeed axialSpeed tau htau) : TransverseTorus → R3)
-      =ᵐ[transverseMeasure]
-        parameterizedFullGlobalRealTorusSource
-          h P angularSpeed axialSpeed tau := by
-  filter_upwards [
-    transverseW1InfValue_parameterizedFullGlobalW1Inf_coe_ae
-      h P angularSpeed axialSpeed tau htau] with q hq
-  simpa only [parameterizedFullGlobalRealTorusSource] using hq
-
 /-- On a local-flow core, the full global source is exactly the
 paper's translated and rescaled reference profile (`eq:local-copy`) plus the constant axial shift.
 This expands the certificate-valued statement in
@@ -536,36 +519,6 @@ theorem parameterizedFullGlobalTorusSource_ne_zero
     (transverseTorusPoint (axialAnnulusWitness P 0))
   exact parameterizedFullGlobalTorusSource_at_axialAnnulusWitness_ne_zero
     h P angularSpeed axialSpeed htau 0 hat
-
-/-- The actual quotient `W¹⁻∞` global velocity is nonzero for every
-positive axial-separation parameter.  Unlike point evaluation, this statement
-about an `L∞` equivalence class needs a positive-measure region; the explicit
-witness neighbourhood above supplies it. -/
-theorem parameterizedFullGlobalW1Inf_ne_zero
-    (h : PonomarenkoSmoothingWidth)
-    (P : TorusCellPlacement (r := r) (1 + (h : ℝ)))
-    (angularSpeed axialSpeed : ℝ) {tau : ℝ} (htau : 0 < tau) :
-    parameterizedFullGlobalW1Inf
-      h P angularSpeed axialSpeed tau htau.le ≠ 0 := by
-  intro hzero
-  have hrepresentative :=
-    transverseW1InfValue_parameterizedFullGlobalW1Inf_eq_realSource_ae
-      h P angularSpeed axialSpeed tau htau.le
-  rw [hzero] at hrepresentative
-  have hsourceZero : ∀ᵐ q ∂transverseMeasure,
-      parameterizedFullGlobalRealTorusSource
-        h P angularSpeed axialSpeed tau q = 0 := by
-    filter_upwards [hrepresentative] with q hq
-    simpa using hq.symm
-  have hsetNe : transverseMeasure
-      (torusAxialAnnulusWitnessNeighborhood P 0) ≠ 0 :=
-    ne_of_gt (measure_torusAxialAnnulusWitnessNeighborhood_pos P 0)
-  obtain ⟨q, hqmem, hqzero⟩ :=
-    Measure.exists_mem_of_measure_ne_zero_of_ae hsetNe
-      (ae_restrict_of_ae hsourceZero)
-  rw [parameterizedFullGlobalRealTorusSource_eq_axialShift_of_mem_witnessNeighborhood
-    h P angularSpeed axialSpeed tau 0 hqmem] at hqzero
-  exact axialAmplitude_smul_axialUnitR3_ne_zero P htau 0 hqzero
 
 /-! ## The Euclidean cell sum at the accumulation point -/
 

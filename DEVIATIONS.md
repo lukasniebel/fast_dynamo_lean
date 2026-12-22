@@ -55,8 +55,9 @@ Fourier coefficient (a closed "Fourier graph" subspace of `L^∞ × (L^∞)²`).
 which is `Div u = 0` for an `x₃`-independent field.  The norm is the norm of this graph
 space, `‖u‖ = max(‖u‖_∞, ‖∂₁u‖_∞, ‖∂₂u‖_∞)` with `‖·‖_∞` the essential supremum of the
 Euclidean norm; it is a `W^{1,∞}` norm (`∂₃u = 0`), and the paper does not fix one.
-`W^{1,∞}` is not identified with the Lipschitz class in general; for the constructed velocity a
-Lipschitz representative is proved separately (B1, C3.5). \
+Every Lipschitz periodic field gives an element of this space, whose weak derivatives are its
+classical ones (`lipschitzW1Inf`), and the constructed velocity is obtained in this way (C3.6);
+the converse, a Lipschitz representative for every element, is not proved. \
 **Effect:** existential statements about the velocity (Theorem 1.2) are **stronger**; statements
 quantified over all velocities are **narrower** — this matters for `γ(u,ε)` and the notions of
 dynamo, which Lean defines only for `x₃`-independent `u` (B3, C1.2), and for Lemma A.1, which
@@ -827,17 +828,18 @@ holds at the witnesses. \
 
 #### Arguments
 
-**C3.6. `W^{1,∞}` membership.**  (proof of `lem:global-velocity`) \
-**Paper:** `u` is differentiable everywhere with `‖Du‖ ≤ ‖∇v‖_∞ + η_ax`; mean-value theorem on
-the periodic lift; the weak derivative of a Lipschitz function agrees a.e. with the classical
-one. \
-**Lean:** the first two steps as in the paper, with an explicit constant
-`mainVelocityLipschitzBound` and a further factor `2` for the periodisation
-(`lipschitzWith_mainLiteralVelocity`); the last step is replaced by constructing the Fourier graph
-element directly (a dominated limit of Fourier coefficients for the helical part, an absolutely
-convergent `L^∞` series for the axial part; `FastDynamo/Global/TorusFullVelocityConcrete.lean`,
-`FastDynamo/Global/TorusGlobalVelocityRegularity.lean`). \
-**Effect:** **different route**.
+**C3.6. The Lipschitz constant.**  (proof of `lem:global-velocity`) \
+**Paper:** `‖Du‖ ≤ ‖∇v‖_∞ + η_ax` everywhere; `u` is globally Lipschitz with this bound. \
+**Lean:** the explicit constant `globalVelocityLipschitzBound`
+(`mainVelocityLipschitzBound` at the velocity), which is `2(‖∇v‖ + ‖ϑ'‖_∞ a_0/R_0)` with `‖∇v‖`
+the sum of two first-order Schwartz seminorms; the factor `2` comes from estimating the operator
+norm by the sum of the two coordinate derivatives.  The argument is the paper's: `u` is
+differentiable everywhere with this bound, the mean value theorem on the periodic lift gives the
+Lipschitz bound (`lipschitzWith_parameterizedFullGlobalPeriodizedRealSource`), and the weak
+derivative of a Lipschitz field agrees almost everywhere with its classical derivative
+(`lipschitzW1Inf`, `transverseW1InfDeriv_lipschitzW1Inf_coe_ae`,
+`FastDynamo/Global/LipschitzW1Inf.lean`), so `u ∈ W^{1,∞}`. \
+**Effect:** **choice** (an explicit constant).
 
 **C3.7. Minor points of §3.**  The distance bound to `p_∞` is proved in the strict form
 `> 3R_n` (paper `≥ 3R_n`); §3.4 extracts only the entry `Ω` of `Du(p_n)`, which suffices for the

@@ -151,7 +151,6 @@ public import FastDynamo.Global.TorusChartEmbedding
 public import FastDynamo.Global.TorusChartL2Operators
 public import FastDynamo.Global.TorusIocFundamentalBox
 public import FastDynamo.Global.TorusChartH2Transfer
-public import FastDynamo.Global.CellSeriesSummability
 public import FastDynamo.Operator.CompactAtkinson
 public import FastDynamo.Operator.CompactAtkinsonIndexZero
 public import FastDynamo.Operator.ResolventAnnulus
@@ -170,7 +169,6 @@ public import FastDynamo.Global.MatchingCellScalingParameters
 public import FastDynamo.Global.TorusAxialVelocityChartFields
 public import FastDynamo.Global.TorusAxialVelocityConcrete
 public import FastDynamo.Global.TorusAxialPlateauRadial
-public import FastDynamo.Global.TorusAxialVelocityWeakTransfer
 public import FastDynamo.Global.TorusFullVelocityConcrete
 public import FastDynamo.Global.FrequencyRatioDichotomy
 public import FastDynamo.Global.DomainOperatorNumericalRange
@@ -345,6 +343,7 @@ public import FastDynamo.MainTheorem
 public import FastDynamo.Global.GlobalSpectralTransferAllCells
 public import FastDynamo.Analysis.LiteralThreeTorus
 public import FastDynamo.Analysis.TorusNet
+public import FastDynamo.Analysis.TranslationByParts
 public import FastDynamo.Analysis.EntropyCriterion
 public import FastDynamo.Analysis.LiteralTorusRepresentative
 public import FastDynamo.Analysis.LiteralThreeTorusGradient
@@ -371,6 +370,8 @@ public import FastDynamo.Dynamics.IdealWeakForm
 public import FastDynamo.Dynamics.IdealWeakFormRescaling
 public import FastDynamo.Dynamics.SemigroupGenerator
 public import FastDynamo.Global.TorusGlobalVelocityDerivativeBridge
+public import FastDynamo.Global.LipschitzW1Inf
+public import FastDynamo.Global.TorusGlobalVelocityGraph
 public import FastDynamo.Operator.StrongHolomorphy
 public import FastDynamo.Operator.UnboundedResolvent
 public import FastDynamo.Analysis.LiteralTorusMollifier

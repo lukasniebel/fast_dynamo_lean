@@ -279,13 +279,6 @@ theorem axialAmplitude_pos (f : ScaleFamily r) {tau : ℝ} (htau : 0 < tau)
     (n : ℕ) : 0 < f.axialAmplitude tau n := by
   exact mul_pos (div_pos htau p.wavenumber_pos) (f.ell_pos n)
 
-/-- The added axial amplitudes `a_n = (tau / N) * ell_n` are summable, being a constant multiple
-of the summable core scales. -/
-theorem summable_axialAmplitude (f : ScaleFamily r) (tau : ℝ) :
-    Summable (f.axialAmplitude tau) := by
-  unfold axialAmplitude
-  exact f.summable_ell.mul_left _
-
 /-- Scale of the derivative created by cutting off the added axial velocity
 across the buffer radius. -/
 def axialGradientScale (f : ScaleFamily r) (tau : ℝ) (n : ℕ) : ℝ :=
@@ -316,15 +309,6 @@ theorem axialGradientScale_le_zero (f : ScaleFamily r)
     f.axialGradientScale_formula tau 0]
   exact mul_le_mul_of_nonneg_left (f.bufferRadius_le_bufferRadius_zero n)
     (div_nonneg htau p.wavenumber_pos.le)
-
-/-- The cutoff gradient scales are summable, being a constant multiple of the reserved radii. -/
-theorem summable_axialGradientScale (f : ScaleFamily r) (tau : ℝ) :
-    Summable (f.axialGradientScale tau) := by
-  rw [show f.axialGradientScale tau =
-      fun n ↦ (tau / p.wavenumber) * f.bufferRadius n by
-    funext n
-    exact f.axialGradientScale_formula tau n]
-  exact f.summable_bufferRadius.mul_left _
 
 /-! ## Summable-tail placement and separation -/
 

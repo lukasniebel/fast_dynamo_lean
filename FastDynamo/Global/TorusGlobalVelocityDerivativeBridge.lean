@@ -4,35 +4,28 @@ public import FastDynamo.Global.TorusGlobalVelocityLipschitz
 public import FastDynamo.Global.TransverseFundamentalBox
 
 /-!
-# The stored derivatives of the global velocity are its classical derivatives
+# The cell derivatives of the global velocity are its classical derivatives
 
 The global velocity of the construction (`eq:global-u`, `lem:global-velocity`) carries two
 descriptions of its first derivatives.
 
-* The `W^{1,∞}` bundle `parameterizedFullGlobalW1Inf` stores, for each transverse direction `j`,
-  an `L^∞` class whose a.e. representative is the pointwise sum of the descended cell
-  derivatives,
-  `parameterizedHelicalGlobalRealTorusFirstDerivative j + axialOffsetGlobalTorusDerivative j`
-  (`transverseW1InfDeriv_parameterizedFullGlobalW1Inf_coe_ae`).
+* The pointwise sum of the descended cell derivatives,
+  `parameterizedHelicalGlobalRealTorusFirstDerivative j + axialOffsetGlobalTorusDerivative j`.
 * The periodised chart field `parameterizedFullGlobalPeriodizedRealSource : ℝ × ℝ → R3` is
   differentiable at every point of the plane
   (`differentiable_parameterizedFullGlobalPeriodizedRealSource`),
   with its classical Fréchet derivative.
 
-This module identifies the two.  The identity holds at **every** point of the plane, not only
-almost everywhere: after reduction to the fundamental box `(0,1]²` by periodicity, a point either
-lies in the buffer disc of a single cell, where the periodised field is that cell and the stored
-derivative is the descended cell derivative, or it lies in no buffer disc, where both sides
-vanish (at the accumulation point by the quadratic flatness of the field, elsewhere because the
-field is locally a finite sum of cells all of whose derivatives vanish there).
+This module identifies the two at **every** point of the plane
+(`fderiv_parameterizedFullGlobalPeriodizedRealSource_apply_pairBasis`): after reduction to the
+fundamental box `(0,1]²` by periodicity, a point either lies in the buffer disc of a single cell,
+where the periodised field is that cell, or it lies in no buffer disc, where both sides vanish (at
+the accumulation point by the quadratic flatness of the field, elsewhere because the field is
+locally a finite sum of cells all of whose derivatives vanish there).
 
-Consequences:
-
-* `transverseW1InfDeriv_parameterizedFullGlobalW1Inf_ae_eq_fderiv`: the stored derivative classes
-  are the classical derivatives of the periodised field, almost everywhere on `(0,1]²`;
-* `fderiv_parameterizedFullGlobalPeriodizedRealSource_transverseDivergence`: the classical
-  derivative of the periodised field is transversally divergence free at every point of the
-  plane, `∂₁u₁ + ∂₂u₂ = 0` (the paper's `Div u = 0` of `lem:global-velocity`, pointwise).
+Consequence: `fderiv_parameterizedFullGlobalPeriodizedRealSource_transverseDivergence`, the
+classical derivative of the periodised field is transversally divergence free at every point of
+the plane, `∂₁u₁ + ∂₂u₂ = 0` (the paper's `Div u = 0` of `lem:global-velocity`, pointwise).
 -/
 
 @[expose] public section
@@ -197,27 +190,6 @@ theorem fderiv_parameterizedFullGlobalPeriodizedRealSource_apply_pairBasis (htau
       P.axialOffsetGlobalTorusDerivative_eq_zero_of_outside_buffers tau hqout j]
     ext i
     simp
-
-/-- **The stored `W^{1,∞}` derivatives of the global velocity are its classical derivatives.**
-For almost every point `x` of the fundamental box `(0,1]²`, the `j`-th stored derivative class of
-`parameterizedFullGlobalW1Inf`, read at the image of `x` on the transverse torus, is the classical
-derivative of the periodised velocity at `x` in the direction `pairBasis j`. -/
-theorem transverseW1InfDeriv_parameterizedFullGlobalW1Inf_ae_eq_fderiv (htau : 0 ≤ tau)
-    (j : Fin 2) :
-    ∀ᵐ x : ℝ × ℝ, x ∈ pairUnitIocBox →
-      (transverseW1InfDeriv j (parameterizedFullGlobalW1Inf
-          h P angularSpeed axialSpeed tau htau) : TransverseTorus → R3)
-          (transverseTorusPoint x) =
-        fderiv ℝ (parameterizedFullGlobalPeriodizedRealSource h P angularSpeed axialSpeed tau) x
-          (pairBasis j) := by
-  have hpull := measurePreserving_transverseTorusPoint.quasiMeasurePreserving.ae_eq_comp
-    (transverseW1InfDeriv_parameterizedFullGlobalW1Inf_coe_ae
-      h P angularSpeed axialSpeed tau htau j)
-  rw [EventuallyEq, ae_restrict_iff' measurableSet_pairUnitIocBox] at hpull
-  filter_upwards [hpull] with x hx hbox
-  rw [fderiv_parameterizedFullGlobalPeriodizedRealSource_apply_pairBasis
-      h P angularSpeed axialSpeed tau htau j x]
-  exact hx hbox
 
 /-- **The periodised global velocity is transversally divergence free at every point**:
 `∂₁u₁ + ∂₂u₂ = 0` for its classical derivative.  This is the paper's `Div u = 0`

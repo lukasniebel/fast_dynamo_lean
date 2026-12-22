@@ -23,7 +23,8 @@ project:
     that for every magnetic diffusivity 0 < eps <= eps0 the kinematic induction equation dB/dt =
     curl(u x B) + eps Laplacian(B), div B = 0, has exactly one induction semigroup on the
     divergence-free fields L^2_sigma, whose growth rate lim t^-1 log ||S(t)|| exists and is at
-    least gamma0 (u is a fast dynamo), with an eigenmode exp(2 pi i K x3) b(y) of eigenvalue of real part at least gamma0 and
+    least gamma0 (u is a fast dynamo), with an eigenmode exp(2 pi i K x3) b(y) of eigenvalue of
+    real part at least gamma0 and
     a real solution of exact growth exp(t Re lambda); while every time map of the particle flow of u
     is continuous and has topological entropy zero, and the ideal (eps = 0) induction equation has
     exactly one solution group, whose operator norm grows subexponentially. The statement in
@@ -152,7 +153,8 @@ status:
     divergence free on Fourier coefficients; for every 0 < eps <= eps0 there is
     exactly one strongly continuous semigroup S on L^2_sigma whose generator agrees with
     curl(u x .) + eps Laplacian on H^2 and L^2_sigma, and its growth rate, the limit of
-    t^-1 log ||S(t)|| as t tends to infinity, exists and is at least gamma0; there is an eigenmode supported on the axial frequency K != 0 with eigenvalue of real
+    t^-1 log ||S(t)|| as t tends to infinity, exists and is at least gamma0; there is an
+    eigenmode supported on the axial frequency K != 0 with eigenvalue of real
     part at least gamma0, and its real part is a non-zero datum whose orbit is
     Re(exp(t lambda) V) with norm exp(t Re lambda) times the initial norm; the particle flow
     exists and every time map of every flow is continuous with zero cover entropy; the ideal

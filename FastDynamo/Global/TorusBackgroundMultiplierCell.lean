@@ -2,7 +2,8 @@ module
 
 public import FastDynamo.Analysis.TransverseWeightedLeibniz
 public import FastDynamo.Global.BackgroundMultiplierScalarAlgebra
-public import FastDynamo.Global.TorusAxialVelocityWeakTransfer
+public import FastDynamo.Global.TorusAxialVelocityConcrete
+public import FastDynamo.Global.TorusChartFourierWeakTransfer
 
 /-!
 # One placed cell of the background multiplier
@@ -21,8 +22,8 @@ whose `m`-th summand `Ψ_{r_m} ∘ ϑ_m` is a smooth compactly supported functio
 Euclidean chart, with `Ψ_ρ(0) = 0`.  This module constructs that single summand, descends it to
 the transverse torus through the placed-chart machinery of `Global/TorusChartWeakTransfer.lean`,
 and proves that the displayed derivative is the periodic Fourier weak derivative, by
-whole-plane integration by parts against a Fourier monomial — the same route as
-`Global/TorusAxialVelocityWeakTransfer.lean`, whose cut-off `ϑ_m` is reused unchanged.
+whole-plane integration by parts against a Fourier monomial.  The cut-off `ϑ_m` is that of
+`Global/TorusAxialVelocityConcrete.lean`.
 
 The series and the multiplier `β_n` itself are assembled in
 `Global/TorusBackgroundMultiplier.lean`.

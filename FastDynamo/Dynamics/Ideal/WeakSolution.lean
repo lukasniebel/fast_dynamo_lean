@@ -268,12 +268,12 @@ theorem hasDerivAt_integral_inner_idealTransport (htau : 0 ≤ tau) {φ : Torus 
       ‖V s a‖ ≤ K * ‖(B : Torus 3 → C3) a‖ := fun s hs a ↦
     (ContinuousLinearMap.le_opNorm _ _).trans
       (mul_le_mul_of_nonneg_right (hKs s hs a) (norm_nonneg _))
-  set C := Cφ * (6 * (2 * L)) * K + Ca * K with hC
+  set C := Cφ * (6 * L) * K + Ca * K with hC
   have hbound : ∀ s ∈ Metric.ball t₀ 1, ∀ a : Torus 3,
       ‖F' s a‖ ≤ C * ‖(B : Torus 3 → C3) a‖ := by
     intro s hs a
     have hS : ‖r3Complexify (literalFDeriv U (Φ s a)) (V s a)‖ ≤
-        6 * (2 * L) * (K * ‖(B : Torus 3 → C3) a‖) :=
+        6 * L * (K * ‖(B : Torus 3 → C3) a‖) :=
       (norm_r3Complexify_apply_le _ _).trans
         (mul_le_mul (mul_le_mul_of_nonneg_left
           (norm_literalFDeriv_literalVelocity_le h P angularSpeed axialSpeed tau htau _)
@@ -281,7 +281,7 @@ theorem hasDerivAt_integral_inner_idealTransport (htau : 0 ≤ tau) {φ : Torus 
     calc ‖F' s a‖ ≤ ‖φ (Φ s a)‖ * ‖r3Complexify (literalFDeriv U (Φ s a)) (V s a)‖ +
           ‖literalAdvection U φ (Φ s a)‖ * ‖V s a‖ :=
           (norm_add_le _ _).trans (add_le_add (norm_inner_le_norm _ _) (norm_inner_le_norm _ _))
-      _ ≤ Cφ * (6 * (2 * L) * (K * ‖(B : Torus 3 → C3) a‖)) +
+      _ ≤ Cφ * (6 * L * (K * ‖(B : Torus 3 → C3) a‖)) +
           Ca * (K * ‖(B : Torus 3 → C3) a‖) :=
           add_le_add (mul_le_mul (hCφ _) hS (norm_nonneg _) hCφ0)
             (mul_le_mul (hCa _) (hVs s hs a) (norm_nonneg _) hCa0)

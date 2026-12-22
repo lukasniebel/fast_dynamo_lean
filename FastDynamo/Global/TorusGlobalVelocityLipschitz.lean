@@ -22,15 +22,15 @@ never both lie in its support.  Consequently the periodisation
 
 `Uper x = ∑' k : ℤ × ℤ, U (x - (k₁, k₂))`
 
-has at most one nonzero term at every point; it is `ℤ²`-periodic, agrees with `U` on the
-fundamental box `(0,1]²`, and is Lipschitz with twice the constant of `U` (the factor two is the
-price of the two competing translates in the estimate
-`‖U(x - k) - U(y - k')‖ ≤ ‖U(x - k) - U(y - k)‖ + ‖U(x - k') - U(y - k')‖`).  Because the chart is
-a *proper* subbox of the unit box, more is true: near every point of the plane the series reduces
-to a *single* translate, on a fixed open box, and at `p_∞` that translate is the trivial one.  So
-`Uper` coincides with `U` on a neighbourhood of `p_∞`, and the whole qualitative package of
-`TorusGlobalVelocityRegularity` transfers from `U` to `Uper` — which, unlike `U`, is the pullback
-of the torus-side representative along the quotient map at *every* point of the plane.
+has at most one nonzero term at every point; it is `ℤ²`-periodic and agrees with `U` on the
+fundamental box `(0,1]²`.  Because the chart is a *proper* subbox of the unit box, near every point
+of the plane the series reduces to a *single* translate, on a fixed open box, and at `p_∞` that
+translate is the trivial one.  So the whole qualitative package of `TorusGlobalVelocityRegularity`
+transfers from `U` to `Uper`, which, unlike `U`, is the pullback of the torus-side representative
+along the quotient map at *every* point of the plane: the periodic lift of the paper.  In
+particular `Uper` is differentiable everywhere with the derivative bound of `U`, and the mean value
+theorem applied to it gives the global Lipschitz bound, as in the proof of `lem:global-velocity`
+(`lipschitzWith_parameterizedFullGlobalPeriodizedRealSource`).
 
 The first half of the module develops this periodisation for an arbitrary field on the plane
 (`namespace UnitBoxPeriodization`, kept out of the root namespace because the names are generic);
@@ -86,44 +86,6 @@ is trivially well defined. -/
 def periodization (f : ℝ × ℝ → F) (x : ℝ × ℝ) : F :=
   ∑' k : ℤ × ℤ, f (x - ((k.1 : ℝ), (k.2 : ℝ)))
 
-/-- Two integer translates of one point cannot both lie in the support of a field supported in the
-open unit box: the periodisation has at most one nonzero term. -/
-theorem eq_of_sub_intCast_ne_zero {f : ℝ × ℝ → F} (hf : SupportedInOpenUnitBox f) {x : ℝ × ℝ}
-    {k k' : ℤ × ℤ} (hk : f (x - ((k.1 : ℝ), (k.2 : ℝ))) ≠ 0)
-    (hk' : f (x - ((k'.1 : ℝ), (k'.2 : ℝ))) ≠ 0) : k = k' := by
-  obtain ⟨hk1, hk2⟩ := hf _ hk
-  obtain ⟨hk1', hk2'⟩ := hf _ hk'
-  simp only [Prod.fst_sub, Prod.snd_sub, Set.mem_Ioo] at hk1 hk2 hk1' hk2'
-  refine Prod.ext ?_ ?_
-  · have hlt : ((k.1 - k'.1 : ℤ) : ℝ) < 1 := by
-      push_cast
-      linarith [hk1.1, hk1'.2]
-    have hgt : ((-1 : ℤ) : ℝ) < ((k.1 - k'.1 : ℤ) : ℝ) := by
-      push_cast
-      linarith [hk1.2, hk1'.1]
-    have hlt' : k.1 - k'.1 < 1 := by exact_mod_cast hlt
-    have hgt' : (-1 : ℤ) < k.1 - k'.1 := by exact_mod_cast hgt
-    omega
-  · have hlt : ((k.2 - k'.2 : ℤ) : ℝ) < 1 := by
-      push_cast
-      linarith [hk2.1, hk2'.2]
-    have hgt : ((-1 : ℤ) : ℝ) < ((k.2 - k'.2 : ℤ) : ℝ) := by
-      push_cast
-      linarith [hk2.2, hk2'.1]
-    have hlt' : k.2 - k'.2 < 1 := by exact_mod_cast hlt
-    have hgt' : (-1 : ℤ) < k.2 - k'.2 := by exact_mod_cast hgt
-    omega
-
-/-- Whenever one integer translate carries a nonzero value, the periodisation is exactly that
-value. -/
-theorem periodization_eq_of_ne_zero {f : ℝ × ℝ → F} (hf : SupportedInOpenUnitBox f)
-    {x : ℝ × ℝ} {k : ℤ × ℤ} (hk : f (x - ((k.1 : ℝ), (k.2 : ℝ))) ≠ 0) :
-    periodization f x = f (x - ((k.1 : ℝ), (k.2 : ℝ))) := by
-  unfold periodization
-  refine tsum_eq_single k fun k' hk' => ?_
-  by_contra hne
-  exact hk' (eq_of_sub_intCast_ne_zero hf hne hk)
-
 /-- If every integer translate carries the value zero, so does the periodisation. -/
 theorem periodization_eq_zero {f : ℝ × ℝ → F} {x : ℝ × ℝ}
     (hzero : ∀ k : ℤ × ℤ, f (x - ((k.1 : ℝ), (k.2 : ℝ))) = 0) :
@@ -131,20 +93,6 @@ theorem periodization_eq_zero {f : ℝ × ℝ → F} {x : ℝ × ℝ}
   unfold periodization
   simp_rw [hzero]
   exact tsum_zero
-
-/-- The periodisation of a field supported in the open unit box is, at every point, the value at a
-single integer translate, every other translate carrying the value zero.  This is the precise form
-of "the defining series has at most one nonzero term". -/
-theorem exists_periodization_eq {f : ℝ × ℝ → F} (hf : SupportedInOpenUnitBox f) (x : ℝ × ℝ) :
-    ∃ k : ℤ × ℤ, periodization f x = f (x - ((k.1 : ℝ), (k.2 : ℝ))) ∧
-      ∀ k' : ℤ × ℤ, k' ≠ k → f (x - ((k'.1 : ℝ), (k'.2 : ℝ))) = 0 := by
-  by_cases hex : ∃ k : ℤ × ℤ, f (x - ((k.1 : ℝ), (k.2 : ℝ))) ≠ 0
-  · obtain ⟨k, hk⟩ := hex
-    refine ⟨k, periodization_eq_of_ne_zero hf hk, fun k' hk' => ?_⟩
-    by_contra hne
-    exact hk' (eq_of_sub_intCast_ne_zero hf hne hk)
-  · push Not at hex
-    exact ⟨0, by rw [periodization_eq_zero hex, hex 0], fun k' _ => hex k'⟩
 
 /-- On the fundamental box `(0,1]²` the periodisation agrees with the field itself; in particular
 both vanish wherever the field does. -/
@@ -195,43 +143,6 @@ theorem isPeriodic_periodization (f : ℝ × ℝ → F) :
   · show x.2 + (n : ℝ) - ((k.2 + n : ℤ) : ℝ) = x.2 - (k.2 : ℝ)
     push_cast
     ring
-
-/-- **The periodisation is Lipschitz, with twice the constant.**  At `x` and `y` only one integer
-translate each can be active; if the two translates differ, both mixed differences are estimated
-by the Lipschitz bound of the field, because the missing terms vanish and the triangle inequality
-`‖a - b'‖ ≤ ‖a‖ + ‖b'‖` then reads `‖a - b'‖ ≤ ‖a - b‖ + ‖a' - b'‖`. -/
-theorem lipschitzWith_periodization {L : ℝ≥0} {f : ℝ × ℝ → F}
-    (hf : SupportedInOpenUnitBox f) (hL : LipschitzWith L f) :
-    LipschitzWith (2 * L) (periodization f) := by
-  refine LipschitzWith.of_dist_le_mul fun x y => ?_
-  obtain ⟨k, hkx, hkx0⟩ := exists_periodization_eq hf x
-  obtain ⟨k', hky, hky0⟩ := exists_periodization_eq hf y
-  have hxy : ∀ j : ℤ × ℤ,
-      dist (f (x - ((j.1 : ℝ), (j.2 : ℝ)))) (f (y - ((j.1 : ℝ), (j.2 : ℝ))))
-        ≤ (L : ℝ) * dist x y := by
-    intro j
-    have hj := hL.dist_le_mul (x - ((j.1 : ℝ), (j.2 : ℝ))) (y - ((j.1 : ℝ), (j.2 : ℝ)))
-    rwa [dist_sub_right] at hj
-  have hcoe : ((2 * L : ℝ≥0) : ℝ) = 2 * (L : ℝ) := by
-    push_cast
-    ring
-  have hdist : (0 : ℝ) ≤ dist x y := dist_nonneg
-  have hLnonneg : (0 : ℝ) ≤ (L : ℝ) := L.coe_nonneg
-  rw [hcoe, hkx, hky]
-  by_cases hkk : k = k'
-  · subst hkk
-    have h := hxy k
-    nlinarith [h, hdist, hLnonneg]
-  · have hy0 : f (y - ((k.1 : ℝ), (k.2 : ℝ))) = 0 := hky0 k hkk
-    have hx0 : f (x - ((k'.1 : ℝ), (k'.2 : ℝ))) = 0 := hkx0 k' (Ne.symm hkk)
-    have e1 : ‖f (x - ((k.1 : ℝ), (k.2 : ℝ)))‖ ≤ (L : ℝ) * dist x y := by
-      have h := hxy k
-      rwa [dist_eq_norm, hy0, sub_zero] at h
-    have e2 : ‖f (y - ((k'.1 : ℝ), (k'.2 : ℝ)))‖ ≤ (L : ℝ) * dist x y := by
-      have h := hxy k'
-      rwa [dist_eq_norm, hx0, zero_sub, norm_neg] at h
-    rw [dist_eq_norm]
-    exact (norm_sub_le _ _).trans (by linarith)
 
 /-! ### The active translate near a given point -/
 
@@ -369,16 +280,43 @@ theorem isLatticePeriodic_parameterizedFullGlobalPeriodizedRealSource :
       (parameterizedFullGlobalPeriodizedRealSource h P angularSpeed axialSpeed tau) :=
   isPeriodic_periodization _
 
-/-- The periodised velocity is Lipschitz with twice the chart-side constant. -/
+/-- **The periodised velocity is differentiable everywhere.**  Near any point it is a translate of
+the chart-side velocity, which is differentiable everywhere. -/
+theorem differentiable_parameterizedFullGlobalPeriodizedRealSource (htau : 0 ≤ tau) :
+    Differentiable ℝ
+      (parameterizedFullGlobalPeriodizedRealSource h P angularSpeed axialSpeed tau) := by
+  intro x
+  refine DifferentiableAt.congr_of_eventuallyEq ?_
+    (eventuallyEq_translate
+      (supportedInPlacementChart_parameterizedFullGlobalEuclideanRealSource
+        h P angularSpeed axialSpeed tau) x)
+  exact ((differentiable_parameterizedFullGlobalEuclideanRealSource
+    h P angularSpeed axialSpeed tau htau) _).comp x (differentiableAt_id.sub_const _)
+
+/-- The derivative of the periodised velocity obeys the uniform bound of the chart-side velocity:
+near any point the periodised velocity is a translate of the latter. -/
+theorem norm_fderiv_parameterizedFullGlobalPeriodizedRealSource_le (htau : 0 ≤ tau) (x : ℝ × ℝ) :
+    ‖fderiv ℝ (parameterizedFullGlobalPeriodizedRealSource h P angularSpeed axialSpeed tau) x‖ ≤
+      globalVelocityLipschitzBound h P angularSpeed axialSpeed tau := by
+  rw [parameterizedFullGlobalPeriodizedRealSource, (eventuallyEq_translate
+      (supportedInPlacementChart_parameterizedFullGlobalEuclideanRealSource
+        h P angularSpeed axialSpeed tau) x).fderiv_eq, fderiv_comp_sub]
+  exact norm_fderiv_parameterizedFullGlobalEuclideanRealSource_le
+    h P angularSpeed axialSpeed tau htau _
+
+/-- **The periodised velocity is Lipschitz**, by the mean value theorem applied to the periodic
+lift, with the bound of its derivative as constant. -/
 theorem lipschitzWith_parameterizedFullGlobalPeriodizedRealSource (htau : 0 ≤ tau) :
     LipschitzWith
-      (2 * Real.toNNReal (globalVelocityLipschitzBound h P angularSpeed axialSpeed tau))
-      (parameterizedFullGlobalPeriodizedRealSource h P angularSpeed axialSpeed tau) :=
-  lipschitzWith_periodization
-    (supportedInOpenUnitBox_parameterizedFullGlobalEuclideanRealSource
-      h P angularSpeed axialSpeed tau)
-    (lipschitzWith_parameterizedFullGlobalEuclideanRealSource
-      h P angularSpeed axialSpeed tau htau)
+      (Real.toNNReal (globalVelocityLipschitzBound h P angularSpeed axialSpeed tau))
+      (parameterizedFullGlobalPeriodizedRealSource h P angularSpeed axialSpeed tau) := by
+  refine lipschitzWith_of_nnnorm_fderiv_le
+    (differentiable_parameterizedFullGlobalPeriodizedRealSource
+      h P angularSpeed axialSpeed tau htau) fun x ↦ ?_
+  rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _
+    (globalVelocityLipschitzBound_nonneg h P angularSpeed axialSpeed tau htau)]
+  exact norm_fderiv_parameterizedFullGlobalPeriodizedRealSource_le
+    h P angularSpeed axialSpeed tau htau x
 
 /-! ## Identification with the torus-side representative -/
 
@@ -418,12 +356,12 @@ theorem parameterizedFullGlobalRealTorusSource_eq_transverseDescent :
     (parameterizedFullGlobalRealTorusSource_transverseTorusPoint
       h P angularSpeed axialSpeed tau)
 
-/-- **The torus-side global velocity is Lipschitz** on the transverse two-torus, with twice the
-explicit chart-side constant `globalVelocityLipschitzBound`.  The constant is explicit but not
+/-- **The torus-side global velocity is Lipschitz** on the transverse two-torus, with the
+explicit constant `globalVelocityLipschitzBound`.  The constant is explicit but not
 claimed to be optimal. -/
 theorem lipschitzWith_parameterizedFullGlobalRealTorusSource (htau : 0 ≤ tau) :
     LipschitzWith
-      (2 * Real.toNNReal (globalVelocityLipschitzBound h P angularSpeed axialSpeed tau))
+      (Real.toNNReal (globalVelocityLipschitzBound h P angularSpeed axialSpeed tau))
       (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau) := by
   rw [parameterizedFullGlobalRealTorusSource_eq_transverseDescent
     h P angularSpeed axialSpeed tau]
@@ -437,7 +375,7 @@ theorem lipschitzWith_parameterizedFullGlobalRealTorusSource (htau : 0 ≤ tau) 
 Lipschitz**, with the same explicit (non-optimal) constant. -/
 theorem lipschitzWith_literalVelocity_parameterizedFullGlobalRealTorusSource (htau : 0 ≤ tau) :
     LipschitzWith
-      (2 * Real.toNNReal (globalVelocityLipschitzBound h P angularSpeed axialSpeed tau))
+      (Real.toNNReal (globalVelocityLipschitzBound h P angularSpeed axialSpeed tau))
       (literalVelocity
         (parameterizedFullGlobalRealTorusSource h P angularSpeed axialSpeed tau)) :=
   lipschitzWith_literalVelocity
@@ -463,19 +401,6 @@ theorem parameterizedFullGlobalPeriodizedRealSource_eventuallyEq_accumulationPoi
     (supportedInPlacementChart_parameterizedFullGlobalEuclideanRealSource
       h P angularSpeed axialSpeed tau)
     localTranslationIndex_accumulationPoint
-
-/-- **The periodised velocity is differentiable everywhere.**  Near any point it is a translate of
-the chart-side velocity, which is differentiable everywhere. -/
-theorem differentiable_parameterizedFullGlobalPeriodizedRealSource (htau : 0 ≤ tau) :
-    Differentiable ℝ
-      (parameterizedFullGlobalPeriodizedRealSource h P angularSpeed axialSpeed tau) := by
-  intro x
-  refine DifferentiableAt.congr_of_eventuallyEq ?_
-    (eventuallyEq_translate
-      (supportedInPlacementChart_parameterizedFullGlobalEuclideanRealSource
-        h P angularSpeed axialSpeed tau) x)
-  exact ((differentiable_parameterizedFullGlobalEuclideanRealSource
-    h P angularSpeed axialSpeed tau htau) _).comp x (differentiableAt_id.sub_const _)
 
 /-- **The periodised velocity is smooth away from the lattice orbit of the accumulation point.**
 Unlike the chart-side velocity, the periodised one is singular at every integer translate of

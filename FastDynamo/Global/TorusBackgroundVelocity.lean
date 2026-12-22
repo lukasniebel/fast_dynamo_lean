@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Global.TorusFullVelocityConcrete
+public import FastDynamo.Global.TorusGlobalVelocityGraph
 public import FastDynamo.Global.TorusBackgroundWeightedEnergy
 
 /-!
@@ -47,7 +47,7 @@ open scoped BigOperators ENNReal
 
 namespace ScaleFamily.TorusCellPlacement
 
-open AxialWeakTransfer FullVelocityConcrete
+open FullVelocityConcrete
 open EuclideanCellSourceCertificate
 
 variable {p : LocalSeedParameters} {r : ScaleRatios p}

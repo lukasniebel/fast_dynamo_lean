@@ -11,11 +11,10 @@ their constant-core and support statements, their displayed classical derivative
 divergence cancellation.
 
 This module descends those fields and their derivative representatives to the transverse torus
-through the measurable periodization already supplied by `TorusChartWeakTransfer`, and proves
-the pointwise summability and the disjoint-support formulae of the global axial series.  The
-final identification of the descended derivative representatives as Fourier weak derivatives
-is a quotient integration by parts, carried out downstream in
-`Global/TorusAxialVelocityWeakTransfer.lean`.
+through the measurable periodization of `TorusChartWeakTransfer`, and proves the disjoint-support
+formulae of the global axial series.  That
+the derivative representatives are the derivatives of the global velocity is proved in
+`Global/TorusGlobalVelocityDerivativeBridge.lean`.
 -/
 
 @[expose] public section
@@ -44,20 +43,6 @@ def axialOffsetTorusDerivative
     (P : TorusCellPlacement (r := r) supportRadius) (tau : ℝ) (n : ℕ)
     (j : Fin 2) : TransverseTorus → R3 :=
   P.torusPeriodizedExtension n (P.axialOffsetEuclideanDerivative tau n j)
-
-/-- The descended `n`-th axial correction on the transverse torus is measurable. -/
-theorem measurable_axialOffsetTorus
-    (P : TorusCellPlacement (r := r) supportRadius) (tau : ℝ) (n : ℕ) :
-    Measurable (P.axialOffsetTorus tau n) :=
-  P.measurable_torusPeriodizedExtension n _
-    (P.axialOffsetEuclidean_measurable tau n)
-
-/-- The descended `n`-th displayed transverse derivative is measurable. -/
-theorem measurable_axialOffsetTorusDerivative
-    (P : TorusCellPlacement (r := r) supportRadius) (tau : ℝ) (n : ℕ)
-    (j : Fin 2) : Measurable (P.axialOffsetTorusDerivative tau n j) :=
-  P.measurable_torusPeriodizedExtension n _
-    (P.axialOffsetEuclideanDerivative_measurable tau n j)
 
 /-- The descended axial correction vanishes outside the placed torus buffer disc of its own
 cell. -/
@@ -117,42 +102,6 @@ theorem axialOffsetTorus_eq_axialAmplitude_of_core
   change P.periodizedExtension n (P.axialOffsetEuclidean tau n) x = _
   rw [P.periodizedExtension_eq_source n (P.axialOffsetEuclidean tau n) hbuffer]
   exact P.axialOffsetEuclidean_eq_axialAmplitude_of_core tau n hx
-
-/-- Uniform pointwise bound on the descended axial correction: `‖u_n^ax‖ ≤ a_n`, the cell's axial
-amplitude, for `tau ≥ 0`. -/
-theorem norm_axialOffsetTorus_le
-    (P : TorusCellPlacement (r := r) supportRadius) {tau : ℝ} (htau : 0 ≤ tau)
-    (n : ℕ) (q : TransverseTorus) :
-    ‖P.axialOffsetTorus tau n q‖ ≤
-      P.scaleFamily.axialAmplitude tau n := by
-  classical
-  by_cases hq : q ∈ P.torusBufferDisk n
-  · rw [axialOffsetTorus, torusPeriodizedExtension, dite_eq_left hq]
-    exact P.norm_axialOffsetEuclidean_le htau n _
-  · rw [P.axialOffsetTorus_eq_zero_of_not_mem_buffer tau n hq, norm_zero]
-    unfold ScaleFamily.axialAmplitude
-    exact mul_nonneg (div_nonneg htau p.wavenumber_pos.le)
-      (P.scaleFamily.ell_pos n).le
-
-/-- Uniform pointwise bound on the descended displayed derivative:
-`‖∇u_n^ax‖ ≤ ‖ϑ'‖_∞ (a_n / R_n)`, the paper's gradient estimate for the added axial
-velocity (§3.3, after `eq:axial-offset`). -/
-theorem norm_axialOffsetTorusDerivative_le
-    (P : TorusCellPlacement (r := r) supportRadius) {tau : ℝ} (htau : 0 ≤ tau)
-    (n : ℕ) (j : Fin 2) (q : TransverseTorus) :
-    ‖P.axialOffsetTorusDerivative tau n j q‖ ≤
-      (axialPlateauLipschitzConstant : ℝ) *
-        P.scaleFamily.axialGradientScale tau n := by
-  classical
-  by_cases hq : q ∈ P.torusBufferDisk n
-  · rw [axialOffsetTorusDerivative, torusPeriodizedExtension, dite_eq_left hq]
-    exact P.norm_axialOffsetEuclideanDerivative_le htau n j _
-  · rw [P.axialOffsetTorusDerivative_eq_zero_of_not_mem_buffer tau n j hq,
-      norm_zero]
-    exact mul_nonneg (NNReal.coe_nonneg _)
-      (by rw [P.scaleFamily.axialGradientScale_formula tau n]
-          exact mul_nonneg (div_nonneg htau p.wavenumber_pos.le)
-            (P.scaleFamily.bufferRadius_nonneg n))
 
 /-- The descended field is purely axial, so its transverse divergence
 `∂_1 (u_n^ax)_1 + ∂_2 (u_n^ax)_2` vanishes pointwise on the torus. -/
