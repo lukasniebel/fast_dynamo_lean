@@ -12,7 +12,7 @@ This module builds the radial cutoff `χ_h` of `eq:smooth-local-velocity` as a s
 Schwartz profile, together with the transition annulus on which a smoothed velocity can
 differ from the jump velocity `V⁰` of `eq:jump-flow`.
 
-For a width `0 < h < 1` the cutoff is one on the ball of radius `1 - h` and vanishes outside
+For a width `0 < h < 1/2` the cutoff is one on the ball of radius `1 - h` and vanishes outside
 the ball of radius `1 + h`.  The free-`Ω` smoothed velocity
 `parameterizedSmoothedVelocity h Ω U` of `Local/ParameterizedHelicalProfile.lean` is built on
 `parameterizedRadialProfile`; it can differ from the discontinuous Ponomarenko velocity only on
@@ -37,7 +37,7 @@ This is only the coefficient-level smoothing step; no spectral conclusion is dra
 /-!
 ## Parameterized smoothing of the Ponomarenko jump velocity
 
-For a width `0 < h < 1`, a radial `C∞` cutoff which is
+For a width `0 < h < 1/2`, a radial `C∞` cutoff which is
 one on the ball of radius `1 - h` and zero outside the ball of radius
 `1 + h`, packaged as the squared-radius Schwartz profile from which the smoothed
 helical velocity is built.
@@ -53,8 +53,8 @@ noncomputable section
 open MeasureTheory Metric Set
 open scoped ENNReal LineDeriv SchwartzMap RealInnerProductSpace
 
-/-- Admissible widths for the radial smoothing layer. -/
-abbrev PonomarenkoSmoothingWidth := Set.Ioo (0 : ℝ) 1
+/-- The widths `0 < h < 1/2` of `eq:smooth-local-velocity`. -/
+abbrev PonomarenkoSmoothingWidth := Set.Ioo (0 : ℝ) (1 / 2)
 
 /-- The argument of `Real.smoothTransition`.  Its values `1` and `0`
 correspond respectively to squared radii `(1-h)^2` and `(1+h)^2`. -/

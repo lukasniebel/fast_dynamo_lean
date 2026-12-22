@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Analysis.WholePlaneExteriorCutoff
+public import FastDynamo.Analysis.L2SetRestriction
 public import FastDynamo.Local.RadialVelocity
 public import FastDynamo.Local.SeedParameters
 public import FastDynamo.Operator.Riesz

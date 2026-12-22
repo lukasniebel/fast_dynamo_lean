@@ -134,7 +134,7 @@ public import FastDynamo.Finish.RealSolution
 public import FastDynamo.Reduction.ExactScalingParameters
 public import FastDynamo.Reduction.ExactScalingC2
 public import FastDynamo.Operator.FiniteDimensionalDeterminant
-public import FastDynamo.Analysis.WholePlaneExteriorCutoff
+public import FastDynamo.Analysis.L2SetRestriction
 public import FastDynamo.Analysis.TransverseLocalizedNorm
 public import FastDynamo.Operator.FixedSectorResolvent
 public import FastDynamo.Local.HelicalProfile

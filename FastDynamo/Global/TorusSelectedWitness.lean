@@ -7,8 +7,8 @@ public import FastDynamo.Global.TorusChartC2Transfer
 
 The proof of `lem:global-riesz-nonzero`.  The local seed supplies
 a unit vector `f_*` of `L²(ℝ²; ℂ²)` vanishing almost everywhere off the disc `D(0, L_*)` with
-`Re⟨P_δ f_*, f_*⟩ > 1/2`.  (The paper's `prop:local-seed` takes `f_* ∈ C_c^∞(ℝ²; ℂ²)`; this
-module uses, and assumes, only `L²` membership, the unit norm and the support bound.)  Since
+`Re⟨P_δ f_*, f_*⟩ > 1/2`.  (In `prop:local-seed` `f_* ∈ C_c^∞(ℝ²; ℂ²)`; this module uses
+only `L²` membership, the unit norm and the support bound.)  Since
 `L_* ≤ R_v`, the core containment `eq:local-support-in-buffer` gives
 `eq:scaled-witness-support`
 

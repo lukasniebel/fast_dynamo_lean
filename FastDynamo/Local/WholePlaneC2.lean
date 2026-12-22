@@ -3,7 +3,6 @@ module
 public import FastDynamo.Analysis.WholePlaneLocalCompactnessUnconditional
 public import FastDynamo.Analysis.WholePlaneH2DenseEmbedding
 public import FastDynamo.Analysis.WholePlaneL4FormPerturbationHolder
-public import FastDynamo.Analysis.WholePlaneExteriorCutoff
 
 /-!
 # The two-component whole-plane substrate
@@ -19,7 +18,7 @@ in the fibre, so this module is almost entirely re-instantiation at
 
 Collected here are the facts that the two-component local seed uses: the graph norm of
 `H¹(ℝ²; ℂ²)`, scalar coordinates on `L²`, on tempered distributions and on `H¹`, the
-Plancherel layer, the Laplacian, density of the physical embeddings, the exterior cutoffs,
+Plancherel layer, the Laplacian, density of the physical embeddings,
 the local Rellich compactness of supported coefficient multiplication, and the
 two-dimensional Gagliardo-Nirenberg-Sobolev embedding `H¹(ℝ²; ℂ²) ↪ L⁴(ℝ²; ℂ²)`.
 
@@ -300,17 +299,6 @@ theorem denseRange_wholePlaneC2H1Embedding : DenseRange (wholePlaneH1Embedding C
 /-- The physical projection `H¹(ℝ²; ℂ²) → L²(ℝ²; ℂ²)` is injective. -/
 theorem wholePlaneC2H1Embedding_injective : Function.Injective (wholePlaneH1Embedding C2) :=
   wholePlaneH1Embedding_injective C2
-
-/-! ## Exterior cutoffs -/
-
-/-- Multiplication by the indicator of the exterior `{R < ‖y‖}` on `L²(ℝ²; ℂ²)`. -/
-abbrev wholePlaneC2ExteriorCutoff (R : ℝ) : WholePlaneC2L2 →L[ℂ] WholePlaneC2L2 :=
-  wholePlaneExteriorCutoff (E := C2) R
-
-/-- Two-component exterior cutoffs converge strongly to zero as the radius grows. -/
-theorem tendsto_wholePlaneC2ExteriorCutoff_apply_zero (f : WholePlaneC2L2) :
-    Filter.Tendsto (fun R : ℝ ↦ wholePlaneC2ExteriorCutoff R f) Filter.atTop (nhds 0) :=
-  tendsto_wholePlaneExteriorCutoff_apply_zero (E := C2) f
 
 /-! ## Local Rellich compactness -/
 
