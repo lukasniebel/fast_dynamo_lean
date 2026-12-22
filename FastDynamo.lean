@@ -87,13 +87,12 @@ public import FastDynamo.Local.ModifiedBesselIGaussian
 public import FastDynamo.Local.ModifiedBesselGaussianMoments
 public import FastDynamo.Local.PonomarenkoOrderOneProduct
 public import FastDynamo.Local.PonomarenkoGaussianFactors
-public import FastDynamo.Local.PonomarenkoCrossNormalizedJump
+public import FastDynamo.Local.PonomarenkoRadialJump
 public import FastDynamo.Local.ModifiedBesselKODE
-public import FastDynamo.Local.PonomarenkoCrossNormalizedAxial
 public import FastDynamo.Local.ModifiedBesselBoundaryBehavior
 public import FastDynamo.Local.PonomarenkoFreeOmegaInterface
 public import FastDynamo.Local.PonomarenkoRealRadialBridge
-public import FastDynamo.Local.PonomarenkoCrossNormalizedRadialODE
+public import FastDynamo.Local.PonomarenkoRadialODE
 public import FastDynamo.Local.PonomarenkoOriginProfiles
 public import FastDynamo.Local.ComplexRadius
 public import FastDynamo.Local.PonomarenkoCartesianInteriorDerivative

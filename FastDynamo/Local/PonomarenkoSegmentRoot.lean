@@ -421,11 +421,13 @@ theorem exists_certifiedInterfaceData_of_segment {ϱ : ℝ} (hϱ : 32 ≤ ϱ)
         K0_ne_zero := hK0
         K1_ne_zero := hK1
         K2_ne_zero := hK2
-        radial_boundary_ne_zero :=
-          PonomarenkoFreeOmegaInterface.radialInside_one_ne_zero_of_dispersion hΩdisp
+        radial_boundary_ne_zero := by
+          rw [PonomarenkoRadialJump.radialInside_one ⟨hI0, hK0, hI2, hK2⟩
+            (PonomarenkoRadialJump.dispersion_ne_zero hΩdisp)]
+          norm_num
         interface_laws :=
           PonomarenkoFreeOmegaInterface.transverseInterfaceLaws_of_dispersion hκre
-            hΩdisp }
+            ⟨hI0, hK0, hI2, hK2⟩ hΩdisp }
 
 /-- The concrete scalar seed: the paper's axial wavenumber `N = 2π` and the
 explicit radial scale `ϱ = 32` (a choice of the formalisation; the paper only takes `ϱ`

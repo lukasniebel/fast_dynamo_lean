@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Local.PonomarenkoCrossNormalizedAxial
+public import FastDynamo.Local.PonomarenkoRadialJump
 public import FastDynamo.Local.PonomarenkoGaussianFactors
 public import FastDynamo.Local.ModifiedBesselKODE
 
@@ -10,7 +10,7 @@ public import FastDynamo.Local.ModifiedBesselKODE
 Lemma 2.1 (`lem:jump-horizontal-mode`) solves the transverse induction equation for the
 `m = 1` Ponomarenko mode by reducing its two circular components to modified-Bessel
 equations in the radius.  This module proves the radial equations satisfied by the four
-denominator-free cross-normalized transverse branches, in a polynomial form.
+transverse branches of `eq:bessel-solutions`, in a polynomial form.
 
 The scalar layer derives the modified-Bessel equations of orders zero and two for the
 first-kind functions from the exact recurrences, first at the order's own argument and then
@@ -200,9 +200,9 @@ theorem I2_radial_ode (kappa r : ℂ) (hkr : kappa * r ≠ 0) :
 end FastDynamo.ModifiedBessel
 
 /-!
-## Radial equations for the cross-normalized Ponomarenko branches
+## Radial equations for the Ponomarenko branches
 
-The bulk radial equations for the four denominator-free transverse branches are verified
+The bulk radial equations for the four transverse branches are verified
 here.
 
 All derivatives are complex derivatives of the displayed radial functions.  The claims remain
@@ -213,11 +213,10 @@ eigenmode is asserted.
 noncomputable section
 
 namespace FastDynamo
-namespace PonomarenkoCrossNormalizedRadialODE
+namespace PonomarenkoRadialODE
 
 open Complex
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 
 /-! ## A polynomial radial residual -/
 
@@ -238,52 +237,52 @@ theorem radialResidual_const_mul (orderSq kappa c : ℂ) (f : ℂ → ℂ) (r : 
 
 /-! ## Transverse scalar branches -/
 
-/-- The regular cross-normalized `B_+` branch solves the order-two equation. -/
+/-- The regular `B_+` branch solves the order-two equation. -/
 theorem plusInside_radialResidual
     {kappa r : ℂ} (hkr : kappa * r ≠ 0) :
     radialResidual 4 kappa (plusInside kappa) r = 0 := by
   change radialResidual 4 kappa
-    (fun s : ℂ ↦ ModifiedBessel.K2 kappa * ModifiedBessel.I2 (kappa * s)) r = 0
+    (fun s : ℂ ↦ plusAmplitude kappa / ModifiedBessel.I2 kappa * ModifiedBessel.I2 (kappa * s)) r = 0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 4 kappa
       (fun s : ℂ ↦ ModifiedBessel.I2 (kappa * s)) r = 0 := by
     simpa only [radialResidual] using ModifiedBessel.I2_radial_ode kappa r hkr
   rw [hbase, mul_zero]
 
-/-- The decaying cross-normalized `B_+` branch solves the order-two equation. -/
+/-- The decaying `B_+` branch solves the order-two equation. -/
 theorem plusOutside_radialResidual
     {kappa r : ℂ} (hkr : 0 < (kappa * r).re) :
     radialResidual 4 kappa (plusOutside kappa) r = 0 := by
   change radialResidual 4 kappa
-    (fun s : ℂ ↦ ModifiedBessel.I2 kappa * ModifiedBessel.K2 (kappa * s)) r = 0
+    (fun s : ℂ ↦ plusAmplitude kappa / ModifiedBessel.K2 kappa * ModifiedBessel.K2 (kappa * s)) r = 0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 4 kappa
       (fun s : ℂ ↦ ModifiedBessel.K2 (kappa * s)) r = 0 := by
     simpa only [radialResidual] using ModifiedBessel.K2_radial_ode kappa r hkr
   rw [hbase, mul_zero]
 
-/-- The regular signed `B_-` branch solves the order-zero equation. -/
+/-- The regular `B_-` branch solves the order-zero equation. -/
 theorem minusInside_radialResidual (kappa r : ℂ) :
     radialResidual 0 kappa (minusInside kappa) r = 0 := by
   change radialResidual 0 kappa
-    (fun s : ℂ ↦ -ModifiedBessel.K0 kappa * ModifiedBessel.I0 (kappa * s)) r = 0
+    (fun s : ℂ ↦ minusAmplitude kappa / ModifiedBessel.I0 kappa * ModifiedBessel.I0 (kappa * s)) r = 0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 0 kappa
       (fun s : ℂ ↦ ModifiedBessel.I0 (kappa * s)) r = 0 := by
     simpa only [radialResidual, add_zero] using ModifiedBessel.I0_radial_ode kappa r
   rw [hbase, mul_zero]
 
-/-- The decaying signed `B_-` branch solves the order-zero equation. -/
+/-- The decaying `B_-` branch solves the order-zero equation. -/
 theorem minusOutside_radialResidual
     {kappa r : ℂ} (hkr : 0 < (kappa * r).re) :
     radialResidual 0 kappa (minusOutside kappa) r = 0 := by
   change radialResidual 0 kappa
-    (fun s : ℂ ↦ -ModifiedBessel.I0 kappa * ModifiedBessel.K0 (kappa * s)) r = 0
+    (fun s : ℂ ↦ minusAmplitude kappa / ModifiedBessel.K0 kappa * ModifiedBessel.K0 (kappa * s)) r = 0
   rw [radialResidual_const_mul]
   have hbase : radialResidual 0 kappa
       (fun s : ℂ ↦ ModifiedBessel.K0 (kappa * s)) r = 0 := by
     simpa only [radialResidual, add_zero] using ModifiedBessel.K0_radial_ode kappa r hkr
   rw [hbase, mul_zero]
 
-end PonomarenkoCrossNormalizedRadialODE
+end PonomarenkoRadialODE
 end FastDynamo

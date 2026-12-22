@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Local.PonomarenkoCrossNormalizedAxial
+public import FastDynamo.Local.PonomarenkoRadialJump
 public import FastDynamo.Local.PonomarenkoGaussianFactors
 
 /-!
@@ -17,7 +17,7 @@ This module keeps `Ω` a free parameter, with axial wavenumber `N` (the paper's 
 * the transverse transmission conditions `[B_r] = [B_θ] = [B_r'] = 0`, `[B_θ'] = Ω B_r(1)` of
   `eq:transmission-horizontal` at a free `Ω`;
 * the equivalence of the dispersion relation `Ω 𝒟(κ) = -2i` (`eq:dispersion`) with the
-  denominator-free boundary identity `Ω B_r(1) = i`;
+  transmission condition `[B_θ'] = Ω B_r(1)`;
 * the certificate `CertifiedInterfaceData N Ω κ` of a root of the dispersion relation at a
   free `Ω`;
 * the axial speed `U = -Ω/N` and its helical cancellation `Ω + N U = 0`.
@@ -34,7 +34,7 @@ namespace FastDynamo
 namespace PonomarenkoFreeOmegaInterface
 
 open Complex
-open PonomarenkoCrossNormalizedJump
+open PonomarenkoRadialJump
 
 /-! ## The transverse transmission conditions at a free angular speed -/
 
@@ -55,37 +55,29 @@ structure TransverseInterfaceLaws (Ω κ : ℂ) : Prop where
     boundaryDerivativeJump (angularInside κ) (angularOutside κ) =
       Ω * radialInside κ 1
 
-/-- The dispersion relation `Ω 𝒟(κ) = -2i` (`eq:dispersion`) is exactly the denominator-free
-boundary identity `Ω B_r(1) = i`, because the cross-normalized radial trace is
-`B_r(1) = -𝒟(κ)/2`. -/
-theorem mul_radialInside_one_eq_I_iff_dispersion (Ω κ : ℂ) :
-    Ω * radialInside κ 1 = I ↔ Ω * ponomarenkoDispersion κ = -2 * I := by
-  rw [radialInside_one_eq_neg_half_dispersion]
+/-- The derivation of `eq:dispersion`: for the branches of `eq:bessel-solutions` with `S = 1`,
+the transmission condition `[B_θ'] = Ω B_r(1)` is equivalent to `Ω 𝒟(κ) = -2i`. -/
+theorem angular_law_iff_dispersion {Ω κ : ℂ} (hκ : 0 < κ.re) (h : BesselDenominatorsNeZero κ)
+    (hD : ponomarenkoDispersion κ ≠ 0) :
+    boundaryDerivativeJump (angularInside κ) (angularOutside κ) = Ω * radialInside κ 1 ↔
+      Ω * ponomarenkoDispersion κ = -2 * I := by
+  rw [angular_boundaryDerivativeJump hκ h, radialInside_one h hD]
   constructor
-  · intro h
-    linear_combination (-2 : ℂ) * h
-  · intro h
-    linear_combination (-1 / 2 : ℂ) * h
+  · intro hlaw
+    field_simp at hlaw
+    linear_combination -hlaw
+  · intro hdisp
+    field_simp
+    linear_combination -hdisp
 
-/-- A solution of the dispersion relation has a nonzero cross-normalized radial boundary
-trace, so the transmission source does not degenerate. -/
-theorem radialInside_one_ne_zero_of_dispersion {Ω κ : ℂ}
-    (hdisp : Ω * ponomarenkoDispersion κ = -2 * I) :
-    radialInside κ 1 ≠ 0 := by
-  intro hzero
-  have h := (mul_radialInside_one_eq_I_iff_dispersion Ω κ).2 hdisp
-  rw [hzero, mul_zero] at h
-  exact Complex.I_ne_zero h.symm
-
-/-- At every right-half-plane `κ` satisfying the dispersion relation `Ω 𝒟(κ) = -2i`, the four
-free-`Ω` transverse transmission conditions hold. -/
+/-- At every right-half-plane `κ` satisfying the dispersion relation `Ω 𝒟(κ) = -2i` and with
+non-zero Bessel denominators, the four free-`Ω` transverse transmission conditions hold.  This
+is the "conversely" of the proof of `lem:jump-horizontal-mode`. -/
 theorem transverseInterfaceLaws_of_dispersion {Ω κ : ℂ} (hκ : 0 < κ.re)
-    (hdisp : Ω * ponomarenkoDispersion κ = -2 * I) :
-    TransverseInterfaceLaws Ω κ := by
-  refine ⟨radial_boundaryValueJump κ, angular_boundaryValueJump κ,
-    radial_boundaryDerivativeJump hκ, ?_⟩
-  rw [angular_boundaryDerivativeJump hκ]
-  exact ((mul_radialInside_one_eq_I_iff_dispersion Ω κ).2 hdisp).symm
+    (h : BesselDenominatorsNeZero κ) (hdisp : Ω * ponomarenkoDispersion κ = -2 * I) :
+    TransverseInterfaceLaws Ω κ :=
+  ⟨radial_boundaryValueJump h, angular_boundaryValueJump h, radial_boundaryDerivativeJump hκ h,
+    (angular_law_iff_dispersion hκ h (dispersion_ne_zero hdisp)).2 hdisp⟩
 
 /-! ## The axial speed -/
 
@@ -136,6 +128,16 @@ structure CertifiedInterfaceData (N Ω : ℝ) (κ : ℂ) : Prop where
     radialInside κ 1 ≠ 0
   interface_laws :
     TransverseInterfaceLaws (Ω : ℂ) κ
+
+/-- The denominators of `eq:bessel-solutions` do not vanish at a certified `κ`. -/
+theorem CertifiedInterfaceData.denominators {N Ω : ℝ} {κ : ℂ}
+    (hd : CertifiedInterfaceData N Ω κ) : BesselDenominatorsNeZero κ :=
+  ⟨hd.I0_ne_zero, hd.K0_ne_zero, hd.I2_ne_zero, hd.K2_ne_zero⟩
+
+/-- `𝒟(κ) ≠ 0` at a certified `κ`. -/
+theorem CertifiedInterfaceData.dispersion_ne_zero {N Ω : ℝ} {κ : ℂ}
+    (hd : CertifiedInterfaceData N Ω κ) : ponomarenkoDispersion κ ≠ 0 :=
+  PonomarenkoRadialJump.dispersion_ne_zero hd.dispersion
 
 end PonomarenkoFreeOmegaInterface
 end FastDynamo

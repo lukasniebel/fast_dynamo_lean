@@ -22,7 +22,7 @@ exceptional set; the repository's slice integration-by-parts theorem then identi
 branchwise Cartesian partials as the whole-plane weak derivatives.
 
 Also recorded here are the two facts the witness step of the local seed needs: the mode is
-non-zero in `L²` (its value at the origin is `(-K₀(κ)/2, -iK₀(κ)/2)`), and its `L²` mass
+non-zero in `L²` (its first component at `(1,0)` is `S/2 = 1/2`), and its `L²` mass
 outside a disk of radius `L` decays like `e^{-(Re κ)(L-1)}`.
 
 No weak-form, distributional, or eigenvalue claim is made here.
@@ -43,7 +43,7 @@ open PonomarenkoCartesianExteriorDerivative
 open ComplexRadius
 open PonomarenkoCartesianExteriorDecay
 open WholePlaneSliceRadius
-open PonomarenkoCrossNormalizedJump
+open PonomarenkoRadialJump
 open WholePlaneRadialExponential
 
 /-! ## `L²` membership of the mode -/
@@ -52,11 +52,12 @@ open WholePlaneRadialExponential
 the compact closed unit disk handles the interior branch, the exponential envelope the
 exterior one. -/
 theorem integrable_sq_norm_horizontalModeField
-    {kappa : ℂ} (hkappa : 0 < kappa.re) :
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
     Integrable (fun y : WholePlane ↦ ‖horizontalModeField kappa y‖ ^ 2) := by
   set f : WholePlane → ℝ := fun y ↦ ‖horizontalModeField kappa y‖ ^ 2 with hfdef
   have hfcont : Continuous f :=
-    (horizontalModeField_continuous hkappa).norm.pow 2
+    (horizontalModeField_continuous hkappa hden).norm.pow 2
   have hinner : IntegrableOn f (closedBall (0 : WholePlane) 1) :=
     hfcont.continuousOn.integrableOn_compact (isCompact_closedBall 0 1)
   have hg : Integrable (fun y : WholePlane ↦
@@ -89,19 +90,22 @@ theorem integrable_sq_norm_horizontalModeField
   simpa using hu
 
 /-- The glued two-component mode belongs to `L²(ℝ²; ℂ²)`. -/
-theorem horizontalModeField_memLp {kappa : ℂ} (hkappa : 0 < kappa.re) :
+theorem horizontalModeField_memLp {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
     MemLp (horizontalModeField kappa) 2 volume :=
   (memLp_two_iff_integrable_sq_norm
-    (horizontalModeField_continuous hkappa).aestronglyMeasurable).2
-    (integrable_sq_norm_horizontalModeField hkappa)
+    (horizontalModeField_continuous hkappa hden).aestronglyMeasurable).2
+    (integrable_sq_norm_horizontalModeField hkappa hden)
 
 /-- The whole-plane `L²` value represented by the two-component Ponomarenko mode. -/
-def horizontalModeL2 (kappa : ℂ) (hkappa : 0 < kappa.re) : WholePlaneC2L2 :=
-  (horizontalModeField_memLp hkappa).toLp (horizontalModeField kappa)
+def horizontalModeL2 (kappa : ℂ) (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) : WholePlaneC2L2 :=
+  (horizontalModeField_memLp hkappa hden).toLp (horizontalModeField kappa)
 
 /-- The bundled `L²` value has the pointwise mode as an almost-everywhere representative. -/
-theorem horizontalModeL2_coe_ae (kappa : ℂ) (hkappa : 0 < kappa.re) :
-    (horizontalModeL2 kappa hkappa : WholePlane → C2) =ᵐ[volume]
+theorem horizontalModeL2_coe_ae (kappa : ℂ) (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
+    (horizontalModeL2 kappa hkappa hden : WholePlane → C2) =ᵐ[volume]
       horizontalModeField kappa :=
   MemLp.coeFn_toLp _
 
@@ -224,12 +228,12 @@ constant of the Cartesian Ponomarenko field (`Local/PonomarenkoExteriorDerivativ
 evaluated at the dummy axial wavenumber `1`;
 only its finiteness and nonnegativity are ever used. -/
 def horizontalExteriorDerivativeConstant (kappa : ℂ) : ℝ :=
-  derivativeConstant 1 kappa
+  derivativeConstant kappa
 
 /-- The exterior derivative envelope constant is nonnegative. -/
 theorem horizontalExteriorDerivativeConstant_nonneg (kappa : ℂ) :
     0 ≤ horizontalExteriorDerivativeConstant kappa :=
-  derivativeConstant_nonneg 1 kappa
+  derivativeConstant_nonneg kappa
 
 /-- Exponential decay of the exterior Cartesian partial derivative at rate `Re κ`. -/
 theorem norm_horizontalExteriorPartialDerivative_le_exp
@@ -244,11 +248,11 @@ theorem norm_horizontalExteriorPartialDerivative_le_exp
   have hzero : ‖horizontalExteriorPartialDerivative kappa j y 0‖ ≤ E * C := by
     rw [horizontalExteriorPartialDerivative_apply_zero]
     simpa [hEdef, hCdef, radialExponentialEnvelope, horizontalExteriorDerivativeConstant]
-      using norm_exteriorComponentZeroDerivative_le_exp 1 hkappa j hy
+      using norm_exteriorComponentZeroDerivative_le_exp hkappa j hy
   have hone : ‖horizontalExteriorPartialDerivative kappa j y 1‖ ≤ E * C := by
     rw [horizontalExteriorPartialDerivative_apply_one]
     simpa [hEdef, hCdef, radialExponentialEnvelope, horizontalExteriorDerivativeConstant]
-      using norm_exteriorComponentOneDerivative_le_exp 1 hkappa j hy
+      using norm_exteriorComponentOneDerivative_le_exp hkappa j hy
   have hsq : ‖horizontalExteriorPartialDerivative kappa j y‖ ^ 2 ≤ (2 * C * E) ^ 2 := by
     rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
     nlinarith [norm_nonneg (horizontalExteriorPartialDerivative kappa j y 0),
@@ -479,12 +483,13 @@ theorem tendsto_schwartz_smul_horizontalModeField_slice_atBot
 
 /-- Every Schwartz-test product is continuous on every coordinate slice. -/
 theorem continuous_schwartz_smul_horizontalModeField_slice
-    {kappa : ℂ} (hkappa : 0 < kappa.re) (phi : SchwartzMap WholePlane ℂ)
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) (phi : SchwartzMap WholePlane ℂ)
     (j : Fin 2) (x : ℝ) :
     Continuous (fun t : ℝ ↦ phi (wholePlaneSliceEquiv j (x, t)) •
       horizontalModeField kappa (wholePlaneSliceEquiv j (x, t))) := by
   have hs := wholePlaneSliceEquiv_continuous j x
-  exact (phi.continuous.comp hs).smul ((horizontalModeField_continuous hkappa).comp hs)
+  exact (phi.continuous.comp hs).smul ((horizontalModeField_continuous hkappa hden).comp hs)
 
 /-! ## Weak derivatives and the `H¹` mode -/
 
@@ -519,17 +524,18 @@ theorem hasDerivAt_schwartz_smul_horizontalModeField_slice
 
 /-- The branchwise Cartesian partial is the whole-plane weak derivative of the mode. -/
 theorem horizontalModeField_hasWholePlaneIntegralWeakDerivative
-    {kappa : ℂ} (hkappa : 0 < kappa.re) (j : Fin 2) :
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) (j : Fin 2) :
     HasWholePlaneIntegralWeakDerivative
-      (horizontalModeL2 kappa hkappa)
+      (horizontalModeL2 kappa hkappa hden)
       (horizontalModePartialDerivativeL2 kappa hkappa j) j := by
   apply hasWholePlaneIntegralWeakDerivative_of_ae_fiberwise_product
     (u := horizontalModeField kappa)
     (du := horizontalModePartialDerivative kappa j)
-  · exact (horizontalModeL2_coe_ae kappa hkappa).symm
+  · exact (horizontalModeL2_coe_ae kappa hkappa hden).symm
   · exact (horizontalModePartialDerivativeL2_coe_ae kappa hkappa j).symm
   · intro phi x
-    exact continuous_schwartz_smul_horizontalModeField_slice hkappa phi j x
+    exact continuous_schwartz_smul_horizontalModeField_slice hkappa hden phi j x
   · intro phi x
     refine ⟨wholePlaneUnitCircleSliceExceptional j x,
       countable_wholePlaneUnitCircleSliceExceptional j x, ?_⟩
@@ -541,56 +547,56 @@ theorem horizontalModeField_hasWholePlaneIntegralWeakDerivative
     exact tendsto_schwartz_smul_horizontalModeField_slice_atTop hkappa phi j x
 
 /-- The two-component Ponomarenko mode as an element of `H¹(ℝ²; ℂ²)`. -/
-def horizontalModeH1 (kappa : ℂ) (hkappa : 0 < kappa.re) : WholePlaneC2H1 :=
+def horizontalModeH1 (kappa : ℂ) (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) : WholePlaneC2H1 :=
   wholePlaneH1OfIntegralWeakDerivatives
-    (horizontalModeL2 kappa hkappa)
+    (horizontalModeL2 kappa hkappa hden)
     (horizontalModePartialDerivativeL2 kappa hkappa)
-    (horizontalModeField_hasWholePlaneIntegralWeakDerivative hkappa)
+    (horizontalModeField_hasWholePlaneIntegralWeakDerivative hkappa hden)
 
 /-- The `L²` value projection of the `H¹` mode is the packaged pointwise mode. -/
-theorem wholePlaneH1Embedding_horizontalModeH1 (kappa : ℂ) (hkappa : 0 < kappa.re) :
-    wholePlaneH1Embedding C2 (horizontalModeH1 kappa hkappa) =
-      horizontalModeL2 kappa hkappa :=
+theorem wholePlaneH1Embedding_horizontalModeH1 (kappa : ℂ) (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) :
+    wholePlaneH1Embedding C2 (horizontalModeH1 kappa hkappa hden) =
+      horizontalModeL2 kappa hkappa hden :=
   rfl
 
 /-- The `j`-th weak derivative of the `H¹` mode is the packaged branchwise partial. -/
 theorem wholePlaneH1FirstDerivative_horizontalModeH1
-    (kappa : ℂ) (hkappa : 0 < kappa.re) (j : Fin 2) :
-    wholePlaneH1FirstDerivative C2 j (horizontalModeH1 kappa hkappa) =
+    (kappa : ℂ) (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) (j : Fin 2) :
+    wholePlaneH1FirstDerivative C2 j (horizontalModeH1 kappa hkappa hden) =
       horizontalModePartialDerivativeL2 kappa hkappa j :=
   rfl
 
 /-! ## Non-vanishing -/
 
-/-- The `L²` mode is non-zero whenever `K₀(κ) ≠ 0`.
-
-The witness is the value at the origin.  Equality of the bundled `L²` class with zero would
-make the continuous concrete representative vanish everywhere, but its first component at the
-origin is `-K₀(κ)/2`. -/
+/-- The `L²` mode is non-zero: its continuous representative has first component
+`(B₋(1) + B₊(1))/2 = S/2 = 1/2` at the point `(1,0)`. -/
 theorem horizontalModeL2_ne_zero
-    {kappa : ℂ} (hkappa : 0 < kappa.re) (hK0 : ModifiedBessel.K0 kappa ≠ 0) :
-    horizontalModeL2 kappa hkappa ≠ 0 := by
+    {kappa : ℂ} (hkappa : 0 < kappa.re) (hden : BesselDenominatorsNeZero kappa)
+    (hD : ponomarenkoDispersion kappa ≠ 0) :
+    horizontalModeL2 kappa hkappa hden ≠ 0 := by
   intro hzero
-  have hrepresentative := horizontalModeL2_coe_ae kappa hkappa
+  have hrepresentative := horizontalModeL2_coe_ae kappa hkappa hden
   rw [hzero] at hrepresentative
   have hae : horizontalModeField kappa =ᵐ[volume] (fun _ : WholePlane ↦ (0 : C2)) :=
     hrepresentative.symm.trans (Lp.coeFn_zero C2 2 (volume : Measure WholePlane))
   have hpointwise : horizontalModeField kappa = fun _ : WholePlane ↦ (0 : C2) :=
     MeasureTheory.Measure.eq_of_ae_eq hae
-      (horizontalModeField_continuous hkappa) continuous_const
-  have horigin := congrFun hpointwise (0 : WholePlane)
-  have hfirst := congrArg (fun z : C2 ↦ z (0 : Fin 2)) horigin
-  rw [horizontalModeField_zero] at hfirst
-  apply hK0
-  simpa using hfirst
+      (horizontalModeField_continuous hkappa hden) continuous_const
+  have hfirst := congrArg (fun z : C2 ↦ z (0 : Fin 2))
+    (congrFun hpointwise (wholePlaneBasis 0))
+  simp [horizontalModeField_basis_zero hden hD] at hfirst
 
-/-- The `H¹` mode itself is non-zero whenever `K₀(κ) ≠ 0`. -/
+/-- The `H¹` mode itself is non-zero. -/
 theorem horizontalModeH1_ne_zero
-    {kappa : ℂ} (hkappa : 0 < kappa.re) (hK0 : ModifiedBessel.K0 kappa ≠ 0) :
-    horizontalModeH1 kappa hkappa ≠ 0 := by
+    {kappa : ℂ} (hkappa : 0 < kappa.re) (hden : BesselDenominatorsNeZero kappa)
+    (hD : ponomarenkoDispersion kappa ≠ 0) :
+    horizontalModeH1 kappa hkappa hden ≠ 0 := by
   intro hzero
-  apply horizontalModeL2_ne_zero hkappa hK0
-  rw [← wholePlaneH1Embedding_horizontalModeH1 kappa hkappa, hzero, map_zero]
+  apply horizontalModeL2_ne_zero hkappa hden hD
+  rw [← wholePlaneH1Embedding_horizontalModeH1 kappa hkappa hden, hzero, map_zero]
 
 /-! ## Exponential tail outside a large disk -/
 
@@ -617,7 +623,8 @@ This is the quantitative form of the paper's exponential decay (proof of
 `lem:jump-horizontal-mode`), in the shape
 needed by the truncation `f_* = χ b/‖b‖` of the local-seed witness step. -/
 theorem integral_sq_norm_horizontalModeField_tail_le
-    {kappa : ℂ} (hkappa : 0 < kappa.re) {L : ℝ} (hL : 1 ≤ L) :
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) {L : ℝ} (hL : 1 ≤ L) :
     ∫ y in {y : WholePlane | L ≤ ‖y‖}, ‖horizontalModeField kappa y‖ ^ 2 ≤
       horizontalModeTailConstant kappa * Real.exp (-kappa.re * (L - 1)) := by
   have hC : (0 : ℝ) ≤ 2 * horizontalExteriorDecayConstant kappa := by
@@ -631,7 +638,7 @@ theorem integral_sq_norm_horizontalModeField_tail_le
     (integrable_radialExponentialEnvelope hkappa).const_mul _
   have hself : IntegrableOn (fun y : WholePlane ↦ ‖horizontalModeField kappa y‖ ^ 2)
       {y : WholePlane | L ≤ ‖y‖} :=
-    (integrable_sq_norm_horizontalModeField hkappa).integrableOn
+    (integrable_sq_norm_horizontalModeField hkappa hden).integrableOn
   have hpointwise : ∀ y ∈ {y : WholePlane | L ≤ ‖y‖},
       ‖horizontalModeField kappa y‖ ^ 2 ≤
         (2 * horizontalExteriorDecayConstant kappa) ^ 2 *
@@ -644,7 +651,7 @@ theorem integral_sq_norm_horizontalModeField_tail_le
       rcases lt_or_eq_of_le (hL.trans hyL) with h | h
       · exact norm_horizontalModeField_le_exp hkappa h
       · rw [horizontalModeField_of_norm_le kappa h.ge,
-          horizontalInteriorField_eq_exteriorField_of_norm_eq_one kappa h.symm]
+          horizontalInteriorField_eq_exteriorField_of_norm_eq_one hden h.symm]
         exact norm_horizontalExteriorField_le_exp hkappa h.le
     have hsplit : radialExponentialEnvelope kappa.re y ^ 2 ≤
         Real.exp (-kappa.re * (L - 1)) * radialExponentialEnvelope kappa.re y := by

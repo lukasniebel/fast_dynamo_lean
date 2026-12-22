@@ -1,7 +1,7 @@
 module
 
 public import FastDynamo.Analysis.WholePlaneIntegralWeakDerivative
-public import FastDynamo.Local.PonomarenkoCrossNormalizedAxial
+public import FastDynamo.Local.PonomarenkoRadialJump
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import FastDynamo.Local.RadialVelocity
 

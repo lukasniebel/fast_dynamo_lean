@@ -7,10 +7,9 @@ public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 # Exponential bounds for the exterior Ponomarenko branches
 
 This module gives explicit exponential majorants on `r ≥ 1` for the two transverse exterior
-modified-Bessel branches of the cross-normalized Ponomarenko mode, `norm_plusOutside_le_exp`
-and `norm_minusOutside_le_exp`, with the constants `exteriorPlusDecayConstant` and
-`exteriorMinusDecayConstant` (and the axial constant `exteriorAxialDecayConstant`, used by
-`Local/PonomarenkoExteriorDerivativeDecay.lean`).  The branch bounds are used for the decay of the
+modified-Bessel branches of the Ponomarenko mode, `norm_plusOutside_le_exp` and
+`norm_minusOutside_le_exp`, with the constants `exteriorPlusDecayConstant` and
+`exteriorMinusDecayConstant`.  The branch bounds are used for the decay of the
 two-component mode and of its derivatives (`Local/HorizontalModeBranches.lean`,
 `Local/PonomarenkoExteriorDerivativeDecay.lean`,
 `Local/PonomarenkoExteriorSecondPartialBounds.lean`).
@@ -30,24 +29,18 @@ open MeasureTheory Set Metric Real
 namespace PonomarenkoCartesianExteriorDecay
 
 open ComplexRadius
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 open ModifiedBesselBoundaryBehavior
 
 /-- The fixed order-two exterior majorant at radius one. -/
 def exteriorPlusDecayConstant (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I2 kappa‖ *
+  ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ *
     ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K2Integrand kappa t‖
 
 /-- The fixed order-zero exterior majorant at radius one. -/
 def exteriorMinusDecayConstant (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I0 kappa‖ *
+  ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ *
     ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K0Integrand kappa t‖
-
-/-- The fixed axial order-one exterior majorant at radius one. -/
-def exteriorAxialDecayConstant (N : ℝ) (kappa : ℂ) : ℝ :=
-  (‖ModifiedBessel.I1 kappa‖ / ‖Complex.I * (N : ℂ)‖) *
-    ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K1Integrand kappa t‖
 
 /-- The order-two exterior majorant constant is nonnegative, being a norm times the integral of a
 norm. -/
@@ -62,12 +55,6 @@ theorem exteriorMinusDecayConstant_nonneg (kappa : ℂ) :
   unfold exteriorMinusDecayConstant
   positivity
 
-/-- The axial order-one exterior majorant constant is nonnegative. -/
-theorem exteriorAxialDecayConstant_nonneg (N : ℝ) (kappa : ℂ) :
-    0 ≤ exteriorAxialDecayConstant N kappa := by
-  unfold exteriorAxialDecayConstant
-  positivity
-
 /-- Explicit exponential decay of the exterior order-two branch. -/
 theorem norm_plusOutside_le_exp
     {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 1 ≤ r) :
@@ -76,8 +63,8 @@ theorem norm_plusOutside_le_exp
   have hK := (modifiedBessel_K012_radial_exponential_bounds hkappa hr).2.2
   rw [plusOutside, norm_mul]
   calc
-    ‖ModifiedBessel.I2 kappa‖ * ‖ModifiedBessel.K2 (kappa * (r : ℂ))‖ ≤
-        ‖ModifiedBessel.I2 kappa‖ *
+    ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ * ‖ModifiedBessel.K2 (kappa * (r : ℂ))‖ ≤
+        ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ *
           (Real.exp (-kappa.re * (r - 1)) *
             ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K2Integrand kappa t‖) :=
       mul_le_mul_of_nonneg_left hK (norm_nonneg _)
@@ -91,10 +78,10 @@ theorem norm_minusOutside_le_exp
     ‖minusOutside kappa (r : ℂ)‖ ≤
       Real.exp (-kappa.re * (r - 1)) * exteriorMinusDecayConstant kappa := by
   have hK := (modifiedBessel_K012_radial_exponential_bounds hkappa hr).1
-  rw [minusOutside, norm_mul, norm_neg]
+  rw [minusOutside, norm_mul]
   calc
-    ‖ModifiedBessel.I0 kappa‖ * ‖ModifiedBessel.K0 (kappa * (r : ℂ))‖ ≤
-        ‖ModifiedBessel.I0 kappa‖ *
+    ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ * ‖ModifiedBessel.K0 (kappa * (r : ℂ))‖ ≤
+        ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ *
           (Real.exp (-kappa.re * (r - 1)) *
             ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K0Integrand kappa t‖) :=
       mul_le_mul_of_nonneg_left hK (norm_nonneg _)

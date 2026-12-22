@@ -1,18 +1,18 @@
 module
 
-public import FastDynamo.Local.PonomarenkoCrossNormalizedAxial
+public import FastDynamo.Local.PonomarenkoRadialJump
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Boundary behavior of the modified-Bessel radial branches
 
-This module records the boundary facts needed before turning the cross-normalized scalar
-branches into a whole-plane mode.  At the origin it uses only the entire first-kind functions:
-`I₂(0) = 0`, the exact factorizations of the regular transverse branches through the squared
-radius (`minusInside_origin_factorization`, `plusInside_origin_factorization`) and their origin
-values.  At infinity it proves explicit exponential bounds for `K₀`, `K₁`, and `K₂` along the
-positive real radial variable (`modifiedBessel_K012_radial_exponential_bounds`), by comparing
-their defining hyperbolic integrals with those at radius one.  No sectorial asymptotic
+This module records the boundary facts needed before turning the scalar branches of
+`eq:bessel-solutions` into a whole-plane mode.  At the origin these are the exact
+factorizations of the regular transverse branches through the squared radius
+(`minusInside_origin_factorization`, `plusInside_origin_factorization`).  At infinity it proves
+explicit exponential bounds for `K₀`, `K₁`, and `K₂` along the positive real radial variable
+(`modifiedBessel_K012_radial_exponential_bounds`), by comparing their defining hyperbolic
+integrals with those at radius one.  No sectorial asymptotic
 expansion is asserted.
 
 The results here are scalar radial statements.  A regular Cartesian extension at the origin,
@@ -27,29 +27,22 @@ namespace FastDynamo
 namespace ModifiedBesselBoundaryBehavior
 
 open Complex Filter MeasureTheory Set Topology
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
-
-/-! ## First-kind behavior at the origin -/
-
-/-- The order-two first-kind function vanishes at the origin. -/
-@[simp] theorem I2_zero : ModifiedBessel.I2 0 = 0 := by
-  simp [ModifiedBessel.I2]
+open PonomarenkoRadialJump
 
 /-! ## Exact branch factorizations through the squared radius -/
 
-/-- The explicit coefficient `Phi_minus` for the regular signed order-zero branch. -/
+/-- The explicit coefficient `Phi_minus` for the regular order-zero branch. -/
 def minusInsideSquaredRadiusCoefficient (kappa s : ℂ) : ℂ :=
-  -ModifiedBessel.K0 kappa *
+  minusAmplitude kappa / ModifiedBessel.I0 kappa *
     regularizedHGFun 0 {(1 : ℂ)} (kappa ^ 2 * s / 4)
 
 /-- The explicit coefficient `Phi_plus` after extracting the quadratic zero of the regular
 order-two branch. -/
 def plusInsideSquaredRadiusCoefficient (kappa s : ℂ) : ℂ :=
-  ModifiedBessel.K2 kappa * (kappa ^ 2 / 4 *
+  plusAmplitude kappa / ModifiedBessel.I2 kappa * (kappa ^ 2 / 4 *
     regularizedHGFun 0 {(3 : ℂ)} (kappa ^ 2 * s / 4))
 
-/-- The signed order-zero branch is exactly a function of `r²`. -/
+/-- The order-zero branch is exactly a function of `r²`. -/
 theorem minusInside_origin_factorization (kappa r : ℂ) :
     minusInside kappa r = minusInsideSquaredRadiusCoefficient kappa (r ^ 2) := by
   have harg : (kappa * r) ^ 2 / 4 = kappa ^ 2 * r ^ 2 / 4 := by ring
@@ -192,17 +185,6 @@ theorem modifiedBessel_K012_radial_exponential_bounds
   · simpa [ModifiedBessel.K2, ModifiedBessel.K2Integrand] using
       norm_hyperbolicIntegral_radial_le_exp hkappa (fun t ↦ Real.cosh (2 * t))
         (by fun_prop) hint2 hr
-
-/-! ## Consequences for the cross-normalized branches -/
-
-/-- The regular order-two cross-normalized branch vanishes at the origin. -/
-@[simp] theorem plusInside_zero (kappa : ℂ) : plusInside kappa 0 = 0 := by
-  simp [plusInside]
-
-/-- The signed regular order-zero cross-normalized branch has its exact origin value. -/
-@[simp] theorem minusInside_zero (kappa : ℂ) :
-    minusInside kappa 0 = -ModifiedBessel.K0 kappa := by
-  simp [minusInside]
 
 end ModifiedBesselBoundaryBehavior
 end FastDynamo

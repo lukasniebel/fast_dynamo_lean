@@ -45,6 +45,7 @@ open WholePlaneSliceRadius
 open PonomarenkoFreeOmegaInterface
 open WholePlaneFibreSource
 open WholePlaneRadialExponential
+open PonomarenkoRadialJump
 
 /-! ## Decay of the exterior pivot branch along coordinate slices -/
 
@@ -151,10 +152,11 @@ theorem horizontalModeSourceDensity_integrable
 vocabulary: the distributional `j`-th derivative of the pivot field `D_j = ∂_j b + b_j V⁰_⊥` is
 its branchwise derivative plus the oriented unit-circle jump. -/
 theorem horizontalModePivot_hasSource
-    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) (j : Fin 2) :
+    (N Omega : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    (hden : BesselDenominatorsNeZero kappa) (j : Fin 2) :
     HasUnitCircleSourceDerivative
       (horizontalWeakFormDerivativePivot (horizontalModeVelocity N Omega)
-        (horizontalModeH1 kappa hkappa) j)
+        (horizontalModeH1 kappa hkappa hden) j)
       (horizontalModeBulkL2 Omega kappa hkappa j)
       (horizontalModeSourceDensity Omega kappa j) j := by
   apply hasUnitCircleSourceDerivative_of_unitDisk_branches
@@ -163,7 +165,7 @@ theorem horizontalModePivot_hasSource
     (fun y ↦ fderiv ℝ (horizontalInteriorPivotField Omega kappa j) y)
     (fun y ↦ fderiv ℝ (horizontalExteriorPivotField kappa j) y)
   · rw [unitDiskPiecewiseField_horizontalPivot]
-    exact (horizontalWeakFormDerivativePivot_coe_ae N Omega hkappa j).symm
+    exact (horizontalWeakFormDerivativePivot_coe_ae N Omega hkappa hden j).symm
   · exact (horizontalModeBulkL2_coe_ae Omega kappa hkappa j).symm
   · exact fun y ↦ (horizontalInteriorPivotField_differentiable Omega kappa j y).hasFDerivAt
   · exact fun y hy ↦ horizontalExteriorPivotField_hasFDerivAt hkappa hy j
@@ -203,7 +205,7 @@ theorem horizontalModeWeakIdentity_holds {N Omega : ℝ} {kappa : ℂ}
     (horizontalMode hd) (horizontalEigenvalue N kappa) (horizontalModeBulk hd)
     (horizontalModeSourceDensity Omega kappa)
     (fun j ↦ horizontalModeSourceDensity_integrable Omega hd.kappa_re_pos j)
-    (fun j ↦ horizontalModePivot_hasSource N Omega hd.kappa_re_pos j)
+    (fun j ↦ horizontalModePivot_hasSource N Omega hd.kappa_re_pos hd.denominators j)
     (horizontalModeBulk_add hd) (horizontalModeSourceDensity_cancel hd)
 
 /-- **`lem:jump-horizontal-mode`**: the certified two-component Ponomarenko mode lies in the

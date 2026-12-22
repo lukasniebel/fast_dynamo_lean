@@ -12,7 +12,7 @@ the smoothness away from the origin of the scalar ingredients of the exterior Ca
 formulas.
 
 The radial layer differentiates the real-ray `K0`, `K1`, and `K2` formulas a second time,
-transfers the result to the three cross-normalized exterior branches, and bounds them by a
+transfers the result to the two exterior branches, and bounds them by a
 common exponential envelope `exp(-(Re κ)(r - 1))` on `r ≥ 1`.  The Cartesian layer proves
 that the complex radius and the exterior phase are smooth at every nonzero point.  The
 envelope constants are consumed by `Local/PonomarenkoExteriorSecondPartialBounds.lean`, and the
@@ -25,7 +25,7 @@ No `H2` regularity across the radius-one interface is claimed anywhere here.
 
 * Second radial derivatives of the exterior Ponomarenko branches: the exact second
   derivatives of `K0`, `K1`, `K2` on positive real rays, their transfer to the
-  cross-normalized branches, and the explicit exponential bounds
+  exterior branches, and the explicit exponential bounds
   `exterior_branch_secondDerivative_exponential_bounds`.
 * Smoothness of the scalar exterior ingredients: `complexRadius_contDiffAt_infty` and
   `exteriorPhase_contDiffAt_infty`.
@@ -38,9 +38,9 @@ No `H2` regularity across the radius-one interface is claimed anywhere here.
 
 The radial part of the exterior `H2` calculation.  The real-ray `K0`, `K1`, and `K2`
 formulas are differentiated a second time.
-The denominator-free forms below are particularly convenient on the physical
-exterior region `r ≥ 1`.  They are then transferred to the three
-cross-normalized Ponomarenko branches and bounded by a common radial
+The forms below are particularly convenient on the physical
+exterior region `r ≥ 1`.  They are then transferred to the two
+exterior Ponomarenko branches and bounded by a common radial
 exponential envelope.
 
 These are branchwise, classical statements.  In particular,
@@ -55,8 +55,7 @@ namespace FastDynamo
 namespace PonomarenkoCartesianExteriorSecondDerivative
 
 open Complex Filter MeasureTheory Set Topology
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 open PonomarenkoCartesianExteriorDerivative
 open ModifiedBesselBoundaryBehavior
 open ModifiedBesselDerivativeDecay
@@ -190,72 +189,51 @@ theorem deriv_deriv_K2_realRadial
         6 / (r : ℂ) ^ 2 * ModifiedBessel.K2 (kappa * (r : ℂ)) :=
   (K2_realRadial_second_hasDerivAt hkappa hr).deriv
 
-/-! ## Second derivatives of the cross-normalized branches -/
+/-! ## Second derivatives of the exterior branches -/
 
-/-- Second real-radial derivative of the cross-normalized exterior order-two branch
-`r ↦ I₂(κ) K₂(κ r)`, obtained from the second derivative of `K₂` along the ray. -/
+/-- Second real-radial derivative of the exterior order-two branch
+`r ↦ C₊ K₂(κ r)/K₂(κ)`, obtained from the second derivative of `K₂` along the ray. -/
 theorem plusOutsideReal_second_hasDerivAt
     {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
     HasDerivAt (deriv (plusOutsideReal kappa))
-      (ModifiedBessel.I2 kappa *
+      (plusAmplitude kappa / ModifiedBessel.K2 kappa *
         (kappa ^ 2 * ModifiedBessel.K2 (kappa * (r : ℂ)) +
           kappa / (r : ℂ) * ModifiedBessel.K1 (kappa * (r : ℂ)) +
           6 / (r : ℂ) ^ 2 * ModifiedBessel.K2 (kappa * (r : ℂ)))) r := by
   have h := (K2_realRadial_second_hasDerivAt hkappa hr).const_mul
-    (ModifiedBessel.I2 kappa)
+    (plusAmplitude kappa / ModifiedBessel.K2 kappa)
   have heq : deriv (plusOutsideReal kappa) =ᶠ[nhds r]
-      fun s : ℝ ↦ ModifiedBessel.I2 kappa *
+      fun s : ℝ ↦ plusAmplitude kappa / ModifiedBessel.K2 kappa *
         deriv (fun t : ℝ ↦ ModifiedBessel.K2 (kappa * (t : ℂ))) s := by
     filter_upwards [eventually_pos_nhds hr] with s hs
     rw [(plusOutsideReal_hasDerivAt hkappa hs).deriv,
       deriv_K2_realRadial hkappa hs]
   exact h.congr_of_eventuallyEq heq
 
-/-- Second real-radial derivative of the cross-normalized exterior order-zero branch
-`r ↦ -I₀(κ) K₀(κ r)`, obtained from the second derivative of `K₀` along the ray. -/
+/-- Second real-radial derivative of the exterior order-zero branch
+`r ↦ C₋ K₀(κ r)/K₀(κ)`, obtained from the second derivative of `K₀` along the ray. -/
 theorem minusOutsideReal_second_hasDerivAt
     {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
     HasDerivAt (deriv (minusOutsideReal kappa))
-      (-ModifiedBessel.I0 kappa *
+      (minusAmplitude kappa / ModifiedBessel.K0 kappa *
         (kappa ^ 2 *
           ((ModifiedBessel.K0 (kappa * (r : ℂ)) +
             ModifiedBessel.K2 (kappa * (r : ℂ))) / 2))) r := by
   have h := (K0_realRadial_second_hasDerivAt hkappa hr).const_mul
-    (-ModifiedBessel.I0 kappa)
+    (minusAmplitude kappa / ModifiedBessel.K0 kappa)
   have heq : deriv (minusOutsideReal kappa) =ᶠ[nhds r]
-      fun s : ℝ ↦ -ModifiedBessel.I0 kappa *
+      fun s : ℝ ↦ minusAmplitude kappa / ModifiedBessel.K0 kappa *
         deriv (fun t : ℝ ↦ ModifiedBessel.K0 (kappa * (t : ℂ))) s := by
     filter_upwards [eventually_pos_nhds hr] with s hs
     rw [(minusOutsideReal_hasDerivAt hkappa hs).deriv,
       deriv_K0_realRadial hkappa hs]
   exact h.congr_of_eventuallyEq heq
 
-/-- Second real-radial derivative of the cross-normalized exterior axial branch, obtained from
-the second derivative of `K₁` along the ray and the normalization by `i N`. -/
-theorem axialOutsideReal_second_hasDerivAt
-    (N : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
-    HasDerivAt (deriv (axialOutsideReal N kappa))
-      ((-(ModifiedBessel.I1 kappa *
-        (kappa ^ 2 * ModifiedBessel.K1 (kappa * (r : ℂ)) +
-          kappa / (r : ℂ) * ModifiedBessel.K2 (kappa * (r : ℂ))))) /
-          (I * (N : ℂ))) r := by
-  have h := ((K1_realRadial_second_hasDerivAt hkappa hr).const_mul
-    (ModifiedBessel.I1 kappa)).neg.div_const (I * (N : ℂ))
-  have heq : deriv (axialOutsideReal N kappa) =ᶠ[nhds r]
-      fun s : ℝ ↦
-        -(ModifiedBessel.I1 kappa *
-          deriv (fun t : ℝ ↦ ModifiedBessel.K1 (kappa * (t : ℂ))) s) /
-            (I * (N : ℂ)) := by
-    filter_upwards [eventually_pos_nhds hr] with s hs
-    rw [(axialOutsideReal_hasDerivAt N hkappa hs).deriv,
-      deriv_K1_realRadial hkappa hs]
-  exact h.congr_of_eventuallyEq heq
-
 /-- Value form of the second radial derivative of the exterior order-two branch. -/
 theorem deriv_deriv_plusOutsideReal
     {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
     deriv (deriv (plusOutsideReal kappa)) r =
-      ModifiedBessel.I2 kappa *
+      plusAmplitude kappa / ModifiedBessel.K2 kappa *
         (kappa ^ 2 * ModifiedBessel.K2 (kappa * (r : ℂ)) +
           kappa / (r : ℂ) * ModifiedBessel.K1 (kappa * (r : ℂ)) +
           6 / (r : ℂ) ^ 2 * ModifiedBessel.K2 (kappa * (r : ℂ))) :=
@@ -265,21 +243,11 @@ theorem deriv_deriv_plusOutsideReal
 theorem deriv_deriv_minusOutsideReal
     {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
     deriv (deriv (minusOutsideReal kappa)) r =
-      -ModifiedBessel.I0 kappa *
+      minusAmplitude kappa / ModifiedBessel.K0 kappa *
         (kappa ^ 2 *
           ((ModifiedBessel.K0 (kappa * (r : ℂ)) +
             ModifiedBessel.K2 (kappa * (r : ℂ))) / 2)) :=
   (minusOutsideReal_second_hasDerivAt hkappa hr).deriv
-
-/-- Value form of the second radial derivative of the exterior axial branch. -/
-theorem deriv_deriv_axialOutsideReal
-    (N : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
-    deriv (deriv (axialOutsideReal N kappa)) r =
-      (-(ModifiedBessel.I1 kappa *
-        (kappa ^ 2 * ModifiedBessel.K1 (kappa * (r : ℂ)) +
-          kappa / (r : ℂ) * ModifiedBessel.K2 (kappa * (r : ℂ))))) /
-            (I * (N : ℂ)) :=
-  (axialOutsideReal_second_hasDerivAt N hkappa hr).deriv
 
 /-! ## Exponential bounds -/
 
@@ -437,72 +405,42 @@ theorem modifiedBessel_K012_realRadial_secondDerivative_exponential_bounds
         simp only [K2SecondDerivativeConstant, C1, C2]
         ring
 
-/-! ## Cross-normalized exponential bounds -/
+/-! ## Exponential bounds for the branches -/
 
 /-- Exponential-envelope constant for the second derivative of the exterior plus branch. -/
 def plusSecondDerivativeConstant (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I2 kappa‖ * K2SecondDerivativeConstant kappa
+  ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ * K2SecondDerivativeConstant kappa
 
 /-- Exponential-envelope constant for the second derivative of the exterior minus branch. -/
 def minusSecondDerivativeConstant (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I0 kappa‖ * K0SecondDerivativeConstant kappa
+  ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ * K0SecondDerivativeConstant kappa
 
-/-- Exponential-envelope constant for the second derivative of the exterior axial branch. -/
-def axialSecondDerivativeConstant (N : ℝ) (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-    K1SecondDerivativeConstant kappa
-
-/-- Simultaneous exponential bounds for the second derivatives of the three
-cross-normalized exterior radial branches. -/
+/-- Simultaneous exponential bounds for the second derivatives of the two
+exterior radial branches. -/
 theorem exterior_branch_secondDerivative_exponential_bounds
-    (N : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 1 ≤ r) :
+    {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 1 ≤ r) :
     ‖deriv (deriv (plusOutsideReal kappa)) r‖ ≤
         Real.exp (-kappa.re * (r - 1)) * plusSecondDerivativeConstant kappa ∧
       ‖deriv (deriv (minusOutsideReal kappa)) r‖ ≤
-        Real.exp (-kappa.re * (r - 1)) * minusSecondDerivativeConstant kappa ∧
-      ‖deriv (deriv (axialOutsideReal N kappa)) r‖ ≤
-        Real.exp (-kappa.re * (r - 1)) * axialSecondDerivativeConstant N kappa := by
-  obtain ⟨h0, h1, h2⟩ :=
+        Real.exp (-kappa.re * (r - 1)) * minusSecondDerivativeConstant kappa:= by
+  obtain ⟨h0, -, h2⟩ :=
     modifiedBessel_K012_realRadial_secondDerivative_exponential_bounds hkappa hr
   have hrpos : 0 < r := lt_of_lt_of_le zero_lt_one hr
   constructor
   · rw [deriv_deriv_plusOutsideReal hkappa hrpos,
       ← deriv_deriv_K2_realRadial hkappa hrpos, norm_mul]
     calc
-      _ ≤ ‖ModifiedBessel.I2 kappa‖ *
+      _ ≤ ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ *
           (Real.exp (-kappa.re * (r - 1)) * K2SecondDerivativeConstant kappa) :=
         mul_le_mul_of_nonneg_left h2 (norm_nonneg _)
       _ = _ := by simp [plusSecondDerivativeConstant]; ring
-  constructor
   · rw [deriv_deriv_minusOutsideReal hkappa hrpos,
-      ← deriv_deriv_K0_realRadial hkappa hrpos, norm_mul, norm_neg]
+      ← deriv_deriv_K0_realRadial hkappa hrpos, norm_mul]
     calc
-      _ ≤ ‖ModifiedBessel.I0 kappa‖ *
+      _ ≤ ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ *
           (Real.exp (-kappa.re * (r - 1)) * K0SecondDerivativeConstant kappa) :=
         mul_le_mul_of_nonneg_left h0 (norm_nonneg _)
       _ = _ := by simp [minusSecondDerivativeConstant]; ring
-  · rw [deriv_deriv_axialOutsideReal N hkappa hrpos]
-    have heq :
-        ‖-(ModifiedBessel.I1 kappa *
-            deriv (deriv (fun s : ℝ ↦
-              ModifiedBessel.K1 (kappa * (s : ℂ)))) r) /
-            (I * (N : ℂ))‖ =
-          ‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-            ‖deriv (deriv (fun s : ℝ ↦
-              ModifiedBessel.K1 (kappa * (s : ℂ)))) r‖ := by
-      rw [norm_div, norm_neg, norm_mul, norm_div]
-      ring
-    rw [show kappa ^ 2 * ModifiedBessel.K1 (kappa * (r : ℂ)) +
-        kappa / (r : ℂ) * ModifiedBessel.K2 (kappa * (r : ℂ)) =
-          deriv (deriv (fun s : ℝ ↦
-            ModifiedBessel.K1 (kappa * (s : ℂ)))) r by
-      exact (deriv_deriv_K1_realRadial hkappa hrpos).symm]
-    rw [heq]
-    calc
-      _ ≤ ‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-          (Real.exp (-kappa.re * (r - 1)) * K1SecondDerivativeConstant kappa) :=
-        mul_le_mul_of_nonneg_left h1 (norm_nonneg _)
-      _ = _ := by simp [axialSecondDerivativeConstant]; ring
 
 end PonomarenkoCartesianExteriorSecondDerivative
 end FastDynamo
@@ -520,8 +458,7 @@ namespace PonomarenkoExteriorSecondDerivative
 
 open Complex Filter Metric MeasureTheory Set Topology
 open CartesianRadialRegularity
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedAxial
+open PonomarenkoRadialJump
 open ComplexRadius
 open PonomarenkoCartesianExteriorDerivative
 open PonomarenkoCartesianExteriorSecondDerivative

@@ -1,7 +1,7 @@
 module
 
 public import FastDynamo.Analysis.ScalarSecondPartial
-public import FastDynamo.Local.PonomarenkoCrossNormalizedRadialODE
+public import FastDynamo.Local.PonomarenkoRadialODE
 public import FastDynamo.Local.PonomarenkoCartesianInteriorDerivative
 public import FastDynamo.Local.PonomarenkoExteriorSecondDerivative
 public import FastDynamo.Local.PolarHessianCalculus
@@ -36,7 +36,7 @@ open PonomarenkoCartesianExteriorSecondDerivative
 open PonomarenkoExteriorSecondDerivative
 open PonomarenkoCartesianInteriorDerivative
 open PonomarenkoRealRadialBridge
-open PonomarenkoCrossNormalizedJump
+open PonomarenkoRadialJump
 open PolarHessianCalculus
 open ScalarSecondPartial
 

@@ -14,8 +14,7 @@ exterior Ponomarenko field (`exteriorComponentZeroDerivative`, `exteriorComponen
 of `Local/PonomarenkoCartesianExteriorPhysicalDerivative.lean`) on `‖y‖ ≥ 1` by a radial
 exponential: `norm_exteriorComponentZeroDerivative_le_exp` and
 `norm_exteriorComponentOneDerivative_le_exp`, with the envelope constants
-`plusDerivativeConstant`, `minusDerivativeConstant`, `axialDerivativeConstant` and their sum
-`derivativeConstant`.  `Local/HorizontalModeH1.lean` uses these bounds for the `H¹` membership
+`plusDerivativeConstant`, `minusDerivativeConstant` and `derivativeConstant`.  `Local/HorizontalModeH1.lean` uses these bounds for the `H¹` membership
 of the two-component mode of `lem:jump-horizontal-mode`, and
 `Local/PonomarenkoExteriorSecondPartialBounds.lean` uses the constants.
 
@@ -35,12 +34,13 @@ open PonomarenkoCartesianExteriorDecay
 open PonomarenkoCartesianInteriorDerivative
 open PonomarenkoCartesianExteriorDerivative
 open ComplexRadius
+open PonomarenkoRadialJump
 open WholePlaneRadialExponential
 
 /-- A radius-one exponential-envelope constant for the derivative of the exterior
 order-two (`plus`) radial branch. -/
 def plusDerivativeConstant (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I2 kappa‖ *
+  ‖plusAmplitude kappa / ModifiedBessel.K2 kappa‖ *
     (‖kappa‖ * (∫ t in Ioi (0 : ℝ),
       ‖ModifiedBessel.K1Integrand kappa t‖) +
       2 * (∫ t in Ioi (0 : ℝ),
@@ -49,24 +49,14 @@ def plusDerivativeConstant (kappa : ℂ) : ℝ :=
 /-- A radius-one exponential-envelope constant for the derivative of the exterior
 order-zero (`minus`) radial branch. -/
 def minusDerivativeConstant (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I0 kappa‖ * ‖kappa‖ *
+  ‖minusAmplitude kappa / ModifiedBessel.K0 kappa‖ * ‖kappa‖ *
     ∫ t in Ioi (0 : ℝ), ‖ModifiedBessel.K1Integrand kappa t‖
 
-/-- A radius-one exponential-envelope constant for the derivative of the exterior
-axial order-one radial branch. -/
-def axialDerivativeConstant (N : ℝ) (kappa : ℂ) : ℝ :=
-  ‖ModifiedBessel.I1 kappa / (I * (N : ℂ))‖ *
-    (‖kappa‖ * ((∫ t in Ioi (0 : ℝ),
-      ‖ModifiedBessel.K0Integrand kappa t‖) +
-      ∫ t in Ioi (0 : ℝ),
-        ‖ModifiedBessel.K2Integrand kappa t‖))
-
-/-- A common exterior derivative envelope, combining the three radial-derivative
-constants with the transverse and axial phase-derivative contributions. -/
-def derivativeConstant (N : ℝ) (kappa : ℂ) : ℝ :=
+/-- A common exterior derivative envelope, combining the two radial-derivative
+constants with the phase-derivative contribution. -/
+def derivativeConstant (kappa : ℂ) : ℝ :=
   minusDerivativeConstant kappa + plusDerivativeConstant kappa +
-    axialDerivativeConstant N kappa + 4 * exteriorPlusDecayConstant kappa +
-      2 * exteriorAxialDecayConstant N kappa
+    4 * exteriorPlusDecayConstant kappa
 
 /-- The order-two exterior radial-derivative envelope constant is nonnegative, being built from
 norms and integrals of norms. -/
@@ -81,31 +71,23 @@ theorem minusDerivativeConstant_nonneg (kappa : ℂ) :
   unfold minusDerivativeConstant
   positivity
 
-/-- The axial exterior radial-derivative envelope constant is nonnegative. -/
-theorem axialDerivativeConstant_nonneg (N : ℝ) (kappa : ℂ) :
-    0 ≤ axialDerivativeConstant N kappa := by
-  unfold axialDerivativeConstant
-  positivity
-
 /-- The combined exterior derivative envelope constant is nonnegative, being a positive
-combination of the three radial constants and the two phase-decay constants. -/
-theorem derivativeConstant_nonneg (N : ℝ) (kappa : ℂ) :
-    0 ≤ derivativeConstant N kappa := by
+combination of the two radial constants and the phase-decay constant. -/
+theorem derivativeConstant_nonneg (kappa : ℂ) :
+    0 ≤ derivativeConstant kappa := by
   unfold derivativeConstant
   positivity [plusDerivativeConstant_nonneg kappa,
     minusDerivativeConstant_nonneg kappa,
-    axialDerivativeConstant_nonneg N kappa,
-    exteriorPlusDecayConstant_nonneg kappa,
-    exteriorAxialDecayConstant_nonneg N kappa]
+    exteriorPlusDecayConstant_nonneg kappa]
 
 /-- Exponential decay of the first Cartesian partial of the exterior mode's first component:
 for `Re κ > 0` and `‖y‖ ≥ 1` its norm is at most `exp(-(Re κ)(‖y‖-1))` times the envelope
 constant. -/
 theorem norm_exteriorComponentZeroDerivative_le_exp
-    (N : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
     (j : Fin 2) {y : WholePlane} (hy : 1 ≤ ‖y‖) :
     ‖exteriorComponentZeroDerivative kappa y (wholePlaneBasis j)‖ ≤
-      Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant N kappa := by
+      Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant kappa := by
   have hy0 : y ≠ 0 := by
     intro h
     subst y
@@ -113,9 +95,9 @@ theorem norm_exteriorComponentZeroDerivative_le_exp
   have hq := norm_exteriorPhase hy0
   have hdq := norm_exteriorPhaseDerivative_basis_le hy0 j
   have hvplus := norm_plusOutside_le_exp hkappa hy
-  have hderivs := exterior_branch_derivative_exponential_bounds N hkappa hy
+  have hderivs := exterior_branch_derivative_exponential_bounds hkappa hy
   have hdp := (norm_plusBranchDerivative_basis_le hy0 kappa j).trans hderivs.1
-  have hdm := (norm_minusBranchDerivative_basis_le hy0 kappa j).trans hderivs.2.1
+  have hdm := (norm_minusBranchDerivative_basis_le hy0 kappa j).trans hderivs.2
   let E : ℝ := Real.exp (-kappa.re * (‖y‖ - 1))
   have hE : 0 ≤ E := (Real.exp_pos _).le
   have hdp' :
@@ -202,22 +184,20 @@ theorem norm_exteriorComponentZeroDerivative_le_exp
               exteriorPhaseDerivative y (wholePlaneBasis j))‖ ≤
       1 / 2 * (E * (minusDerivativeConstant kappa + plusDerivativeConstant kappa +
         4 * exteriorPlusDecayConstant kappa)) := by gcongr
-    _ ≤ E * derivativeConstant N kappa := by
+    _ ≤ E * derivativeConstant kappa := by
       unfold derivativeConstant
       nlinarith [minusDerivativeConstant_nonneg kappa,
         plusDerivativeConstant_nonneg kappa,
-        axialDerivativeConstant_nonneg N kappa,
-        exteriorPlusDecayConstant_nonneg kappa,
-        exteriorAxialDecayConstant_nonneg N kappa]
-    _ = Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant N kappa := rfl
+        exteriorPlusDecayConstant_nonneg kappa]
+    _ = Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant kappa := rfl
 
 /-- Exponential decay of the first Cartesian partial of the exterior mode's second component,
 with the same envelope as the first component. -/
 theorem norm_exteriorComponentOneDerivative_le_exp
-    (N : ℝ) {kappa : ℂ} (hkappa : 0 < kappa.re)
+    {kappa : ℂ} (hkappa : 0 < kappa.re)
     (j : Fin 2) {y : WholePlane} (hy : 1 ≤ ‖y‖) :
     ‖exteriorComponentOneDerivative kappa y (wholePlaneBasis j)‖ ≤
-      Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant N kappa := by
+      Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant kappa := by
   have hy0 : y ≠ 0 := by
     intro h
     subst y
@@ -225,9 +205,9 @@ theorem norm_exteriorComponentOneDerivative_le_exp
   have hq := norm_exteriorPhase hy0
   have hdq := norm_exteriorPhaseDerivative_basis_le hy0 j
   have hvplus := norm_plusOutside_le_exp hkappa hy
-  have hderivs := exterior_branch_derivative_exponential_bounds N hkappa hy
+  have hderivs := exterior_branch_derivative_exponential_bounds hkappa hy
   have hdp := (norm_plusBranchDerivative_basis_le hy0 kappa j).trans hderivs.1
-  have hdm := (norm_minusBranchDerivative_basis_le hy0 kappa j).trans hderivs.2.1
+  have hdm := (norm_minusBranchDerivative_basis_le hy0 kappa j).trans hderivs.2
   let E : ℝ := Real.exp (-kappa.re * (‖y‖ - 1))
   have hE : 0 ≤ E := (Real.exp_pos _).le
   have hdp' :
@@ -312,14 +292,12 @@ theorem norm_exteriorComponentOneDerivative_le_exp
               exteriorPhaseDerivative y (wholePlaneBasis j))‖ ≤
       1 / 2 * (E * (minusDerivativeConstant kappa + plusDerivativeConstant kappa +
         4 * exteriorPlusDecayConstant kappa)) := by gcongr
-    _ ≤ E * derivativeConstant N kappa := by
+    _ ≤ E * derivativeConstant kappa := by
       unfold derivativeConstant
       nlinarith [minusDerivativeConstant_nonneg kappa,
         plusDerivativeConstant_nonneg kappa,
-        axialDerivativeConstant_nonneg N kappa,
-        exteriorPlusDecayConstant_nonneg kappa,
-        exteriorAxialDecayConstant_nonneg N kappa]
-    _ = Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant N kappa := rfl
+        exteriorPlusDecayConstant_nonneg kappa]
+    _ = Real.exp (-kappa.re * (‖y‖ - 1)) * derivativeConstant kappa := rfl
 
 end
 end PonomarenkoExteriorDerivativeDecay

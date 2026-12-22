@@ -1,6 +1,7 @@
 module
 
 public import FastDynamo.Local.ModifiedBesselProductExpansion
+public import FastDynamo.Local.PonomarenkoDispersionAnalytic
 
 /-!
 # The dispersion function on the paper's segment
@@ -67,11 +68,6 @@ theorem normSq_ponomarenkoSegmentPoint (t : ℝ) :
     Complex.normSq (ponomarenkoSegmentPoint t) = 1 + t ^ 2 := by
   rw [Complex.normSq_apply, ponomarenkoSegmentPoint_re, ponomarenkoSegmentPoint_im]
   ring
-
-theorem one_le_norm_ponomarenkoSegmentPoint (t : ℝ) :
-    1 ≤ ‖ponomarenkoSegmentPoint t‖ := by
-  have h := Complex.re_le_norm (ponomarenkoSegmentPoint t)
-  rwa [ponomarenkoSegmentPoint_re] at h
 
 /-- On the paper's segment the point has norm at most `5/4`. -/
 theorem norm_ponomarenkoSegmentPoint_le {t : ℝ} (ht : |t| ≤ 3 / 4) :

@@ -64,8 +64,8 @@ open PonomarenkoCartesianExteriorDerivative
 open ComplexRadius
 open PonomarenkoOriginProfiles
 open PonomarenkoCartesianPolarLaplacian
-open PonomarenkoCrossNormalizedJump
-open PonomarenkoCrossNormalizedRadialODE
+open PonomarenkoRadialJump
+open PonomarenkoRadialODE
 open PonomarenkoRealRadialBridge
 open ScalarSecondPartial
 open WholePlaneRadialExponential
@@ -94,7 +94,7 @@ theorem realPolarRadialOperator_eq_of_radialResidual
 def horizontalPlusInsideReal (kappa : ℂ) (r : ℝ) : ℂ :=
   plusInside kappa (r : ℂ)
 
-/-- The signed regular order-zero interior branch restricted to the real radial axis. -/
+/-- The regular order-zero interior branch restricted to the real radial axis. -/
 def horizontalMinusInsideReal (kappa : ℂ) (r : ℝ) : ℂ :=
   minusInside kappa (r : ℂ)
 
@@ -111,14 +111,14 @@ theorem horizontalPlusInsideReal_deriv_hasDerivAt_self (kappa : ℂ) (r : ℝ) :
       (deriv (deriv (horizontalPlusInsideReal kappa)) r) r :=
   realRestriction_deriv_hasDerivAt_self (plusInside_analyticAt kappa (r : ℂ))
 
-/-- The real restriction of the signed regular order-zero branch is differentiable at every
+/-- The real restriction of the regular order-zero branch is differentiable at every
 radius. -/
 theorem horizontalMinusInsideReal_hasDerivAt_self (kappa : ℂ) (r : ℝ) :
     HasDerivAt (horizontalMinusInsideReal kappa)
       (deriv (horizontalMinusInsideReal kappa) r) r :=
   realRestriction_hasDerivAt_self (minusInside_analyticAt kappa (r : ℂ))
 
-/-- The derivative of the real restriction of the signed regular order-zero branch is again
+/-- The derivative of the real restriction of the regular order-zero branch is again
 differentiable at every radius. -/
 theorem horizontalMinusInsideReal_deriv_hasDerivAt_self (kappa : ℂ) (r : ℝ) :
     HasDerivAt (deriv (horizontalMinusInsideReal kappa))
@@ -135,7 +135,7 @@ theorem horizontalPlusOutside_analyticAt
   convert! analyticAt_const.mul
     ((ModifiedBessel.analyticOnNhd_K2 (kappa * r) hkr).comp hinner) using 1
 
-/-- The signed decaying order-zero branch is analytic at every radius of positive real
+/-- The decaying order-zero branch is analytic at every radius of positive real
 part. -/
 theorem horizontalMinusOutside_analyticAt
     {kappa r : ℂ} (hkr : 0 < (kappa * r).re) :
@@ -169,7 +169,7 @@ theorem horizontalPlusOutsideReal_deriv_hasDerivAt_self
   realRestriction_deriv_hasDerivAt_self
     (horizontalPlusOutside_analyticAt (horizontalExteriorArgument_re_pos hkappa hr))
 
-/-- The real restriction of the signed decaying order-zero branch is differentiable at every
+/-- The real restriction of the decaying order-zero branch is differentiable at every
 positive radius. -/
 theorem horizontalMinusOutsideReal_hasDerivAt_self
     {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
@@ -177,7 +177,7 @@ theorem horizontalMinusOutsideReal_hasDerivAt_self
   realRestriction_hasDerivAt_self
     (horizontalMinusOutside_analyticAt (horizontalExteriorArgument_re_pos hkappa hr))
 
-/-- The derivative of the real restriction of the signed decaying order-zero branch is again
+/-- The derivative of the real restriction of the decaying order-zero branch is again
 differentiable at every positive radius. -/
 theorem horizontalMinusOutsideReal_deriv_hasDerivAt_self
     {kappa : ℂ} (hkappa : 0 < kappa.re) {r : ℝ} (hr : 0 < r) :
