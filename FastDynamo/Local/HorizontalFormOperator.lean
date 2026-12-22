@@ -1,6 +1,6 @@
 module
 
-public import FastDynamo.Local.HorizontalWeakForm
+public import FastDynamo.Local.HorizontalFreeForm
 public import FastDynamo.Operator.ComplexFormAntiDual
 public import FastDynamo.Operator.CompactOperatorSum
 
@@ -23,12 +23,8 @@ The second half of the file sets up the shifted form operator of §2.3 of the pa
 
 `𝔸_w(z) = F_z + K_w : V → V*`,   `F_z = z - (Δ_⊥ - N²)`,   `V = H¹(ℝ²;ℂ²)`,
 
-and proves that `F_z` is an isomorphism from `V` onto its antidual `V*` for `re z > 0`.
-The paper (where `N = 2π`, so `N² = 4π²`) obtains this from the Fourier multiplier
-`(z + |ξ|² + N²)⁻¹`; here it is
-obtained from the exact identity `re F_z(b,b) = ‖∇_⊥b‖² + (N² + re z)‖b‖²`, which makes `F_z`
-coercive, followed by complex Lax-Milgram (`FastDynamo/Analysis/ComplexForm.lean`).  The two
-routes give the same operator, the form being determined by its values.
+where `F_z` and its inverse, the Fourier multiplier `(z + |ξ|² + N²)⁻¹`, come from
+`FastDynamo/Local/HorizontalFreeForm.lean`.
 
 Finally the velocity part `K_w` is split into the two halves that carry no transverse
 derivative on the input, and those are shown to be compact whenever `w` vanishes outside a
@@ -119,11 +115,6 @@ theorem horizontalFormOperator_isEigenpair_iff (N : ℝ) (w : WholePlaneC3LInf)
 
 /-! ## The shifted form operator `𝔸_w(z) = F_z + K_w` -/
 
-/-- The free horizontal form `F_z = z - (Δ_⊥ - N²)` of §2.3 of the paper, written weakly on
-`H¹(ℝ²;ℂ²)`. -/
-def freeHorizontalForm (N : ℝ) (z : ℂ) : ComplexForm WholePlaneC2H1 :=
-  horizontalDirichletForm + ((N : ℂ) ^ 2 + z) • horizontalMassForm
-
 /-- The velocity part `K_w` of the shifted form operator: the four terms of
 `eq:jump-sectorial-form` that carry the velocity. -/
 def horizontalVelocityForm (N : ℝ) (w : WholePlaneC3LInf) : ComplexForm WholePlaneC2H1 :=
@@ -157,83 +148,6 @@ theorem horizontalPencilForm_apply (N : ℝ) (w : WholePlaneC3LInf) (z : ℂ)
           horizontalStretchDivergenceForm w b phi +
         horizontalStretchGradientForm w b phi := rfl
   linear_combination hL - hR
-
-/-- Evaluation of the free form. -/
-theorem freeHorizontalForm_apply (N : ℝ) (z : ℂ) (b phi : WholePlaneC2H1) :
-    freeHorizontalForm N z b phi =
-      (∑ j : Fin 2, inner ℂ (wholePlaneH1FirstDerivative C2 j phi)
-          (wholePlaneH1FirstDerivative C2 j b)) +
-        ((N : ℂ) ^ 2 + z) *
-          inner ℂ (wholePlaneH1Embedding C2 phi) (wholePlaneH1Embedding C2 b) := by
-  simp [freeHorizontalForm, horizontalDirichletForm_apply]
-
-/-- The exact diagonal real part of the free form. -/
-theorem freeHorizontalForm_self_re (N : ℝ) (z : ℂ) (b : WholePlaneC2H1) :
-    (freeHorizontalForm N z b b).re =
-      horizontalGradientNormSq b +
-        (N ^ 2 + z.re) * ‖wholePlaneH1Embedding C2 b‖ ^ 2 := by
-  simp only [freeHorizontalForm_apply, Fin.sum_univ_two, horizontalGradientNormSq,
-    ← Complex.ofReal_pow, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-    inner_self_re, inner_self_im]
-  ring
-
-/-- The transverse gradient norm is nonnegative. -/
-theorem horizontalGradientNormSq_nonneg (b : WholePlaneC2H1) :
-    0 ≤ horizontalGradientNormSq b := by
-  unfold horizontalGradientNormSq
-  positivity
-
-/-- For `re z > 0` the free form is coercive on `H¹(ℝ²;ℂ²)` with constant `min 1 (re z)`.
-This is the quantitative content of the paper's Fourier-multiplier argument in §2.3. -/
-theorem freeHorizontalForm_hasComplexCoercivityConstant (N : ℝ) {z : ℂ} (hz : 0 < z.re) :
-    HasComplexCoercivityConstant (freeHorizontalForm N z) (min 1 z.re) := by
-  refine ⟨lt_min one_pos hz, ?_⟩
-  intro b
-  have hre := freeHorizontalForm_self_re N z b
-  have hG := horizontalGradientNormSq_nonneg b
-  have hm : (0 : ℝ) ≤ ‖wholePlaneH1Embedding C2 b‖ ^ 2 := sq_nonneg _
-  have hN : (0 : ℝ) ≤ N ^ 2 := sq_nonneg N
-  have hmin1 : min 1 z.re ≤ 1 := min_le_left _ _
-  have hminz : min 1 z.re ≤ z.re := min_le_right _ _
-  have h1 : min 1 z.re * ‖wholePlaneH1Embedding C2 b‖ ^ 2 ≤
-      z.re * ‖wholePlaneH1Embedding C2 b‖ ^ 2 :=
-    mul_le_mul_of_nonneg_right hminz hm
-  have h2 : min 1 z.re * horizontalGradientNormSq b ≤ 1 * horizontalGradientNormSq b :=
-    mul_le_mul_of_nonneg_right hmin1 hG
-  have h3 : (0 : ℝ) ≤ N ^ 2 * ‖wholePlaneH1Embedding C2 b‖ ^ 2 := mul_nonneg hN hm
-  have hbb : ‖b‖ * ‖b‖ =
-      ‖wholePlaneH1Embedding C2 b‖ ^ 2 + horizontalGradientNormSq b := by
-    rw [← pow_two, norm_sq_eq_gradientNormSq_add]
-  calc
-    min 1 z.re * ‖b‖ * ‖b‖
-        = min 1 z.re *
-          (‖wholePlaneH1Embedding C2 b‖ ^ 2 + horizontalGradientNormSq b) := by
-      rw [mul_assoc, hbb]
-    _ ≤ (freeHorizontalForm N z b b).re := by linarith [hre, h1, h2, h3]
-
-/-- For `re z > 0` the free form is an isomorphism from `V = H¹(ℝ²;ℂ²)` onto its antidual
-`V* = H⁻¹(ℝ²;ℂ²)` (§2.3 of the paper). -/
-def freeHorizontalFormEquiv (N : ℝ) {z : ℂ} (hz : 0 < z.re) :
-    WholePlaneC2H1 ≃L[ℂ] ComplexAntiDual WholePlaneC2H1 :=
-  (IsComplexCoercive.continuousLinearEquiv (freeHorizontalForm N z)
-      (freeHorizontalForm_hasComplexCoercivityConstant N hz).isComplexCoercive).trans
-    (complexToAntiDual (E := WholePlaneC2H1)).toContinuousLinearEquiv
-
-/-- The isomorphism of the previous definition is the free form itself. -/
-theorem freeHorizontalFormEquiv_apply (N : ℝ) {z : ℂ} (hz : 0 < z.re)
-    (b : WholePlaneC2H1) :
-    freeHorizontalFormEquiv N hz b = freeHorizontalForm N z b :=
-  complexToAntiDual_complexFormOperator (freeHorizontalForm N z) b
-
-/-- `F_z : V → V*` is bijective for `re z > 0`. -/
-theorem freeHorizontalForm_bijective (N : ℝ) {z : ℂ} (hz : 0 < z.re) :
-    Function.Bijective (freeHorizontalForm N z) := by
-  have hfun : (freeHorizontalForm N z : WholePlaneC2H1 → ComplexAntiDual WholePlaneC2H1) =
-      freeHorizontalFormEquiv N hz := by
-    funext b
-    exact (freeHorizontalFormEquiv_apply N hz b).symm
-  rw [hfun]
-  exact (freeHorizontalFormEquiv N hz).bijective
 
 /-! ## Compactness of the zeroth-order half of `K_w`
 

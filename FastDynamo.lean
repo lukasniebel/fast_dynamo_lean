@@ -203,6 +203,7 @@ public import FastDynamo.Local.PonomarenkoSegmentDispersion
 public import FastDynamo.Local.PonomarenkoSegmentRoot
 public import FastDynamo.Local.WholePlaneC2
 public import FastDynamo.Local.HorizontalWeakForm
+public import FastDynamo.Local.HorizontalFreeForm
 public import FastDynamo.Local.HorizontalFormOperator
 public import FastDynamo.Local.HorizontalFormCompactness
 public import FastDynamo.Local.HorizontalModeBranches
