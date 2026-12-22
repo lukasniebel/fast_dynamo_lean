@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Dynamics.TrotterKato
@@ -88,7 +92,7 @@ theorem solenoidalToLiteral_productIdealSemigroup (t : ℝ≥0) (x : productSole
 /-- The semigroup `𝒯₀(t)`, `t ≥ 0`, satisfies `‖𝒯₀(t)‖ ≤ C e^t`. -/
 theorem exists_norm_productIdealSemigroup_le :
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ≥0, ‖productIdealSemigroup t‖ ≤ C * Real.exp (1 * t) := by
-  have hC := dynamicalCL_pos globalSeedInterface.smoothingWidth mainParameterChoice.placement
+  have hC := flowCL_pos globalSeedInterface.smoothingWidth mainParameterChoice.placement
     globalSeedInterface.angularSpeed globalSeedInterface.axialSpeed mainParameterChoice.tau
     mainParameterChoice.tau_nonneg
   refine ⟨_, hC, fun t ↦ ?_⟩

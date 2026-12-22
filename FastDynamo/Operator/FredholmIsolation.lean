@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Operator.RieszProjectionCalculus
@@ -200,15 +204,6 @@ theorem hasEigenvalue_one_or_isInvertible_sub {U K : X →L[ℂ] X}
       exact ⟨e, ContinuousLinearEquiv.coe_ofBijective _ _ _⟩
     rw [← factor_sub hU]
     exact hU.comp hnormalized
-
-/-- If the normalized compact factor has no eigenvalue `1`, the perturbed map
-is invertible. -/
-theorem isInvertible_sub_of_not_hasEigenvalue_one {U K : X →L[ℂ] X}
-    (hU : U.IsInvertible) (hK : IsCompactOperator K)
-    (hne : ¬ Module.End.HasEigenvalue
-      ((normalized U K : X →L[ℂ] X) : Module.End ℂ X) 1) :
-    (U - K).IsInvertible :=
-  (hasEigenvalue_one_or_isInvertible_sub hU hK).resolve_left hne
 
 end CompactFactor
 

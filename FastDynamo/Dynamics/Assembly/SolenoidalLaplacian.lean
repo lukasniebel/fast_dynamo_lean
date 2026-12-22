@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Analysis.ProductH2Multiplier
@@ -36,12 +40,6 @@ def solenoidalLaplacianOperator (ε : ℝ) :
   embedding_injective := solenoidalH2Embedding_injective
   op := (ε : ℂ) • (productLaplacianFromH2.comp solenoidalH2.subtypeL).codRestrict _
     fun B ↦ productLaplacianFromH2_mem_productSolenoidalSubspace ((mem_solenoidalH2_iff _).1 B.2)
-
-/-- The value of `εΔ`. -/
-theorem coe_solenoidalLaplacianOperator_op (ε : ℝ) (B : solenoidalH2) :
-    ((solenoidalLaplacianOperator ε).op B : ProductC3L2) =
-      (ε : ℂ) • productLaplacianFromH2 (B : ProductC3H2) :=
-  rfl
 
 /-- The Fourier symbol of `z - εΔ` is `z + 4π²ε|ξ|²`. -/
 theorem productCoeffCLM_pencil_solenoidalLaplacianOperator (ε : ℝ) (z : ℂ) (B : solenoidalH2)

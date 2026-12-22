@@ -18,10 +18,10 @@ eigenmodes of Theorem 1.2 included. The development is built on
 the formal arguments are not literally those of the paper, the difference is recorded: in summary
 [below](#deviations-from-the-paper), and completely in [`DEVIATIONS.md`](DEVIATIONS.md).
 
-- **About 129,000 lines of Lean** in 411 modules.
+- **About 130,000 lines of Lean** in 432 modules.
 - **No `sorry`** and no `admit` anywhere in the library.
 - **No custom axiom.** Every audited declaration depends only on `propext`, `Classical.choice`
-  and `Quot.sound`; this is checked for 1114 declarations by
+  and `Quot.sound`; this is checked for 1210 declarations by
   [`FastDynamo/AxiomAudit.lean`](FastDynamo/AxiomAudit.lean) and the release gate.
 - **The Challenge statement.** [`Challenge.lean`](Challenge.lean) states Theorem 1.2 with
   mathlib notions and fourteen short definitions, and [`Solution.lean`](Solution.lean) proves it
@@ -75,8 +75,8 @@ The velocity, `ε₀` and `γ₀` are explicit closed terms, and `γ₀ ≥ 288`
 
 **Further results of the paper**, as formalised:
 
-- *Lemma A.1* (`lem:semigroup-spectral-growth`). For every divergence-free `u ∈ W^{1,∞}`
-  independent of `x₃` and every `ε > 0`, `L_{ε,u}` with domain `H² ∩ L²_σ` generates an analytic
+- *Lemma A.1* (`lem:semigroup-spectral-growth`). For every velocity `u ∈ W^{1,∞}(T³;ℝ³)` and
+  every `ε > 0`, `L_{ε,u}` with domain `H² ∩ L²_σ` generates an analytic
   `C₀`-semigroup on `L²_σ`, the only one with this generator; its resolvent is compact,
   `e^{tL_{ε,u}}` is compact for `t > 0`, `σ(e^{tL_{ε,u}}) \ {0} = e^{tσ(L_{ε,u})}`, and
   `γ(u, ε)` is a real limit, equal to `sup Re σ(L_{ε,u})`, which is attained at an eigenvalue.
@@ -129,11 +129,13 @@ namespace `FastDynamo`.
   **`mainGrowthFloor_le_gamma_le_stretching`** — the growth-rate clause, its `liminf` form, and the
   two-sided bound `γ₀ ≤ γ(u, ε) ≤ ‖∇⊥u‖_∞`; **`isFastDynamo_mainVelocity`** — the same in the
   terminology of §1.1: the velocity is a fast dynamo (`IsFastDynamo`).
-* **`semigroupSpectralGrowth_holds : SemigroupSpectralGrowth u hu hε`** — Lemma A.1, for every
-  divergence-free `u : TransverseRealW1Inf` and every `ε > 0`, about the semigroup
-  `solenoidalInductionSemigroup` on `L²_σ`: its generator is `L_{ε,u}` with domain `H² ∩ L²_σ`
-  and determines it, it is analytic of angle `π/4`, resolvent and semigroup are compact, the
-  spectral mapping theorem, `γ` as a limit and as the spectral bound, attained at an eigenvalue.
+* **`inductionSpectralGrowth_holds : InductionSpectralGrowth u hε`** — Lemma A.1, for every
+  `u : ProductRealW1Inf` (the class `W^{1,∞}(T³;ℝ³)`) and every `ε > 0`, about the semigroup
+  `velocityInductionSemigroup` on `L²_σ`: its generator is `L_{ε,u}` with domain `H² ∩ L²_σ`
+  and determines it, it is analytic of every angle less than `π/2`, resolvent and semigroup are
+  compact, the spectral mapping theorem, the growth bound as a limit and as the spectral bound,
+  attained at an eigenvalue. **`semigroupSpectralGrowth_holds`** states it for the
+  `x₃`-independent divergence-free velocities, for which `γ` is defined.
 * **`mainSemigroupOrbitClauses_holds`** — `B_in^ε ∈ L²_σ`, its orbit under the induction
   semigroup is the explicit curve `B^ε(t)` with the norm law for `t ≥ 0`, and every forward strong
   solution of the curl-form equation with datum `B_in^ε` is that orbit (from
@@ -255,13 +257,14 @@ gate does not run it, since CI runners may lack user namespaces; it builds `Chal
 differ from the paper, with stable identifiers; a statement of the paper with no entry there is
 formalised as stated. The deviations to know before relying on the headline theorems:
 
-1. **The model** (A1, A2, A5, A6): velocities are axially independent, in a Fourier-graph
-   `W^{1,∞}`; the magnetic field lives on the product torus `T² × T`, and norms, the semigroup and
-   `γ` are transported isometrically to `Torus 3`, where the particle flow, the ideal equation and
-   Remark 1.7 are stated; `L²_σ` is Fourier-defined; `L_{ε,u}` is the curl form computed weakly
-   `H² → H⁻²`, and on `L²_σ` the operator with domain the divergence-free `H²` fields whose values
-   are the transport–stretching action, equal there to the curl form. Lemma A.1 and the notions of
-   dynamo are therefore stated for axially independent velocities only (CA.1, C1.2).
+1. **The model** (A1, A2, A5, A6): `W^{1,∞}` is a Fourier-graph space; velocities are axially
+   independent, except in Lemma A.1, which holds for every `u ∈ W^{1,∞}(T³;ℝ³)`; the magnetic
+   field lives on the product torus `T² × T`, and norms, the semigroup and `γ` are transported
+   isometrically to `Torus 3`, where the particle flow, the ideal equation and Remark 1.7 are
+   stated; `L²_σ` is Fourier-defined; `L_{ε,u}` is the curl form computed weakly `H² → H⁻²`, and
+   on `L²_σ` the operator with domain the divergence-free `H²` fields whose values are the
+   transport–stretching action, equal there to the curl form. `γ(u, ε)` and the notions of dynamo
+   are defined for axially independent velocities only (B3, C1.2).
 2. **Solution classes** (B6, C4.4): "its solution" of Theorem 1.2 is read in the class of forward
    strong solutions of the curl-form equation (`H²`-valued, the equation in `H⁻²` for `t ≥ 0`), a
    class the paper does not name; the solutions of the ideal equation are weak solutions,
@@ -280,24 +283,26 @@ formalised as stated. The deviations to know before relying on the headline theo
    choose their triple separately.
 6. **Entropy** (B8, C4.7): Mathlib's cover entropy; the power rule and `h ≤ 3 log Lip`, which the
    paper cites, are proved.
-7. **Choices** (A9, C2.3, C2.6, C2.8): `N = 2πk_*` with `k_*` a parameter (`k_* = 1` is the
-   paper's `e^{2πix₃}`); `ϱ = 32`, whence `Re λ_* ≥ 448 − 4π²`, `γ₀ ≥ 288`; the seed `f_*` is
-   `L²`, not `C_c^∞`; cut-offs, radii and thresholds are explicit (C3.1–C3.4, C6.2, C7.2).
+7. **Choices** (A9, C2.3, C2.6–C2.8, C7.4): `N = 2πk_*` with `k_*` a parameter (`k_* = 1` is
+   the paper's `e^{2πix₃}`); `ϱ = 32`, whence `Re λ_* ≥ 448 − 4π²`, `γ₀ ≥ 288`; `h ≤ 1/4`;
+   cut-offs, radii and thresholds are explicit (C3.1–C3.4, C6.2, C7.2).
 8. **Different forms** of single statements: Remark 1.6 with the norm of `TransverseRealW1Inf`
-   and the operator identity for the transport–stretching action (B10); analyticity of angle
-   `π/4` and the spectrum of a partially defined operator in Lemma A.1 (CA.1, A7); the spectrum of
-   `A_w` in §2.3 defined through the form pencil (C2.5); the regularity of `u` for a plane
-   representative (C3.5); Lemma 5.2 as conjugations (C5.2).
-9. **Different routes** (B12, B13, C1.6, C2.9–C2.12, C5.3,
-   C6.4–C6.6, C7.4, C8.3, C8.4, CA.2, CA.3): among others Hille–Yosida, identification of the
-   generator and restriction to `L²_σ` instead of perturbation of `εΔ`; a point-spectrum argument
-   for the spectral mapping theorem; an energy estimate with a mollifier instead of Trotter–Kato;
-   the scalar route for `b₃` in Lemma 8.1.
-10. **Stronger clauses** (B7, C1.1, C1.3, C5.1, C6.1, C8.2): the norm law for all real `t`; the
-    energy identity as a theorem, also along solutions of the curl-form equation; Remark 1.4 for
-    every eigenmode; Lemma 5.1 without the hypothesis `div⊥ w⊥ = 0`; continuity of the background
-    resolvent of Proposition 6.1 on `𝒢_τ` and its analyticity on a neighbourhood, which the
-    proposition does not state; explicit `c, C` in Corollary 8.3.
+   and the operator identity for the transport–stretching action (B10); the spectrum of a
+   partially defined operator in Lemma A.1 (CA.1, A7); the spectrum of `A_w` in §2.3 defined
+   through the form pencil (C2.5); the regularity of `u` for a plane representative (C3.5).
+9. **Proofs**: they follow the paper's arguments. What the paper cites and mathlib lacks is
+   proved, among others the product expansions of the modified Bessel functions (C2.10), the
+   analytic Fredholm theorem (C2.12), two facts on topological entropy (C4.7), the characteristic
+   identity for weak solutions (C4.11), and from Engel–Nagel's book the perturbation theorem for
+   analytic semigroups, the spectral mapping theorem and the Trotter–Kato theorem (CA.2, CA.3,
+   C1.6). That the explicit real solution is *the* solution, which the paper takes for granted,
+   is a uniqueness theorem (B13, C8.4).
+10. **Stronger clauses** (B5, B7, C1.1, C1.3, C2.8, C4.8, C6.1, C8.2, CA.1): the norm law for all
+    real `t`; the energy identity as a theorem, also along solutions of the curl-form equation;
+    Remark 1.4 for every eigenmode; the resolvent bound of Proposition 2.2 into `H²`; the
+    derivative of the flow at every point; continuity of the background resolvent of
+    Proposition 6.1 on `𝒢_τ` and its analyticity on a neighbourhood, which the proposition does
+    not state; explicit `c, C` in Corollary 8.3; Lemma A.1 without `div u = 0`.
 11. **Not formalised** (Part D): Conjecture 1.1 and Remarks 1.3, 7.5 and 8.4. The proof of
     Theorem 1.2 depends on none of them.
 
@@ -316,10 +321,10 @@ formalised as stated. The deviations to know before relying on the headline theo
   `module` file of at most 10,000 lines, and none is a symbolic link
   ([`scripts/check-lean-sources.py`](scripts/check-lean-sources.py)).
 - **Axioms.** [`FastDynamo/AxiomAudit.lean`](FastDynamo/AxiomAudit.lean) prints the axioms of
-  1114 declarations; the gate fails unless each depends on no axiom other than `propext`,
+  1210 declarations; the gate fails unless each depends on no axiom other than `propext`,
   `Classical.choice`, `Quot.sound`, and unless the *set* of reported declarations equals the
   checked-in list [`scripts/audited-declarations.txt`](scripts/audited-declarations.txt).
-- **Release surface.** [`Check.lean`](Check.lean) is a curated list of 197 `#check`
+- **Release surface.** [`Check.lean`](Check.lean) is a curated list of 225 `#check`
   commands: the statement layer and the headline theorems, then the principal results of each
   section in the order of the proof. Every one of them is on the audited list, and the file is
   elaborated with warnings as errors.
@@ -379,11 +384,11 @@ FastDynamo/             the library
   Reduction/            §5: the scaling
   Finish/               §8 and the remarks of §1: axial recovery, the real solution,
                         the magnetic scale, zero mean
-  Dynamics/             §1, §4 and Appendix A: C₀-semigroups, the energy identity,
+  Dynamics/             §1, §4 and Appendix A: C₀-semigroups, Trotter–Kato, the energy identity,
                         the particle flow and the ideal equation
     Flow/               the particle flow and its variational equation
     Ideal/              the ideal solution group, its weak form and uniqueness
-    HilleYosida/        Hille–Yosida generation, also of analytic semigroups
+    HilleYosida/        Hille–Yosida generation, sectorial operators and their perturbation
     Assembly/           the induction semigroup, Lemma A.1, γ(u, ε), "its solution"
     VanishingDiffusivity/  Remark 1.7
   Operator/             operator theory: forms, sectors, Fredholm, Riesz projections

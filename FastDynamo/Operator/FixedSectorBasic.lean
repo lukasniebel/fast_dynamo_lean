@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Operator.DiagonalCompact
@@ -166,22 +170,6 @@ def HasNonemptyResolvent (A : DomainOperator X D) : Prop :=
   ∃ (z : ℂ) (T : X →L[ℂ] D),
     T.comp (A.pencil z) = ContinuousLinearMap.id ℂ D ∧
       (A.pencil z).comp T = ContinuousLinearMap.id ℂ X
-
-/--
-Having a nonempty resolvent set, in the sense of a two-sided bounded inverse of some pencil, is
-equivalent to the existence of a singleton `HasResolventOn` certificate.
--/
-theorem hasNonemptyResolvent_iff_exists_singleton
-    (A : DomainOperator X D) :
-    A.HasNonemptyResolvent ↔
-      ∃ z : ℂ, Nonempty (HasResolventOn A {z}) := by
-  constructor
-  · rintro ⟨z, T, hleft, hright⟩
-    exact ⟨z, ⟨A.hasResolventOnSingleton z T hleft hright⟩⟩
-  · rintro ⟨z, ⟨h⟩⟩
-    refine ⟨z, h.inv z, ?_, ?_⟩
-    · exact h.left_inv z (by simp)
-    · exact h.right_inv z (by simp)
 
 /-- Compactness of the domain embedding makes the state resolvent compact at
 every point certified to lie in the supplied resolvent set. -/

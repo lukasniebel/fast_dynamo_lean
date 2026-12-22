@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo
@@ -11,7 +15,7 @@ the proof route and the dynamical half of Theorem 1.2, then the resistive
 semigroup of Appendix A, the ideal induction equation in weak form and the
 vanishing-diffusivity limit of Remark 1.7, and last Theorem 1.2 in the form of
 the Challenge statement (`Challenge.lean`).  This is not a log of everything
-that is proved — that is `FastDynamo/AxiomAudit.lean`, which inspects all 1114
+that is proved — that is `FastDynamo/AxiomAudit.lean`, which inspects all 1210
 audited declarations.
 The purpose here is to let a reader see, in one screen per layer, what the
 library proves and how the layers connect to one another.

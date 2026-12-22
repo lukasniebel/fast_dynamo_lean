@@ -376,7 +376,8 @@ Definition~\ref{def:dynamics:semigroup-interface}; that hypothesis is a theorem
 (Theorem~\ref{thm:dynamics:product-semigroup}), and the conversion is carried out in
 Theorem~\ref{thm:main-growth-rate}.  It is this lemma, at the level of the physical
 real-valued field, that supplies the exact norm law in Theorem~\ref{thm:main}; the
-growth-rate clause is a separate statement, proved separately and by a different route.
+growth-rate clause follows from it by dividing by the norm of the datum
+(Theorem~\ref{thm:main-growth-rate}).
 
 \begin{proof}
   \leanok
@@ -1319,10 +1320,11 @@ on the zero space; see Corollary~\ref{cor:ideal-growth}.
 
 Third, \emph{$T(t)$ is the paper's $\e^{tL_{\eps,u}}$}: its generator is $L_{\eps,u}$ with
 domain $\Hs^2\cap\Lp^2_\sigma$, and a $\C_0$-semigroup is determined by its generator
-(Theorem~\ref{thm:dynamics:solenoidal-generator}).  What remains a deviation is the route: the
-paper generates on $\Lp^2_\sigma$ directly, by perturbation of $\eps\Delta$, whereas this node
-restricts the semigroup of the ambient auxiliary operator, and the generator is identified
-afterwards.  The orbit of every solenoidal $\Hs^2 $ datum stays solenoidal and satisfies the
+(Theorem~\ref{thm:dynamics:solenoidal-generator}).  The paper generates on $\Lp^2_\sigma$
+directly, by perturbation of $\eps\Delta$; that proof is
+Theorem~\ref{thm:dynamics:perturbation-generation}.  The semigroup obtained there is $T(t)$
+(\texttt{solenoidalInductionSemigroup\_eq\_velocityInductionSemigroup}), so the construction of
+this node is an additional one.  The orbit of every solenoidal $\Hs^2 $ datum stays solenoidal and satisfies the
 curl-form equation in $\Hs^{-2} $ at every $t\geq0 $
 (\texttt{productL2ToHMinus2\_domainOrbit\_eq\_physical}), and it is the only solution of that
 equation with that datum (Lemma~\ref{lem:dynamics:physical-uniqueness}).  So

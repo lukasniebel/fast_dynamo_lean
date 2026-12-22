@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Analysis.ProductVectorH1
@@ -242,24 +246,21 @@ def productVelocityMulPartial (u : TransverseRealW1Inf) (l i : Fin 3) (d : Produ
     productVelocityMul u i (productScalarPartialFromH1 l d)
 
 /-- Weak Leibniz rule `∂_l (u_i f) = (∂_l u_i) f + u_i ∂_l f` for `f ∈ H¹`. -/
-theorem hasProductScalarPartial_productVelocityMul (u : TransverseRealW1Inf) (l i : Fin 3)
+theorem hasProductScalarFlatDerivative_productVelocityMul (u : TransverseRealW1Inf) (l i : Fin 3)
     (d : ProductScalarH1) :
-    HasProductScalarPartial l (productVelocityMul u i (productScalarH1Embedding d))
+    HasProductScalarFlatDerivative l (productVelocityMul u i (productScalarH1Embedding d))
       (productVelocityMulPartial u l i d) := by
-  have htransverse : ∀ j : Fin 2, HasProductScalarPartial j.castSucc
+  have htransverse : ∀ j : Fin 2, HasProductScalarFlatDerivative j.castSucc
       (productVelocityMul u i (productScalarH1Embedding d))
       (productVelocityDerivMul u j i (productScalarH1Embedding d) +
         productVelocityMul u i (productScalarPartialFromH1 j.castSucc d)) := fun j ↦
-    (hasProductScalarPartial_castSucc_iff j _ _).2
-      (hasProductFlatDeriv_scalarMul (transverseW1InfCoord_hasScalarFourierDerivative u j i)
-        ((hasProductScalarPartial_castSucc_iff j _ _).1 (hasProductScalarPartial_fromH1 _ d)))
-  have haxial : HasProductScalarPartial 2
+    hasProductFlatDeriv_scalarMul (transverseW1InfCoord_hasScalarFourierDerivative u j i)
+      (hasProductScalarFlatDerivative_fromH1 _ d)
+  have haxial : HasProductScalarFlatDerivative 2
       (productVelocityMul u i (productScalarH1Embedding d))
       (0 + productVelocityMul u i (productScalarPartialFromH1 2 d)) := by
     rw [zero_add]
-    exact (hasProductScalarPartial_two_iff _ _).2
-      (hasProductFlatAxialDeriv_scalarMul _
-        ((hasProductScalarPartial_two_iff _ _).1 (hasProductScalarPartial_fromH1 2 d)))
+    exact hasProductFlatAxialDeriv_scalarMul _ (hasProductScalarFlatDerivative_fromH1 2 d)
   fin_cases l
   · exact htransverse 0
   · exact htransverse 1
@@ -272,12 +273,12 @@ def productVelocityCrossPartialCoord (u : TransverseRealW1Inf) (V : ProductC3H1)
     productVelocityMulPartial u l (i + 2) (V (i + 1))
 
 /-- `u × V` has weak derivatives in `L²`, given by the Leibniz rule. -/
-theorem hasProductScalarPartial_productVelocityCrossCoord (u : TransverseRealW1Inf)
+theorem hasProductScalarFlatDerivative_productVelocityCrossCoord (u : TransverseRealW1Inf)
     (V : ProductC3H1) (l i : Fin 3) :
-    HasProductScalarPartial l (productVelocityCrossCoord u V i)
+    HasProductScalarFlatDerivative l (productVelocityCrossCoord u V i)
       (productVelocityCrossPartialCoord u V l i) :=
-  (hasProductScalarPartial_productVelocityMul u l (i + 1) (V (i + 2))).sub
-    (hasProductScalarPartial_productVelocityMul u l (i + 2) (V (i + 1)))
+  (hasProductScalarFlatDerivative_productVelocityMul u l (i + 1) (V (i + 2))).sub
+    (hasProductScalarFlatDerivative_productVelocityMul u l (i + 2) (V (i + 1)))
 
 /-- Coordinate `i` of `curl (u × V)`: `∂_{i+1}(u × V)_{i+2} - ∂_{i+2}(u × V)_{i+1}`. -/
 def productVelocityCrossCurlCoord (u : TransverseRealW1Inf) (V : ProductC3H1) (i : Fin 3) :
@@ -300,8 +301,10 @@ theorem productCoeffCLM_productVelocityCrossCurl (u : TransverseRealW1Inf) (V : 
   rw [← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM, productVelocityCrossCurl,
     productCoordL2_productC3OfFun, productVelocityCrossCurlCoord,
     productScalarFourierAnalysisNested_sub_apply,
-    hasProductScalarPartial_productVelocityCrossCoord u V (i + 1) (i + 2) k n,
-    hasProductScalarPartial_productVelocityCrossCoord u V (i + 2) (i + 1) k n]
+    hasProductScalarFlatDerivative_iff_nested.1
+      (hasProductScalarFlatDerivative_productVelocityCrossCoord u V (i + 1) (i + 2)) k n,
+    hasProductScalarFlatDerivative_iff_nested.1
+      (hasProductScalarFlatDerivative_productVelocityCrossCoord u V (i + 2) (i + 1)) k n]
 
 /-! ## The vector identity -/
 

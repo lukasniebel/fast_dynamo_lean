@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Analysis.ProductW1Inf
@@ -46,12 +50,6 @@ def productOfCoordCLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   rw [productOfCoordCLM, ContinuousLinearMap.comp_apply, productCoordL2_productC3OfCoordsL2]
   rfl
 
-/-- Fields with equal coordinates are equal. -/
-theorem productC3L2_ext_coord {V W : ProductC3L2}
-    (h : ∀ i, productCoordL2 i V = productCoordL2 i W) : V = W := by
-  refine productC3L2_ext_coeff fun n k i ↦ ?_
-  rw [productCoeffCLM_eq_flatCoordAnalysis, productCoeffCLM_eq_flatCoordAnalysis, h i]
-
 /-! ## Cross products and first derivatives -/
 
 /-- The `k`-th coordinate `a_{k+1} V_{k+2} - a_{k+2} V_{k+1}` of `a × V`, indices modulo `3`. -/
@@ -80,13 +78,15 @@ def productDerivFromH2 : Fin 3 → (ProductC3H2 →L[ℂ] ProductC3L2) :=
 theorem hasProductFlatDerivative_productDerivFromH2 (B : ProductC3H2) (l i : Fin 3) :
     HasProductScalarFlatDerivative l (productCoordL2 i (productH2Embedding B))
       (productCoordL2 i (productDerivFromH2 l B)) := by
+  have h := hasProductScalarFlatDerivative_fromH1 l (productH2ToH1 B i)
+  rw [productScalarH1Embedding_productH2ToH1] at h
   induction l using Fin.lastCases with
   | last =>
-    rw [productDerivFromH2, Fin.lastCases_last]
-    exact productH2Coord_hasFlatAxialDerivative B i
+    rw [productDerivFromH2, Fin.lastCases_last, ← productScalarPartialFromH1_two_productH2ToH1]
+    exact h
   | cast j =>
-    rw [productDerivFromH2, Fin.lastCases_castSucc]
-    exact productH2Coord_hasFlatTransverseDerivative B j i
+    rwa [productDerivFromH2, Fin.lastCases_castSucc,
+      ← productScalarPartialFromH1_castSucc_productH2ToH1]
 
 variable (u : ProductRealW1Inf)
 

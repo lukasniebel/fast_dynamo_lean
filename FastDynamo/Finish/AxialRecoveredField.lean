@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Analysis.ProductVectorH1
@@ -273,10 +277,11 @@ def axialLiftPartials (K : ℤ) (f : TransverseScalarL2) (df : Fin 2 → Transve
     scalarAxialLiftL2 K (axialMultiplier K • f)]
 
 /-- `axialLiftPartials K f df` are the weak partial derivatives of `e^{2πiKx₃} f`. -/
-theorem hasProductScalarPartial_axialLift (K : ℤ) {f : TransverseScalarL2}
+theorem hasProductScalarFlatDerivative_axialLift (K : ℤ) {f : TransverseScalarL2}
     {df : Fin 2 → TransverseScalarL2}
     (h : ∀ j, HasTransverseScalarFourierDerivative j f (df j)) (l : Fin 3) :
-    HasProductScalarPartial l (scalarAxialLiftL2 K f) (axialLiftPartials K f df l) := by
+    HasProductScalarFlatDerivative l (scalarAxialLiftL2 K f) (axialLiftPartials K f df l) := by
+  rw [hasProductScalarFlatDerivative_iff_nested]
   fin_cases l
   · exact (h 0).axialLift K
   · exact (h 1).axialLift K
@@ -327,7 +332,7 @@ def axialRecoveredField (K : ℤ) (h : TransverseC2H2) : ProductC3H1 :=
 theorem productScalarH1Embedding_axialRecoveredField (K : ℤ) (h : TransverseC2H2) (i : Fin 3) :
     productScalarH1Embedding (axialRecoveredField K h i) =
       scalarAxialLiftL2 K (transverseCoordL2 i (axialRecoveredAmplitude K h)) :=
-  productScalarH1Embedding_ofPartials (hasProductScalarPartial_axialLift K
+  productScalarH1Embedding_ofPartials (hasProductScalarFlatDerivative_axialLift K
     (axialRecoveredAmplitude_hasScalarFourierDerivative K h i))
 
 /-- The partial derivatives of the coordinates of `V`. -/
@@ -336,7 +341,7 @@ theorem productScalarPartialFromH1_axialRecoveredField (K : ℤ) (h : Transverse
     productScalarPartialFromH1 l (axialRecoveredField K h i) =
       axialLiftPartials K (transverseCoordL2 i (axialRecoveredAmplitude K h))
         (fun j ↦ transverseCoordL2 i (axialRecoveredAmplitudeDeriv K h j)) l :=
-  productScalarPartialFromH1_ofPartials (hasProductScalarPartial_axialLift K
+  productScalarPartialFromH1_ofPartials (hasProductScalarFlatDerivative_axialLift K
     (axialRecoveredAmplitude_hasScalarFourierDerivative K h i)) l
 
 /-- The `L²` field of `V` is the axial lift of `b`. -/

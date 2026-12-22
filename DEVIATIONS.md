@@ -18,7 +18,6 @@ and **Effect:** one of the words below, with a sentence on consequences where us
   of objects.
 * **different form** — an equivalent or incomparable formulation of the same content, or the
   same words read in a different model.
-* **different route** — the same statement, proved by a different argument.
 * **not formalised** — a statement, clause or proof step of the paper with no Lean counterpart.
 * **choice** — the Lean fixes something the paper leaves free (a cut-off, a radius, a numeral),
   or keeps free something the paper fixes.
@@ -33,10 +32,13 @@ and whether the proof of Theorem 1.2 depends on them.  Part E lists material of 
 formalisation that the paper does not contain.
 
 A statement of the paper with no entry here is formalised as stated in the paper, up to the
-conventions of Part A.  A clause that is formalised only in a weaker or a different form is an
-entry of Part B or C, not of Part D.  The blueprint (`blueprint/`) repeats each deviation in a
-paragraph directly after the node concerned; `CORRESPONDENCE.md` maps every statement of the paper to its
-Lean declarations and marks the rows that carry a deviation.
+conventions of Part A. The proofs follow the arguments of the paper; an entry on an argument whose
+effect is "none" or "none in content" records how a step is carried out, or that the formalisation
+proves a fact which the paper cites or a step which it leaves to the reader. A clause that is
+formalised only in a weaker or a different form is an entry of Part B or C, not of Part D. The
+blueprint (`blueprint/`) repeats each deviation in a paragraph directly after the node concerned;
+`CORRESPONDENCE.md` maps every statement of the paper to its Lean declarations and marks the rows
+that carry a deviation.
 
 ---
 
@@ -459,7 +461,8 @@ is bounded from the `H⁻²` norm (`exists_norm_stateResolvent_le_productL2ToHMi
 skewness of transport), so `R(r)` applied to the difference of two solutions is a forward strong
 solution of the auxiliary operator with zero datum, hence zero
 (`productInductionOperator_forwardStrongSolutionsUnique`, E3), and `R(r)` is injective. \
-**Effect:** **different route** (an argument the paper does not give).
+**Effect:** **stronger**: the paper gives no argument for the definite article, and the uniqueness
+theorem supplies one.
 
 **B14. The Challenge statement.**  (`thm:main`) \
 **Paper:** Theorem 1.2 as printed, with the objects of §1.1: `W^{1,∞}` velocities, `L²_σ(T³)`,
@@ -774,7 +777,7 @@ reductions — a finite-rank regularisation and a determinant
 `FastDynamo/Operator/AnalyticFredholmContinuation.lean`, applied in
 `FastDynamo/Local/HorizontalModeIsolation.lean`); Schauder's theorem (`isCompactOperator_adjoint`,
 `FastDynamo/Operator/CompactAdjoint.lean`) and local Rellich are proved in the repository (E9). \
-**Effect:** **different route** (self-contained proofs of quoted theorems).
+**Effect:** none in content (self-contained proofs of cited theorems).
 
 **C2.13. Domain identification.**  (proof of `prop:local-seed`, "whence `b ∈ H²`") \
 **Lean:** supplies the whole-plane Fourier elliptic-regularity step
@@ -1193,7 +1196,8 @@ is shown to be a strong solution of the auxiliary and of the curl-form operator
 (`realifiedEigenTrajectoryH2_isStrongSolution`, `FastDynamo/Finish/RealSolution.lean`); it is
 identified with the semigroup orbit through uniqueness of forward strong solutions of the
 auxiliary operator (`productInductionSemigroup_realifiedEigenTrajectoryH2`, E3). \
-**Effect:** **different route** (an identification the paper makes without a uniqueness theorem).
+**Effect:** none in content: the paper's formula for the solution; the identification with the
+semigroup orbit, which the paper takes for granted, is proved.
 
 ### Appendix A — The semigroup
 

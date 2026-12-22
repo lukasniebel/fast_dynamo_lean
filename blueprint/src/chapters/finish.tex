@@ -452,10 +452,9 @@ This proposition is the Lean form of the paper's proof of Theorem \ref{thm:main}
 growth-rate clause.  It is the single hinge of the finish layer: the main chapter's
 \texttt{MainPhysicalClauses} is obtained from the reduced clauses by applying it (see
 \texttt{FastDynamo/Main.lean}).  The remaining clause $\gamma(u,\eps)\geq\gamma_0$ of Theorem
-\ref{thm:main} is proved elsewhere and by a different route, from the same reduced eigenpair:
-it is Theorem \ref{thm:main-growth-rate}, which needs the $\C_0$-semigroup theory built in
-\texttt{FastDynamo/Dynamics/HilleYosida/} and \texttt{FastDynamo/Dynamics/Assembly/} rather
-than the analytic-semigroup input of Lemma \ref{lem:semigroup-spectral-growth}.  The norm of the
+\ref{thm:main} is Theorem \ref{thm:main-growth-rate}: as in the paper, the exact growth law of
+the real datum, divided by its norm, bounds the norm of the semigroup of
+Lemma \ref{lem:semigroup-spectral-growth} from below.  The norm of the
 complex eigentrajectory, $\norm{\e^{t\lambda}V}=\e^{t\re\lambda}\norm V$, is
 \texttt{norm\_embedding\_eigenTrajectory}
 (\texttt{FastDynamo/Finish/GrowingModeEvolution.lean}).

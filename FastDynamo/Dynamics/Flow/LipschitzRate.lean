@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Dynamics.Flow.TorusFlow
@@ -20,8 +24,7 @@ both for the *optimal* Lipschitz constant `Lip(F)`.  Mathlib has no optimal-cons
 
 * `lipschitzConstants F` — the set of admissible real Lipschitz constants of `F`, and
   `lipConst F = sInf (lipschitzConstants F)`, the paper's `Lip(F)` ("the optimal Lipschitz
-  constant", §1.2).  For a Lipschitz map the infimum is attained: `isLeast_lipConst`,
-  `lipschitzWith_lipConst`.
+  constant", §1.2).  For a Lipschitz map the infimum is attained: `isLeast_lipConst`.
 * `inv_le_lipConst_of_leftInverse` — the lower bound: if `G ∘ F = id` and `G` is `L`-Lipschitz
   then every admissible constant of `F` is at least `1/L`, so `Lip(F) ≥ 1/L`.  It is used with
   `G = Φ_{-t} = Φ_t^{-1}`, whose Lipschitz constant `eq:linear-flow-lipschitz` also bounds; the
@@ -92,12 +95,6 @@ theorem isLeast_lipConst {F : X → Y} (hF : (lipschitzConstants F).Nonempty) :
     exact this
   · rw [← div_le_iff₀ hxy]
     exact le_csInf hF fun K hK ↦ (div_le_iff₀ hxy).2 (hK.2 x y)
-
-/-- **A Lipschitz map is `Lip(F)`-Lipschitz.** -/
-theorem lipschitzWith_lipConst {F : X → Y} {K : NNReal} (hF : LipschitzWith K F) :
-    LipschitzWith ⟨lipConst F, lipConst_nonneg F⟩ F :=
-  LipschitzWith.of_dist_le_mul
-    (isLeast_lipConst ⟨K, K.coe_nonneg, fun x y ↦ hF.dist_le_mul x y⟩).1.2
 
 /-- **`Lip(F) ≥ 1/L` when `F` has an `L`-Lipschitz left inverse**, the lower half of the
 squeeze, provided the space has two distinct points and `F` is Lipschitz at all.

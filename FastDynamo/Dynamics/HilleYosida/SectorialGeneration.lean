@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Dynamics.HilleYosida.GeneratorIdentification
@@ -17,8 +21,6 @@ domain, `h.semigroup hδ0 hδ hdense` is the strong limit of `e^{ω t} exp (t Y_
 * `generator_semigroup`: its generator is `A`, with domain the range of the embedding.
 * `isAnalyticSemigroup_semigroup`: it is analytic of angle `δ` (Engel–Nagel, Definition II.4.5);
   the extension to complex times is the limit of `e^{ω z} exp (z Y_s)`.
-* `isAnalyticSemigroup_of_generator_eq`: every `C₀`-semigroup with generator `A` is analytic of
-  angle `δ`.
 -/
 
 @[expose] public section
@@ -130,15 +132,6 @@ theorem isAnalyticSemigroup_semigroup :
     have hsub' : openSector δ' ⊆ closedSector δ := fun z hz ↦ hsub ⟨hz.1, hz.2.trans hδ'⟩
     have h2 := ((h1 0 h0).mono hsub').tendsto
     simpa [sectorFamily, ExponentialScheme.strongExpLimit_zero] using h2
-
-include h hδ0 hδ hdense in
-/-- A `C₀`-semigroup whose generator is a densely defined sectorial operator of angle `δ` is
-analytic of angle `δ`; it is the semigroup `semigroup`. -/
-theorem isAnalyticSemigroup_of_generator_eq {S : StronglyContinuousSemigroup X}
-    (hS : S.generator = A.toLinearPMap) : IsAnalyticSemigroup S δ := by
-  rw [StronglyContinuousSemigroup.ext_of_generator_eq
-    (hS.trans (h.generator_semigroup hδ0 hδ hdense).symm)]
-  exact h.isAnalyticSemigroup_semigroup hδ0 hδ hdense
 
 end SectorialResolvent
 

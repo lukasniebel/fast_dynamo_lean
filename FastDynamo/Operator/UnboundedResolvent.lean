@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Operator.Domain
@@ -54,11 +58,6 @@ def conj (U : X ≃L[ℂ] X) (T : X →ₗ.[ℂ] X) : X →ₗ.[ℂ] X where
 theorem mem_conj_domain_iff (U : X ≃L[ℂ] X) (T : X →ₗ.[ℂ] X) (x : X) :
     x ∈ (conj U T).domain ↔ U x ∈ T.domain :=
   Iff.rfl
-
-/-- `(U⁻¹TU) x = U⁻¹ (T (U x))`. -/
-theorem conj_apply (U : X ≃L[ℂ] X) (T : X →ₗ.[ℂ] X) (x : (conj U T).domain) :
-    conj U T x = U.symm (T ⟨U x, (mem_conj_domain_iff U T x).1 x.2⟩) :=
-  rfl
 
 end LinearPMap
 

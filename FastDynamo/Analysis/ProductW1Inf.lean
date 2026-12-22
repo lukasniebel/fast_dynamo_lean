@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Analysis.InductionDivergence
@@ -9,9 +13,8 @@ The paper's Lemma A.1 (`lem:semigroup-spectral-growth`) is stated for every dive
 velocity `u ∈ W^{1,∞}(T³; ℝ³)`.  This module introduces these velocities in the product model
 `T² × T` of `T³` and proves the weak Leibniz rule that the operator `B ↦ curl (u × B)` needs.
 
-* `HasProductScalarFlatDerivative l f df`: `df` is the `l`-th weak derivative of `f`, `l : Fin 3`,
-  defined through the Fourier coefficients.  For `l = j.castSucc` and `l = Fin.last 2` it is the
-  transverse and the axial relation of `WeakLeibniz.lean` and `WeakLeibnizAxial.lean`.
+* Sums, multiples and limits of weak derivatives (`HasProductScalarFlatDerivative`,
+  `FastDynamo/Analysis/ProductVectorH1.lean`).
 * `hasProductFlatDerivative_scalarMul`: the weak Leibniz rule `∂_l (a f) = (∂_l a) f + a ∂_l f`
   for `a, ∂_l a ∈ L^∞` and `f, ∂_l f ∈ L²`.
 * `ProductRealW1Inf`: a real vector field in `L^∞` whose three weak derivatives lie in `L^∞`.
@@ -32,24 +35,6 @@ open scoped ENNReal
 
 /-! ## Weak derivatives in the three directions -/
 
-/-- `df` is the `l`-th weak derivative of `f` on the product torus: at every frequency `m` its
-Fourier coefficient is `2πi m_l` times that of `f`. -/
-def HasProductScalarFlatDerivative (l : Fin 3) (f df : ProductScalarL2) : Prop :=
-  ∀ m : FlatTorus3Frequency,
-    productScalarFourierAnalysisFlat df m =
-      (2 * Real.pi * Complex.I * (m l : ℂ)) * productScalarFourierAnalysisFlat f m
-
-/-- For a transverse direction the relation is `HasProductScalarFlatTransverseDerivative`. -/
-theorem hasProductScalarFlatDerivative_castSucc_iff (j : Fin 2) (f df : ProductScalarL2) :
-    HasProductScalarFlatDerivative j.castSucc f df ↔
-      HasProductScalarFlatTransverseDerivative j f df :=
-  Iff.rfl
-
-/-- For the axial direction the relation is `HasProductScalarFlatAxialDerivative`. -/
-theorem hasProductScalarFlatDerivative_last_iff (f df : ProductScalarL2) :
-    HasProductScalarFlatDerivative (Fin.last 2) f df ↔ HasProductScalarFlatAxialDerivative f df :=
-  Iff.rfl
-
 namespace HasProductScalarFlatDerivative
 
 variable {l : Fin 3} {f g df dg : ProductScalarL2}
@@ -67,14 +52,6 @@ protected theorem add (hf : HasProductScalarFlatDerivative l f df)
   rw [iff_coeffCLM] at *
   intro m
   rw [map_add, map_add, hf m, hg m, mul_add]
-
-/-- Weak derivatives subtract. -/
-protected theorem sub (hf : HasProductScalarFlatDerivative l f df)
-    (hg : HasProductScalarFlatDerivative l g dg) :
-    HasProductScalarFlatDerivative l (f - g) (df - dg) := by
-  rw [iff_coeffCLM] at *
-  intro m
-  rw [map_sub, map_sub, hf m, hg m, mul_sub]
 
 /-- Weak derivatives are homogeneous. -/
 protected theorem smul (hf : HasProductScalarFlatDerivative l f df) (c : ℂ) :

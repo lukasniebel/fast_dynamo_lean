@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Dynamics.AnalyticSemigroup
@@ -77,10 +81,6 @@ theorem mem_obtuseSector_iff_arg {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ : δ < Real.p
   rw [hkey, hanti]
   exact ⟨fun h ↦ ⟨h0, h⟩, fun h ↦ h.2⟩
 
-/-- The obtuse sector is open. -/
-theorem isOpen_obtuseSector (δ : ℝ) : IsOpen (obtuseSector δ) :=
-  isOpen_lt (by fun_prop) (by fun_prop)
-
 /-- The open sector `{z ≠ 0 : |arg z| < δ}` lies in `closedSector δ`. -/
 theorem openSector_subset_closedSector {δ : ℝ} (hδ : δ < Real.pi / 2) :
     openSector δ ⊆ closedSector δ := by
@@ -128,12 +128,6 @@ theorem ofReal_mem_obtuseSector {r : ℝ} (hr : 0 < r) : (r : ℂ) ∈ obtuseSec
   rw [Complex.ofReal_re]
   have : 0 ≤ Real.sin δ * ‖(r : ℂ)‖ := by positivity
   linarith
-
-omit hδ0 hδ in
-/-- Points of the obtuse sector are nonzero. -/
-theorem ne_zero_of_mem_obtuseSector {μ : ℂ} (hμ : μ ∈ obtuseSector δ) : μ ≠ 0 := by
-  rintro rfl
-  simp [obtuseSector] at hμ
 
 /-- For `λ` in the obtuse sector and `s ≥ 0`, `cos δ ‖λ‖ ≤ ‖λ + s‖` and `cos δ s ≤ ‖λ + s‖`. -/
 theorem cos_mul_le_norm_add {μ : ℂ} (hμ : μ ∈ obtuseSector δ) {s : ℝ} (hs : 0 ≤ s) :

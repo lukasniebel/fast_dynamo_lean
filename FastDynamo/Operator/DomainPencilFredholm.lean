@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Operator.FredholmIsolation
@@ -14,9 +18,6 @@ conflate in an analytic-Fredholm argument:
   domain-to-state pencil is continuously invertible;
 * the pencil factors exactly through its value at a base point and a domain
   correction, so the resolvent set is open.
-
-It also records that normalizing a compact factor by the identity leaves it
-unchanged (`CompactAffinePencil.normalized_id`).
 
 Compact-perturbation Fredholmness and the analytic Fredholm theorem are not
 available in Mathlib 4.35.0; this development proves them in `CompactAtkinson`,
@@ -173,13 +174,6 @@ namespace CompactAffinePencil
 
 variable {E : Type u}
   [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-
-omit [CompleteSpace E] in
-/-- Normalizing by the identity leaves an endomorphism unchanged. -/
-theorem normalized_id (K : E →L[ℂ] E) :
-    CompactFactor.normalized (ContinuousLinearMap.id ℂ E) K = K := by
-  ext x
-  simp [CompactFactor.normalized]
 
 end CompactAffinePencil
 

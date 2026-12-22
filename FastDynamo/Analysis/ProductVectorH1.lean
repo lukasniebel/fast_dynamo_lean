@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Analysis.ProductDivergenceEnergy
@@ -11,7 +15,7 @@ public import FastDynamo.Analysis.WeakLeibnizVelocity
 `FastDynamo/Analysis/ProductScalarEnergy.lean`: three coordinates, each stored as the array
 `√(1 + |ξ|²) f̂(ξ)`, `ξ = 2π(n, k)`.  The module treats the three partial derivatives uniformly:
 
-* `productPartialSymbol l`, the symbol `2πi ξ_l`, and `HasProductScalarPartial l f df`, the
+* `productPartialSymbol l`, the symbol `2πi ξ_l`, and `HasProductScalarFlatDerivative l f df`, the
   relation "`df` is the weak derivative `∂_l f`" between `L²` fields;
 * `productScalarPartialFromH1 l : H¹ → L²`;
 * `productScalarH1OfPartials f df`, the element of `H¹` given by an `L²` field with three weak
@@ -42,34 +46,42 @@ theorem sum_productPartialSymbol_sq (n : TransverseFrequency) (k : ℤ) :
   rw [Complex.I_sq]
   ring
 
-/-- `df` is the weak partial derivative `∂_l f`: `d̂f(ξ) = 2πi ξ_l f̂(ξ)` at every frequency. -/
-def HasProductScalarPartial (l : Fin 3) (f df : ProductScalarL2) : Prop :=
-  ∀ k n, productScalarFourierAnalysisNested df k n =
-    productPartialSymbol l n k * productScalarFourierAnalysisNested f k n
-
-/-- For a transverse direction the relation is the one of
-`FastDynamo/Analysis/WeakLeibniz.lean`. -/
-theorem hasProductScalarPartial_castSucc_iff (j : Fin 2) (f df : ProductScalarL2) :
-    HasProductScalarPartial j.castSucc f df ↔
-      HasProductScalarFlatTransverseDerivative j f df := by
-  rw [← hasProductNestedDerivative_iff_flat]
-  fin_cases j <;> exact Iff.rfl
-
-/-- For the axial direction the relation is the one of
+/-- `df` is the weak partial derivative `∂_l f` on the product torus: at every frequency `m` its
+Fourier coefficient is `2πi m_l` times that of `f`.  For `l = j.castSucc` and `l = 2` this is, by
+definition, the transverse relation of `FastDynamo/Analysis/WeakLeibniz.lean` and the axial one of
 `FastDynamo/Analysis/WeakLeibnizAxial.lean`. -/
-theorem hasProductScalarPartial_two_iff (f df : ProductScalarL2) :
-    HasProductScalarPartial 2 f df ↔ HasProductScalarFlatAxialDerivative f df := by
+def HasProductScalarFlatDerivative (l : Fin 3) (f df : ProductScalarL2) : Prop :=
+  ∀ m : FlatTorus3Frequency,
+    productScalarFourierAnalysisFlat df m =
+      (2 * Real.pi * Complex.I * (m l : ℂ)) * productScalarFourierAnalysisFlat f m
+
+/-- The relation read on the coefficients indexed by a transverse and an axial frequency. -/
+theorem hasProductScalarFlatDerivative_iff_nested {l : Fin 3} {f df : ProductScalarL2} :
+    HasProductScalarFlatDerivative l f df ↔
+      ∀ k n, productScalarFourierAnalysisNested df k n =
+        productPartialSymbol l n k * productScalarFourierAnalysisNested f k n := by
+  have hsymbol : ∀ (n : TransverseFrequency) (k : ℤ),
+      productPartialSymbol l n k =
+        2 * Real.pi * Complex.I * (((Fin.snoc n k : FlatTorus3Frequency) l : ℤ) : ℂ) := by
+    intro n k
+    fin_cases l <;> rfl
   constructor
+  · intro h k n
+    rw [productScalarFourierAnalysisNested_apply, productScalarFourierAnalysisNested_apply, h,
+      hsymbol]
   · intro h m
     have hm := h (m (Fin.last 2)) (Fin.init m)
-    rw [productScalarFourierAnalysisNested_apply, productScalarFourierAnalysisNested_apply,
-      Fin.snoc_init_self] at hm
-    exact hm
-  · intro h k n
-    have hm := h (Fin.snoc n k)
-    rw [← productScalarFourierAnalysisNested_apply, ← productScalarFourierAnalysisNested_apply,
-      Fin.snoc_last] at hm
-    exact hm
+    rwa [productScalarFourierAnalysisNested_apply, productScalarFourierAnalysisNested_apply,
+      hsymbol, Fin.snoc_init_self] at hm
+
+/-- The coefficient of a vector field at the transverse frequency `n` and the axial frequency `k` is
+that of its coordinate at the frequency `(n, k)`. -/
+theorem productCoeffCLM_eq_flatCoordAnalysis (V : ProductC3L2) (n : TransverseFrequency) (k : ℤ)
+    (i : Fin 3) :
+    productCoeffCLM n k i V =
+      productScalarFourierAnalysisFlat (productCoordL2 i V) (Fin.snoc n k) := by
+  rw [← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
+    productScalarFourierAnalysisNested_apply]
 
 /-- The nested Fourier coefficients are additive. -/
 theorem productScalarFourierAnalysisNested_sub_apply (f g : ProductScalarL2) (k : ℤ)
@@ -80,17 +92,20 @@ theorem productScalarFourierAnalysisNested_sub_apply (f g : ProductScalarL2) (k 
     (map_sub productScalarFourierAnalysisNested f g)
 
 /-- Weak partial derivatives subtract. -/
-theorem HasProductScalarPartial.sub {l : Fin 3} {f g df dg : ProductScalarL2}
-    (hf : HasProductScalarPartial l f df) (hg : HasProductScalarPartial l g dg) :
-    HasProductScalarPartial l (f - g) (df - dg) := by
+theorem HasProductScalarFlatDerivative.sub {l : Fin 3} {f g df dg : ProductScalarL2}
+    (hf : HasProductScalarFlatDerivative l f df) (hg : HasProductScalarFlatDerivative l g dg) :
+    HasProductScalarFlatDerivative l (f - g) (df - dg) := by
+  rw [hasProductScalarFlatDerivative_iff_nested] at *
   intro k n
   rw [productScalarFourierAnalysisNested_sub_apply, productScalarFourierAnalysisNested_sub_apply,
     hf k n, hg k n, mul_sub]
 
 /-- The weak partial derivative is unique. -/
-theorem HasProductScalarPartial.unique {l : Fin 3} {f df dg : ProductScalarL2}
-    (hf : HasProductScalarPartial l f df) (hg : HasProductScalarPartial l f dg) : df = dg :=
-  productScalarL2_ext_nested_coeff fun k n ↦ (hf k n).trans (hg k n).symm
+theorem HasProductScalarFlatDerivative.unique {l : Fin 3} {f df dg : ProductScalarL2}
+    (hf : HasProductScalarFlatDerivative l f df) (hg : HasProductScalarFlatDerivative l f dg) :
+    df = dg := by
+  rw [hasProductScalarFlatDerivative_iff_nested] at hf hg
+  exact productScalarL2_ext_nested_coeff fun k n ↦ (hf k n).trans (hg k n).symm
 
 /-! ## Partial derivatives of scalar `H¹` fields -/
 
@@ -124,8 +139,9 @@ theorem productH1Weight_mul_self (n : TransverseFrequency) (k : ℤ) :
   exact_mod_cast h
 
 /-- `productScalarPartialFromH1 l d` is the weak derivative `∂_l` of the field of `d`. -/
-theorem hasProductScalarPartial_fromH1 (l : Fin 3) (d : ProductScalarH1) :
-    HasProductScalarPartial l (productScalarH1Embedding d) (productScalarPartialFromH1 l d) := by
+theorem hasProductScalarFlatDerivative_fromH1 (l : Fin 3) (d : ProductScalarH1) :
+    HasProductScalarFlatDerivative l (productScalarH1Embedding d) (productScalarPartialFromH1 l d) := by
+  rw [hasProductScalarFlatDerivative_iff_nested]
   intro k n
   have h : productScalarFourierAnalysisNested (productScalarPartialFromH1 l d) =
       productScalarPartialCoeffMap l d :=
@@ -143,7 +159,7 @@ def productScalarH1OfPartials (f : ProductScalarL2) (df : Fin 3 → ProductScala
 
 /-- The field of `productScalarH1OfPartials f df` is `f`. -/
 theorem productScalarH1Embedding_ofPartials {f : ProductScalarL2} {df : Fin 3 → ProductScalarL2}
-    (h : ∀ l, HasProductScalarPartial l f (df l)) :
+    (h : ∀ l, HasProductScalarFlatDerivative l f (df l)) :
     productScalarH1Embedding (productScalarH1OfPartials f df) = f := by
   refine productScalarL2_ext_nested_coeff fun k n ↦ ?_
   rw [productScalarFourierAnalysisNested_productScalarH1Embedding]
@@ -158,17 +174,18 @@ theorem productScalarH1Embedding_ofPartials {f : ProductScalarL2} {df : Fin 3 �
   rw [Fin.sum_univ_three] at hE
   have hw := productH1Weight_ne_zero n k
   have hsq := productH1Weight_mul_self n k
+  have h' := fun l ↦ hasProductScalarFlatDerivative_iff_nested.1 (h l) k n
   rw [hentry, productScalarH1ValueCoeffMap_apply, productScalarPartialCoeffMap_apply,
-    productScalarPartialCoeffMap_apply, productScalarPartialCoeffMap_apply, h 0 k n, h 1 k n,
-    h 2 k n, productH1ValueFourierMultiplier]
+    productScalarPartialCoeffMap_apply, productScalarPartialCoeffMap_apply, h' 0, h' 1,
+    h' 2, productH1ValueFourierMultiplier]
   field_simp
   linear_combination (-productScalarFourierAnalysisNested f k n) * (hE + hsq)
 
 /-- The `l`-th partial derivative of `productScalarH1OfPartials f df` is `df l`. -/
 theorem productScalarPartialFromH1_ofPartials {f : ProductScalarL2} {df : Fin 3 → ProductScalarL2}
-    (h : ∀ l, HasProductScalarPartial l f (df l)) (l : Fin 3) :
+    (h : ∀ l, HasProductScalarFlatDerivative l f (df l)) (l : Fin 3) :
     productScalarPartialFromH1 l (productScalarH1OfPartials f df) = df l := by
-  have hl := hasProductScalarPartial_fromH1 l (productScalarH1OfPartials f df)
+  have hl := hasProductScalarFlatDerivative_fromH1 l (productScalarH1OfPartials f df)
   rw [productScalarH1Embedding_ofPartials h] at hl
   exact hl.unique (h l)
 
@@ -222,7 +239,7 @@ theorem productScalarFourierAnalysisNested_productDivergenceFromH1 (V : ProductC
       productScalarFourierAnalysisNested f k n + productScalarFourierAnalysisNested g k n :=
     fun f g ↦ congrArg (fun a : ProductScalarFourierL2 ↦ a k n) (map_add _ f g)
   simp only [productDivergenceFromH1_apply, hadd, Fin.sum_univ_three,
-    hasProductScalarPartial_fromH1 _ _ k n,
+    hasProductScalarFlatDerivative_iff_nested.1 (hasProductScalarFlatDerivative_fromH1 _ _) k n,
     ← productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
     productCoordL2_productH1Embedding]
 
@@ -264,8 +281,8 @@ theorem productScalarPartialFromH1_castSucc_productH2ToH1 (B : ProductC3H2) (j :
     (i : Fin 3) :
     productScalarPartialFromH1 j.castSucc (productH2ToH1 B i) =
       productCoordL2 i (productTransverseDerivFromH2 j B) := by
-  have h := hasProductScalarPartial_fromH1 j.castSucc (productH2ToH1 B i)
-  refine h.unique fun k n ↦ ?_
+  have h := hasProductScalarFlatDerivative_fromH1 j.castSucc (productH2ToH1 B i)
+  refine h.unique (hasProductScalarFlatDerivative_iff_nested.2 fun k n ↦ ?_)
   rw [productScalarH1Embedding_productH2ToH1,
     productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
     productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
@@ -276,8 +293,8 @@ theorem productScalarPartialFromH1_castSucc_productH2ToH1 (B : ProductC3H2) (j :
 theorem productScalarPartialFromH1_two_productH2ToH1 (B : ProductC3H2) (i : Fin 3) :
     productScalarPartialFromH1 2 (productH2ToH1 B i) =
       productCoordL2 i (productAxialDerivFromH2 B) := by
-  have h := hasProductScalarPartial_fromH1 2 (productH2ToH1 B i)
-  refine h.unique fun k n ↦ ?_
+  have h := hasProductScalarFlatDerivative_fromH1 2 (productH2ToH1 B i)
+  refine h.unique (hasProductScalarFlatDerivative_iff_nested.2 fun k n ↦ ?_)
   rw [productScalarH1Embedding_productH2ToH1,
     productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,
     productScalarFourierAnalysisNested_coord_eq_productCoeffCLM,

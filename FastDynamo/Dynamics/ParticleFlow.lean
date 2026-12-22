@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Lukas Niebel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 public import FastDynamo.Dynamics.Assembly.MainGrowthRate
@@ -108,13 +112,13 @@ At the constructed velocity — at every admissible parameter tuple, in particul
 of `thm:main` — existence is `isIdealSolutionGroup_idealGroup`
 (`Dynamics/Ideal/WeakSolution.lean`: the Cauchy formula differentiated along the flow with the
 variational equation, as in the paper) and uniqueness is `IsIdealSolutionGroup.eq_idealGroup`
-(`Dynamics/Ideal/WeakSolutionUniqueness.lean`).  The uniqueness argument deviates from the
-paper's: the paper obtains the characteristic identity
-`W(t, Φ_t(a)) = ∫₀ᵗ (∇u)(Φ_s(a)) W(s, Φ_s(a)) ds` for a solution with `W(0) = 0` from
-Ambrosio–Crippa, Proposition 2.3; here the weak identity is pulled back along the flow — it is
-tested against the Lipschitz fields `ψ ∘ Φ_{−s}`, to which it extends by Fourier partial sums
-(`Dynamics/Ideal/LipschitzTestFields.lean`) — which gives that identity in tested form, and
-Grönwall's inequality forward and backward in time gives `W = 0`, as in the paper.
+(`Dynamics/Ideal/WeakSolutionUniqueness.lean`).  The uniqueness argument is the paper's, with
+one cited fact proved: the characteristic identity
+`W(t, Φ_t(a)) = ∫₀ᵗ (∇u)(Φ_s(a)) W(s, Φ_s(a)) ds` for a solution with `W(0) = 0`, which the
+paper takes from Ambrosio–Crippa, Proposition 2.3, is obtained by testing the weak identity
+against the Lipschitz fields `ψ ∘ Φ_{−s}`, to which it extends by Fourier partial sums
+(`Dynamics/Ideal/LipschitzTestFields.lean`, `Dynamics/Ideal/CharacteristicIdentity.lean`);
+Grönwall's inequality forward and backward in time then gives `W = 0`.
 
 ## What is not stated, and why
 
