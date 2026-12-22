@@ -62,7 +62,10 @@ $\W^{1,\infty}$ and is horizontally divergence-free
     FastDynamo.abs_mul_backgroundMultiplierF_le_one,
     FastDynamo.abs_backgroundMultiplierDeriv_le_three,
     FastDynamo.backgroundRatioGap, FastDynamo.backgroundRatioGap_le_abs,
-    FastDynamo.ScaleFamily.TorusCellPlacement.backgroundShiftedGlobalTorus,
+    FastDynamo.ScaleFamily.TorusCellPlacement.backgroundRatioSum,
+    FastDynamo.ScaleFamily.TorusCellPlacement.two_pi_fourierIndex_mul_axialOffsetGlobalTorus,
+    FastDynamo.ScaleFamily.TorusCellPlacement.backgroundRatioSumW1Inf,
+    FastDynamo.TransverseScalarW1Inf.comp,
     FastDynamo.ScaleFamily.TorusCellPlacement.backgroundMultiplier,
     FastDynamo.ScaleFamily.TorusCellPlacement.norm_backgroundMultiplier_value_le_one,
     FastDynamo.ScaleFamily.TorusCellPlacement.gradSupNormSq_backgroundMultiplier_le,
@@ -84,11 +87,11 @@ $\W^{1,\infty}$ and is horizontally divergence-free
   \end{equation}
 \end{definition}
 
-Two encoding points.  The summands of $s_n$ have pairwise disjoint supports, but the series
-$\sum_mr_m\vartheta_m$ has \emph{unbounded} coefficients, so Lean sums the shifted series
-$\beta_n+1=\sum_m\Psi_{r_m}(\vartheta_m)$ with $\Psi_\rho(t)=F(\rho t)+1$ and
-$\Psi_\rho(0)=0$, which is summable in $\Lp^\infty$, and defines $\beta_n$ as that sum minus
-one.  And $\norm{\nabla_\perp\beta_n}_\infty$ is realised as
+In Lean $s_n$ is the coefficient $(2\pi K_n/\tau)(u^{\rm ax})_3$ of the added axial velocity, an
+element of $\W^{1,\infty}(\T^2)$ with $\abs{\partial_js_n}\leq\norm{\vartheta'}_\infty
+R_0/\ell_n$, and $\beta_n=F(s_n)$ is formed by the chain rule in $\W^{1,\infty}$
+(\texttt{TransverseScalarW1Inf.comp}), so that $\partial_j\beta_n=F'(s_n)\partial_js_n$.  The
+norm $\norm{\nabla_\perp\beta_n}_\infty$ is realised as
 $\texttt{gradSupNormSq}=\sum_j\norm{\partial_j\beta}_\infty^2$, which dominates
 $\norm{\abs{\nabla\beta}}_\infty^2$ and so appears only on the larger side of every
 estimate; the proved bound is
@@ -141,38 +144,24 @@ at the start of the estimate of the diffusion term $I_1$.)
     FastDynamo.re_inner_weightedTransverseState_neg_laplacian_ge_young,
     FastDynamo.re_inner_weightedTransverseState_smul,
     FastDynamo.re_inner_weightedTransverseState_axialMultiplier,
-    FastDynamo.re_inner_weightedTransverseState_transport_eq,
     FastDynamo.norm_weightedTransverseState_le,
     FastDynamo.norm_le_norm_weightedTransverseState}
   \leanok
   \uses{def:background:multiplier}
-  Let $\beta\in\W^{1,\infty}(\T^2)$ and $a\in\Lp^\infty(\T^2)$ be real,
-  $w\in\W^{1,\infty}(\T^2;\R^2)$, $k\in\R$, $\eps\geq0$, $z\in\CC$ and $h\in\Hs^2(\T^2;\CC^2)$.  Then
+  Let $\beta\in\W^{1,\infty}(\T^2)$ and $a\in\Lp^\infty(\T^2)$ be real, $k\in\R$, $\eps\geq0$, $z\in\CC$ and $h\in\Hs^2(\T^2;\CC^2)$.  Then
   \[
     \re\inner{\nabla_\perp h}{\nabla_\perp((1+i\beta)h)}
-      \geq\norm{\nabla_\perp h}_2^2-\mathcal E(\beta,h),
+      \geq\norm{\nabla_\perp h}_2^2-\int\abs{\nabla_\perp\beta}\,\abs h\,\abs{\nabla_\perp h},
   \]
   the zeroth-order term contributes
   $\re\bigl[(z+\eps k^2)\inner h{(1+i\beta)h}\bigr]
    =\int\bigl[\re z+\eps k^2+\beta\im z\bigr]\abs h^2$, the axial multiplier contributes
-  $k\int\beta a\abs h^2$, the unweighted transport term has zero real part when
-  $\Div_\perp w=0$, and $\norm h_2\leq\norm{(1+i\beta)h}_2\leq\sqrt2\norm h_2$.
+  $k\int\beta a\abs h^2$, and $\norm h_2\leq\norm{(1+i\beta)h}_2\leq\sqrt2\norm h_2$.
 \end{lemma}
 
-\textbf{Deviation: the rendering of $\int\abs{\nabla_\perp\beta}\abs h\abs{\nabla_\perp h}$.}
-In its estimate of the diffusion term $I_1$ of \texttt{eq:background-testing}, the paper
-majorises the exact defect $\sum_j\im\inner{(\partial_j\beta)h}{\partial_jh}$ by the
-integral $\int\abs{\nabla_\perp\beta_n}\abs h\abs{\nabla_\perp h}$ (pointwise
-Cauchy--Schwarz in $j$, then integration).  Lean majorises it instead by
-$\mathcal E(\beta,h)=\sum_j\norm{(\partial_j\beta)h}_2\norm{\partial_jh}_2$
-(Cauchy--Schwarz in $\Lp^2$, one $j$ at a time).  \emph{The two majorants are
-incomparable}; neither dominates the other.  Nothing depends on the choice, because the
-only use of either is the same Young absorption
-$\eps\mathcal E\leq\tfrac\eps4\norm{\nabla_\perp h}_2^2+C\delta_+d(K_0)^2\norm h_2^2$, which
-is proved directly for the Lean defect.  A second orientation point: the Lean library
-carries the axial-multiplier identity in \emph{both} signs, and the proof of
+The Lean library carries the axial-multiplier identity in both signs; the proof of
 Proposition~\ref{prop:background-resolvent} consumes the one with $+2\pi iK_n$, matching
-$\mathfrak a_z(h,\phi)=\inner{(z-A^{\rm bg})h}\phi$; with the normalisation
+$\mathfrak a_z(h,\phi)=\inner{(z-A^{\rm bg})h}\phi$.  With the normalisation
 $2\pi K_na^{\rm ax}_m=\tau r_m$, forced by $2\pi K_n\ell_m=Nr_m$ (the Lean keeps the seed
 wavenumber $N=2\pi k_*$ symbolic; the paper's value is $2\pi$), this is what produces the
 $+\tau s_n$ inside the phase bracket of $I_2$.
@@ -181,18 +170,22 @@ $+\tau s_n$ inside the phase bracket of $I_2$.
   \leanok
   \uses{def:background:multiplier}
   Expand $\nabla_\perp((1+i\beta)h)=(1+i\beta)\nabla_\perp h+i(\nabla_\perp\beta)h$ and take
-  real parts: the first summand gives $\norm{\nabla_\perp h}_2^2$ exactly, the second the
-  defect, which Cauchy--Schwarz bounds one direction at a time.  The zeroth-order and axial
-  identities are direct computations with a real $\Lp^\infty$ coefficient, for which
-  multiplication is self-adjoint.  The transport identity splits the weighted pairing into
-  the unweighted one, whose real part vanishes for a divergence-free $w$, and a remainder
-  carrying $\beta w$.  Finally $\abs{1+i\beta}^2=1+\beta^2\in[1,2]$ gives the two norm
+  real parts: the first summand gives $\norm{\nabla_\perp h}_2^2$ exactly, the second
+  $\sum_j\im\inner{(\partial_j\beta)h}{\partial_jh}$, which the pointwise Cauchy--Schwarz
+  inequality in $j$ bounds by $\int\abs{\nabla_\perp\beta}\abs h\abs{\nabla_\perp h}$.  The
+  zeroth-order and axial identities are direct computations with a real $\Lp^\infty$
+  coefficient, for which multiplication is self-adjoint.  Finally $\abs{1+i\beta}^2=1+\beta^2\in[1,2]$ gives the two norm
   bounds.
 \end{proof}
 
 \begin{lemma}[The coercivity estimate]
   \label{lem:background:coercivity}
-  \lean{FastDynamo.re_inner_weightedTransverseState_horizontalInductionPencil_ge,
+  \lean{FastDynamo.re_inner_weightedTransverseState_horizontalInductionPencil_eq,
+    FastDynamo.backgroundTestingDiffusion_ge,
+    FastDynamo.backgroundTestingPhase_ge,
+    FastDynamo.abs_backgroundTestingTransport_le,
+    FastDynamo.abs_backgroundTestingLocal_le,
+    FastDynamo.re_inner_weightedTransverseState_horizontalInductionPencil_ge,
     FastDynamo.BackgroundCoercivity,
     FastDynamo.BackgroundCoercivity.re_inner_pencil_ge,
     FastDynamo.BackgroundCoercivity.norm_add_sqrt_eps_gradientEnergy_le,
@@ -202,7 +195,9 @@ $+\tau s_n$ inside the phase bracket of $I_2$.
     FastDynamo.ScaleFamily.TorusCellPlacement.backgroundDiffusionConstant,
     FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters,
     FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.coercivity,
-    FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.transport_bound}
+    FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.transport_bound,
+    FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.axial_split,
+    FastDynamo.ScaleFamily.TorusCellPlacement.BackgroundParameters.localAxial_bound}
   \leanok
   \uses{lem:background:weighted-test, lem:background:phase,
     def:background:periodic-background}
@@ -241,7 +236,7 @@ $\abs{\im\zeta}$ on $\cG$ (field \texttt{imBound}), the paper's $M$ the maximum.
 \begin{proof}
   \leanok
   \uses{lem:background:weighted-test, lem:background:phase}
-  The sketch follows the paper's identity \texttt{eq:background-testing},
+  By the paper's identity \texttt{eq:background-testing},
   $\re\inner{(z-A^{\rm bg}_{\eps,n})h}{(1+i\beta_n)h}=I_1+I_2+I_3+I_4$, whose terms are the
   contributions of Lemma~\ref{lem:background:weighted-test} (the transport term without a
   factor $\beta_n$ has zero real part since $\Div_\perp(u_n^{\rm bg})_\perp=0$).  The
@@ -349,6 +344,10 @@ $C=\sqrt2/g+2/\sqrt g$ at $g=g_*/2$.
     FastDynamo.norm_embedding_scaledLocalResolventInv_le,
     FastDynamo.sqrt_epsilon_mul_norm_deriv_scaledLocalResolventInv_le,
     FastDynamo.sqrt_epsilon_mul_norm_deriv_le_of_delta_le,
+    FastDynamo.wholePlaneGradientNorm,
+    FastDynamo.wholePlaneGradientNorm_scaledLocalResolventInv,
+    FastDynamo.norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventOnShiftedContour_le,
+    FastDynamo.LocalSeedC2.norm_add_sqrt_epsilon_gradientNorm_matchingCell_le,
     FastDynamo.scaledLocalResolventOnShiftedContour,
     FastDynamo.LocalSeedC2.scaledResolventBoundData,
     FastDynamo.LocalSeedC2.scaledResolvent}
@@ -364,11 +363,9 @@ $C=\sqrt2/g+2/\sqrt g$ at $g=g_*/2$.
   with $C$ independent of $n$, $\delta_n$ and $z$.
 \end{corollary}
 
-The Lean statement is per transverse coordinate,
-$\sqrt\eps\norm{\partial_j\cR_n(z)f}_2\leq\sqrt{\delta_+}L\norm f_2$ for $j=0,1$; the
-gradient-energy form that Section~7 consumes costs one extra $\sqrt2$, and the transfer
-chapter
-builds its constant as $\sqrt2\sqrt{\delta_+}L$ accordingly.
+The Lean constant is $C=(1+\sqrt{\delta_+})L$, with $L$ the resolvent bound of the seed.  The
+interface of the transfer chapter takes the two halves separately, the gradient by coordinates,
+$\sqrt\eps\norm{\partial_j\cR_n(z)f}_2\leq\sqrt{\delta_+}L\norm f_2$ for $j=0,1$.
 
 \begin{proof}
   \leanok
@@ -377,6 +374,6 @@ builds its constant as $\sqrt2\sqrt{\delta_+}L$ accordingly.
   $\cR_n(z)=U_n(z+i\tau-\cL_{\delta_n})^{-1}U_n^{-1}$, and $z\in\Gamma_\tau$ is exactly
   $z+i\tau\in\Gamma$, so Proposition~\ref{prop:local-seed} applies.  $U_n$ is unitary on
   $\Lp^2$, so the first term is bounded by the seed's own constant $L$; and
-  $\norm{\partial_jU_ng}_2=\ell_n^{-1}\norm{\partial_jg}_2$, so the gradient term picks up
+  $\norm{\nabla_\perp U_ng}_2=\ell_n^{-1}\norm{\nabla g}_2$, so the gradient term picks up
   $\sqrt\eps/\ell_n=\sqrt{\delta_n}\leq\sqrt{\delta_+}$.
 \end{proof}

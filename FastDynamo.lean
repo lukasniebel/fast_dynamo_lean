@@ -28,6 +28,7 @@ public import FastDynamo.Analysis.WeakLeibniz
 public import FastDynamo.Analysis.WeakLeibnizAxial
 public import FastDynamo.Analysis.WeakLeibnizVelocity
 public import FastDynamo.Analysis.TransverseWeightedLeibniz
+public import FastDynamo.Analysis.TransverseChainRule
 public import FastDynamo.Analysis.TransverseVecCutoffMultiplier
 public import FastDynamo.Analysis.ProductTransportEnergy
 public import FastDynamo.Analysis.ProductVectorH1
@@ -299,7 +300,6 @@ public import FastDynamo.Finish.AxialRecovery
 public import FastDynamo.Global.HorizontalTransportSkewness
 public import FastDynamo.Global.TorusBackgroundWeightedEnergy
 public import FastDynamo.Global.TorusBackgroundVelocity
-public import FastDynamo.Global.TorusBackgroundMultiplierCell
 public import FastDynamo.Global.TorusBackgroundMultiplier
 public import FastDynamo.Global.TorusBackgroundParameters
 public import FastDynamo.Global.TorusBackgroundResolvent

@@ -530,7 +530,10 @@ then $e<\eta_*$ is used and the result is paired with the unit vector $f_n$.
 
 \begin{proposition}[Existence of an unstable eigenvalue of the horizontal operator on $\T^2$]
   \label{prop:global-spectral-transfer}
-  \lean{FastDynamo.TorusGlobalSpectralTransfer.exists_growing_horizontalInduction_eigenpair_cell,
+  \lean{FastDynamo.HorizontalMode.globalSpectralTransfer,
+    FastDynamo.LocalSeedC2.globalSpectralTransfer_matchingCell,
+    FastDynamo.TorusGlobalSpectralTransfer.globalSpectralTransfer_cell,
+    FastDynamo.TorusGlobalSpectralTransfer.exists_growing_horizontalInduction_eigenpair_cell,
     FastDynamo.TorusGlobalSpectralTransfer.exists_growing_reducedInduction_eigenpair_cell,
     FastDynamo.LocalSeedC2.matchingCellData,
     FastDynamo.LocalSeedC2.exists_growing_reducedInduction_eigenpair_matchingCell,
@@ -554,24 +557,20 @@ then $e<\eta_*$ is used and the result is paired with the unit vector $f_n$.
   \]
 \end{proposition}
 
-The paper's statement is existential (``has an eigenvalue inside $\Gamma_\tau$ with real
-part at least $g_*$''), and so is the Lean,
-\texttt{exists\_growthFloor\_horizontalInduction\_eigenpair\_of\_rieszProjection\_ne\_zero};
-the paper does not name the eigenvalue, and the display above only names it for later use.
-The paper's proof also notes the universal form, ``every eigenvalue in this region has real
-part at least $g_*$, as translation by $-i\tau$ preserves real parts''.  In Lean that is
-one application of \texttt{SpectralCircle.growthFloor\_le\_re\_of\_mem\_ball} -- the very
-lemma the existential proof applies -- and nothing downstream needs it, so it is not stated
-separately.
+\texttt{HorizontalMode.globalSpectralTransfer} states the three conclusions together, at the
+constructed velocity and for every $\eps>0$ and every $n$ with $\eps/\ell_n^2\in I$: a
+resolvent family of $A_{\eps,K_n}$ on $\Gamma_\tau$, the non-vanishing of its Riesz projection,
+and an eigenpair with $\lambda$ in the open disc bounded by $\Gamma_\tau$ and
+$\re\lambda\geq g_*$.  The number $K_0$ is the one fixed in \texttt{mainParameterChoice}.  No
+upper bound on $\eps$ is needed once an admissible $n$ is given.
+\texttt{globalSpectralTransfer\_cell} is the same statement for one selected cell, with the
+two smallness conditions on $K_0$ as hypotheses.  The paper's proof also notes that every
+eigenvalue in this region has real part at least $g_*$; in Lean this is
+\texttt{SpectralCircle.growthFloor\_le\_re\_of\_mem\_ball}.
 
-In Lean the proposition is used in its \emph{eigenpair} form and immediately composed with
-the axial recovery, so the two published endpoints are
-\texttt{TorusGlobalSpectralTransfer.exists\_growing\_reducedInduction\_eigenpair\_cell}
-(one selected cell, three components) and, at the chosen chain,
-\texttt{HorizontalMode.exists\_growing\_reducedInduction\_eigenpair\_matchingCell}, whose
-packaging over all $0<\eps\leq\eps_0$ is \texttt{mainReducedClauses\_holds}.  The last of
-these is the exact content of this node at the constructed velocity; it is the theorem the
-whole development exists to prove.
+The composite with the axial recovery is
+\texttt{HorizontalMode.exists\_growing\_reducedInduction\_eigenpair\_matchingCell} (three
+components); its packaging over all $0<\eps\leq\eps_0$ is \texttt{mainReducedClauses\_holds}.
 
 \begin{proof}
   \leanok
@@ -610,6 +609,6 @@ an index.
 \begin{proof}
   \leanok
   \uses{prop:global-spectral-transfer}
-  Every step of the chain is stated at an arbitrary admissible index, so nothing has to be
-  redone; only the choice of the index is dropped.
+  Proposition~\ref{prop:global-spectral-transfer} and the axial recovery are stated at an
+  arbitrary admissible index.
 \end{proof}

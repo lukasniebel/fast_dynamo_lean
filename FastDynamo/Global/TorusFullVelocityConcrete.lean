@@ -582,6 +582,33 @@ def axialGlobalW1Inf : TransverseRealW1Inf := by
   intro j frequency i
   exact axialGlobal_hasFourierWeakDerivative P htau j frequency i
 
+/-- The coordinates of the global axial value are represented a.e. by those of the pointwise
+sum. -/
+theorem axialGlobalW1Inf_valueCoord_coe_ae (i : Fin 3) :
+    (transverseW1InfComplexValueCoordLInf i (axialGlobalW1Inf P htau) : TransverseTorus → ℂ)
+      =ᵐ[transverseMeasure] fun q ↦ ((P.axialOffsetGlobalTorus tau q i : ℝ) : ℂ) := by
+  filter_upwards [(EuclideanSpace.proj (𝕜 := ℂ) i).coeFn_compLpL
+      (transverseW1InfComplexValueLInf (axialGlobalW1Inf P htau)),
+    transverseW1InfComplexValueLInf_coe_ae (axialGlobalW1Inf P htau),
+    axialGlobalValueLInf_coe_ae P htau] with q hcoord hcomplex hvalue
+  refine hcoord.trans ?_
+  rw [hcomplex, ← hvalue]
+  exact complexifyR3_apply _ i
+
+/-- The coordinates of the global axial derivatives are represented a.e. by those of the
+pointwise sum of derivatives. -/
+theorem axialGlobalW1Inf_derivCoord_coe_ae (j : Fin 2) (i : Fin 3) :
+    (transverseW1InfComplexDerivCoordLInf j i (axialGlobalW1Inf P htau) : TransverseTorus → ℂ)
+      =ᵐ[transverseMeasure]
+        fun q ↦ ((P.axialOffsetGlobalTorusDerivative tau j q i : ℝ) : ℂ) := by
+  filter_upwards [(EuclideanSpace.proj (𝕜 := ℂ) i).coeFn_compLpL
+      (transverseW1InfComplexDerivLInf j (axialGlobalW1Inf P htau)),
+    transverseW1InfComplexDerivLInf_coe_ae j (axialGlobalW1Inf P htau),
+    axialGlobalDerivativeLInf_coe_ae P htau j] with q hcoord hcomplex hderiv
+  refine hcoord.trans ?_
+  rw [hcomplex, ← hderiv]
+  exact complexifyR3_apply _ i
+
 end Axial
 
 /-! ## The single full global velocity -/

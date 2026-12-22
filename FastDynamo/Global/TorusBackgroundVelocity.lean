@@ -596,6 +596,36 @@ theorem transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_coe_ae
   rw [hq, selectedBackgroundTorusSource]
   simp [complexifyR3_apply]
 
+/-- The local axial velocity `Σ_{m≠n}(u_m^loc)_3` of `eq:background-testing`. -/
+def backgroundLocalAxial (n : ℕ) : TransverseScalarLInf :=
+  transverseW1InfComplexValueCoordLInf 2
+    (parameterizedHelicalGlobalW1Inf h P angularSpeed axialSpeed -
+      selectedLocalCell h P angularSpeed axialSpeed n)
+
+/-- `(u^bg_n)_3 = (u^ax)_3 + Σ_{m≠n}(u_m^loc)_3`. -/
+theorem transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_eq (n : ℕ) :
+    transverseW1InfComplexValueCoordLInf 2
+        (selectedBackgroundVelocity h P angularSpeed axialSpeed tau htau n) =
+      backgroundLocalAxial h P angularSpeed axialSpeed n +
+        transverseW1InfComplexValueCoordLInf 2 (axialGlobalW1Inf P htau) := by
+  rw [backgroundLocalAxial, ← map_add, selectedBackgroundVelocity, parameterizedFullGlobalW1Inf,
+    add_sub_right_comm]
+
+/-- The local axial velocity is represented a.e. by the axial component of the nonselected
+helical cells. -/
+theorem backgroundLocalAxial_coe_ae (n : ℕ) :
+    (backgroundLocalAxial h P angularSpeed axialSpeed n : TransverseTorus → ℂ)
+      =ᵐ[transverseMeasure]
+        fun q ↦ selectedBackgroundHelicalSource h P angularSpeed axialSpeed n q 2 := by
+  have hsum := transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_coe_ae
+    h P angularSpeed axialSpeed 0 le_rfl n
+  rw [transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_eq] at hsum
+  filter_upwards [hsum, Lp.coeFn_add (backgroundLocalAxial h P angularSpeed axialSpeed n)
+      (transverseW1InfComplexValueCoordLInf 2 (axialGlobalW1Inf P le_rfl)),
+    axialGlobalW1Inf_valueCoord_coe_ae P le_rfl 2] with q hq hadd haxial
+  rw [hadd, Pi.add_apply, haxial] at hq
+  exact add_right_cancel hq
+
 end Velocity
 
 end ScaleFamily.TorusCellPlacement

@@ -29,7 +29,7 @@ point of `cG_tau`, for every selected cell `n` and every admissible diffusivity.
 * `BackgroundParameters` — the interface record holding the contour, the bound `M` on
   `|Im zeta|`, the diffusivity window `[delta_-, delta_+]`, the axial shift `tau` and the two
   smallness hypotheses.
-* `BackgroundParameters.coercivity` — the ten-field `BackgroundCoercivity` witness at every
+* `BackgroundParameters.coercivity` — the `BackgroundCoercivity` witness at every
   `z` of `cG_tau`.
 
 ## Dictionary to the paper
@@ -143,24 +143,6 @@ theorem pairEuclideanDist_representative_le_of_mem_torusLocalCoreDisk (m : ℕ)
   rw [P.transverseIocRepresentative_eq_of_dist_le_three_quarters m hpair]
   exact hpair
 
-/-- **`beta_n = F(r_m)` on the core of cell `m`** (from `s_n = r_m` on `supp u_m^loc`): on the
-plateau the axial cut-off is one, so the placed series takes the constant value
-`Psi_{r_m}(1) = F(r_m) + 1`. -/
-theorem backgroundShiftedGlobalTorus_sub_one_eq_of_mem_torusLocalCoreDisk (n m : ℕ)
-    {q : TransverseTorus} (hq : q ∈ P.torusLocalCoreDisk m) :
-    P.backgroundShiftedGlobalTorus n q - 1 =
-      ((backgroundMultiplierF (P.scaleFamily.cellRatio n m) : ℝ) : ℂ) := by
-  have hcore := P.pairEuclideanDist_representative_le_of_mem_torusLocalCoreDisk m hq
-  have hbuffer := P.torusLocalCoreDisk_subset_torusBufferDisk m hq
-  have hkey : P.backgroundCellTorus (P.scaleFamily.cellRatio n m) m q =
-      ((backgroundCellProfile (P.scaleFamily.cellRatio n m) 1 : ℝ) : ℂ) := by
-    conv_lhs => rw [← transverseTorusPoint_transverseIocRepresentative q]
-    exact P.backgroundCellTorus_eq_of_core _ m hcore
-  rw [P.backgroundShiftedGlobalTorus_eq_cell_of_mem_buffer n hbuffer,
-    backgroundShiftedCellTorus, hkey, backgroundCellProfile, mul_one]
-  push_cast
-  ring
-
 /-- **`(u^ax)_3 = a_m` on the core of cell `m`**: the axial plateau of cell `m` is one there and
 every other cell's axial field vanishes. -/
 theorem axialOffsetGlobalTorus_apply_two_of_mem_torusLocalCoreDisk (tau : ℝ) (m : ℕ)
@@ -169,6 +151,17 @@ theorem axialOffsetGlobalTorus_apply_two_of_mem_torusLocalCoreDisk (tau : ℝ) (
   have hcore := P.pairEuclideanDist_representative_le_of_mem_torusLocalCoreDisk m hq
   rw [P.axialOffsetGlobalTorus_eq_axialAmplitude_of_representative_core tau m hcore]
   simp
+
+/-- **`s_n = r_m` on the core of cell `m`** (`s_n = r_m` on `supp u_m^loc` in the proof of
+`prop:background-resolvent`): the cut-off of cell `m` is one there and every other one
+vanishes. -/
+theorem backgroundRatioSum_eq_of_mem_torusLocalCoreDisk (n m : ℕ)
+    {q : TransverseTorus} (hq : q ∈ P.torusLocalCoreDisk m) :
+    P.backgroundRatioSum n q = P.scaleFamily.cellRatio n m := by
+  have h := P.two_pi_fourierIndex_mul_axialOffsetGlobalTorus 1 n q
+  rw [P.axialOffsetGlobalTorus_apply_two_of_mem_torusLocalCoreDisk 1 m hq,
+    P.scaleFamily.axialAmplitude_eq_tau_mul_cellRatio 1 n m, one_mul, one_mul] at h
+  exact h.symm
 
 end Core
 
@@ -301,137 +294,115 @@ def operator (B : BackgroundParameters hw P angularSpeed axialSpeed) (epsilon : 
   selectedBackgroundOperator hw P angularSpeed axialSpeed B.tau
     B.tau_nonneg epsilon (B.fourierIndex n) n
 
-/-! ## The ten fields of `BackgroundCoercivity` -/
+/-! ## The fields of `BackgroundCoercivity` -/
 
-/-- **The `phase` hypothesis of `BackgroundCoercivity`**, i.e.
-`eq:background-phase-positive` merged with the local axial multiplier of
-`eq:background-local-coefficients` (the two zeroth-order pieces of `I₂` and `I₄` in
-`eq:background-testing`).
+/-- **`2πK_n (u^bg_n)_3 = τ s_n + 2πK_n Σ_{m≠n}(u_m^loc)_3`**, the splitting of the axial velocity
+behind `I₂` and `I₄` of `eq:background-testing`. -/
+theorem axial_split (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ) :
+    ∀ᵐ q ∂transverseMeasure,
+      2 * Real.pi * ((B.fourierIndex n : ℤ) : ℝ) *
+          ((transverseW1InfComplexValueCoordLInf 2 (B.velocity n)) q).re =
+        B.tau * P.backgroundRatioSum n q +
+          2 * Real.pi * ((B.fourierIndex n : ℤ) : ℝ) *
+            (backgroundLocalAxial hw P angularSpeed axialSpeed n q).re := by
+  simp only [velocity, fourierIndex, Int.cast_natCast]
+  filter_upwards [transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_coe_ae
+      hw P angularSpeed axialSpeed B.tau B.tau_nonneg n,
+    backgroundLocalAxial_coe_ae hw P angularSpeed axialSpeed n] with q haxial hlocal
+  rw [haxial, hlocal, Complex.add_re, Complex.ofReal_re]
+  linear_combination P.two_pi_fourierIndex_mul_axialOffsetGlobalTorus B.tau n q
 
-On the core of a nonselected cell `m` the axial cut-off is one, so `s_n = r_m` is separated
-from `1` by the ratio gap and Young's inequality gives the localised gain `tau c_q^2/2`; the
-local axial velocity costs at most `C_v N` there, by `|r F(r)| ≤ 1` and
-`2 pi K_n ell_m = N r_m`.
-Off the cores the local axial velocity vanishes and only the uniform loss `M^2/(2 tau)`
-remains. -/
+/-- **`eq:background-phase-positive`**: with `ζ = z + iτ ∈ cG`,
+`β_n(Im ζ + τ(s_n - 1)) ≥ (τ c_q²/2) 1_{cC_n} - M²/(2τ)`.
+
+On the support of a nonselected cell `m` one has `s_n = r_m`, and
+`|(s_n - 1)/(s_n + 1)| ≥ c_q` by the gap of the ratios. -/
 theorem phase_bound (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ)
     {z : ℂ} (hz : z ∈ B.shiftedRegion) :
     ∀ᵐ q ∂transverseMeasure,
-      (P.nonselectedCores n).indicator
-            (fun _ ↦ B.tau * backgroundRatioGap r.q ^ 2 / 2 -
-              backgroundAxialPhaseConstant hw angularSpeed axialSpeed p.wavenumber) q -
+      (P.nonselectedCores n).indicator (fun _ ↦ B.tau * backgroundRatioGap r.q ^ 2 / 2) q -
           B.imBound ^ 2 / (2 * B.tau) ≤
         ((P.backgroundMultiplier n).value q).re *
-          (z.im + 2 * Real.pi * ((B.fourierIndex n : ℤ) : ℝ) *
-            ((transverseW1InfComplexValueCoordLInf 2 (B.velocity n)) q).re) := by
+          (z.im + B.tau + B.tau * (P.backgroundRatioSum n q - 1)) := by
   have htau := B.tau_pos
   have habs := B.abs_im_add_tau_le hz
+  filter_upwards [P.backgroundMultiplier_value_coe_ae n] with q hbeta
+  rw [hbeta, Complex.ofReal_re]
+  by_cases hq : q ∈ P.nonselectedCores n
+  · obtain ⟨m, hmn, hqm⟩ := (P.mem_nonselectedCores_iff n q).mp hq
+    rw [Set.indicator_of_mem hq, P.backgroundRatioSum_eq_of_mem_torusLocalCoreDisk n m hqm]
+    have hsep : r.q ≤ P.scaleFamily.cellRatio n m ∨ P.scaleFamily.cellRatio n m ≤ r.q⁻¹ := by
+      rw [show P.scaleFamily.cellRatio n m = P.scaleFamily.frequencyRatio n m from
+        P.scaleFamily.ell_ratio_eq_frequencyRatio n m]
+      exact P.scaleFamily.nonselected_frequencyRatio_dichotomy hmn
+    exact backgroundMultiplierF_phase_lower_bound_ratioGap r.one_lt_q
+      (P.scaleFamily.cellRatio_nonneg n m) htau habs hsep
+  · rw [Set.indicator_of_notMem hq]
+    have hlower := backgroundMultiplierF_phase_lower_bound
+      (P.backgroundRatioSum_mem_Icc n q).1 htau habs
+    have hsq : (0 : ℝ) ≤ B.tau / 2 *
+        ((P.backgroundRatioSum n q - 1) / (1 + P.backgroundRatioSum n q)) ^ 2 := by positivity
+    linarith
+
+/-- **The local axial multiplier of `eq:background-local-coefficients`**:
+`|2πK_n β_n Σ_{m≠n}(u_m^loc)_3| ≤ C 1_{cC_n}`, from `|r F(r)| ≤ 1`, `|u_m^loc| ≤ C_v ell_m` and
+`2πK_n ell_m = N r_m`. -/
+theorem localAxial_bound (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ) :
+    ∀ᵐ q ∂transverseMeasure,
+      |2 * Real.pi * ((B.fourierIndex n : ℤ) : ℝ) *
+          (((P.backgroundMultiplier n).value q).re *
+            (backgroundLocalAxial hw P angularSpeed axialSpeed n q).re)| ≤
+        (P.nonselectedCores n).indicator
+          (fun _ ↦ backgroundAxialPhaseConstant hw angularSpeed axialSpeed p.wavenumber) q := by
   have hCv := parameterizedHelicalValueBound_nonneg hw angularSpeed axialSpeed
   have hN := p.wavenumber_pos.le
   have hKn : (0 : ℝ) ≤ 2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) := by positivity
-  simp only [velocity, fourierIndex, Int.cast_natCast, backgroundMultiplier_value]
-  filter_upwards [P.backgroundMultiplierValueLInf_coe_ae n,
-    transverseW1InfComplexValueCoord_two_selectedBackgroundVelocity_coe_ae
-      hw P angularSpeed axialSpeed B.tau B.tau_nonneg n] with q hbeta haxial
-  rw [hbeta, haxial, Complex.add_re, Complex.ofReal_re]
+  simp only [fourierIndex, Int.cast_natCast]
+  filter_upwards [P.backgroundMultiplier_value_coe_ae n,
+    backgroundLocalAxial_coe_ae hw P angularSpeed axialSpeed n] with q hbeta hlocal
+  rw [hbeta, hlocal, Complex.ofReal_re]
   by_cases hq : q ∈ P.nonselectedCores n
   · obtain ⟨m, hmn, hqm⟩ := (P.mem_nonselectedCores_iff n q).mp hq
-    rw [Set.indicator_of_mem hq,
-      P.backgroundShiftedGlobalTorus_sub_one_eq_of_mem_torusLocalCoreDisk n m hqm,
-      P.axialOffsetGlobalTorus_apply_two_of_mem_torusLocalCoreDisk B.tau m hqm,
-      Complex.ofReal_re]
+    rw [Set.indicator_of_mem hq, P.backgroundRatioSum_eq_of_mem_torusLocalCoreDisk n m hqm,
+      abs_mul (2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ)), abs_of_nonneg hKn, abs_mul,
+      backgroundAxialPhaseConstant]
     have hr0 : 0 ≤ P.scaleFamily.cellRatio n m := P.scaleFamily.cellRatio_nonneg n m
-    have hsep : r.q ≤ P.scaleFamily.cellRatio n m ∨ P.scaleFamily.cellRatio n m ≤ r.q⁻¹ := by
-      have hd := P.scaleFamily.nonselected_frequencyRatio_dichotomy hmn
-      have hcr : P.scaleFamily.cellRatio n m = P.scaleFamily.frequencyRatio n m :=
-        P.scaleFamily.ell_ratio_eq_frequencyRatio n m
-      rw [hcr]
-      exact hd
-    have hlower := backgroundMultiplierF_phase_lower_bound_ratioGap r.one_lt_q hr0 htau habs hsep
-    have hratio := P.scaleFamily.axialAmplitude_eq_tau_mul_cellRatio B.tau n m
-    have hid :
-        backgroundMultiplierF (P.scaleFamily.cellRatio n m) *
-            (z.im + 2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
-              ((selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re +
-                P.scaleFamily.axialAmplitude B.tau m)) =
-          backgroundMultiplierF (P.scaleFamily.cellRatio n m) *
-              (z.im + B.tau + B.tau * (P.scaleFamily.cellRatio n m - 1)) +
-            backgroundMultiplierF (P.scaleFamily.cellRatio n m) *
-              (2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
-                (selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re) := by
-      linear_combination backgroundMultiplierF (P.scaleFamily.cellRatio n m) * hratio
-    rw [hid]
-    have hlocal :
-        -(backgroundAxialPhaseConstant hw angularSpeed axialSpeed p.wavenumber) ≤
-          backgroundMultiplierF (P.scaleFamily.cellRatio n m) *
-            (2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
-              (selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re) := by
-      have hre : |(selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re| ≤
-          parameterizedHelicalValueBound hw angularSpeed axialSpeed * P.scaleFamily.ell m :=
-        le_trans (Complex.abs_re_le_norm _)
-          (le_trans (PiLp.norm_apply_le _ 2)
-            (norm_selectedBackgroundHelicalSource_le_of_mem_core
-              hw P angularSpeed axialSpeed n hmn hqm))
-      have hkl : 2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) * P.scaleFamily.ell m =
-          p.wavenumber * P.scaleFamily.cellRatio n m := by
-        have hmatch := P.scaleFamily.axial_wavenumber_match n
-        have hl : P.scaleFamily.ell n ≠ 0 := (P.scaleFamily.ell_pos n).ne'
-        rw [ScaleFamily.cellRatio]
-        field_simp
-        linear_combination P.scaleFamily.ell m * hmatch
-      have hFabs : P.scaleFamily.cellRatio n m *
-          |backgroundMultiplierF (P.scaleFamily.cellRatio n m)| ≤ 1 := by
-        have hmul := abs_mul_backgroundMultiplierF_le_one hr0
-        rwa [abs_mul, abs_of_nonneg hr0] at hmul
-      have habsF : |backgroundMultiplierF (P.scaleFamily.cellRatio n m)| ≤ 1 :=
-        abs_backgroundMultiplierF_le_one hr0
-      have hmain : |backgroundMultiplierF (P.scaleFamily.cellRatio n m) *
-          (2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
-            (selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re)| ≤
-          backgroundAxialPhaseConstant hw angularSpeed axialSpeed p.wavenumber := by
-        rw [abs_mul, abs_mul, abs_of_nonneg hKn,
-          backgroundAxialPhaseConstant]
-        have hstep : |backgroundMultiplierF (P.scaleFamily.cellRatio n m)| *
-            (2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
-              |(selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re|) ≤
-            |backgroundMultiplierF (P.scaleFamily.cellRatio n m)| *
-              (2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
-                (parameterizedHelicalValueBound hw angularSpeed axialSpeed *
-                  P.scaleFamily.ell m)) := by
-          apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-          exact mul_le_mul_of_nonneg_left hre hKn
-        have hfinal : |backgroundMultiplierF (P.scaleFamily.cellRatio n m)| *
-            (2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
+    have hre : |(selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re| ≤
+        parameterizedHelicalValueBound hw angularSpeed axialSpeed * P.scaleFamily.ell m :=
+      le_trans (Complex.abs_re_le_norm _)
+        (le_trans (PiLp.norm_apply_le _ 2)
+          (norm_selectedBackgroundHelicalSource_le_of_mem_core
+            hw P angularSpeed axialSpeed n hmn hqm))
+    have hkl : 2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) * P.scaleFamily.ell m =
+        p.wavenumber * P.scaleFamily.cellRatio n m := by
+      have hmatch := P.scaleFamily.axial_wavenumber_match n
+      have hl : P.scaleFamily.ell n ≠ 0 := (P.scaleFamily.ell_pos n).ne'
+      rw [ScaleFamily.cellRatio]
+      field_simp
+      linear_combination P.scaleFamily.ell m * hmatch
+    have hFabs : P.scaleFamily.cellRatio n m *
+        |backgroundMultiplierF (P.scaleFamily.cellRatio n m)| ≤ 1 := by
+      have hmul := abs_mul_backgroundMultiplierF_le_one hr0
+      rwa [abs_mul, abs_of_nonneg hr0] at hmul
+    calc 2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
+          (|backgroundMultiplierF (P.scaleFamily.cellRatio n m)| *
+            |(selectedBackgroundHelicalSource hw P angularSpeed axialSpeed n q 2).re|)
+        ≤ 2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
+            (|backgroundMultiplierF (P.scaleFamily.cellRatio n m)| *
               (parameterizedHelicalValueBound hw angularSpeed axialSpeed *
-                P.scaleFamily.ell m)) =
-            parameterizedHelicalValueBound hw angularSpeed axialSpeed *
-              (p.wavenumber * (P.scaleFamily.cellRatio n m *
-                |backgroundMultiplierF (P.scaleFamily.cellRatio n m)|)) := by
+                P.scaleFamily.ell m)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hre (abs_nonneg _)) hKn
+      _ = parameterizedHelicalValueBound hw angularSpeed axialSpeed * p.wavenumber *
+            (P.scaleFamily.cellRatio n m *
+              |backgroundMultiplierF (P.scaleFamily.cellRatio n m)|) := by
           linear_combination (parameterizedHelicalValueBound hw angularSpeed axialSpeed *
             |backgroundMultiplierF (P.scaleFamily.cellRatio n m)|) * hkl
-        rw [hfinal] at hstep
-        refine le_trans hstep ?_
-        have hle : p.wavenumber * (P.scaleFamily.cellRatio n m *
-            |backgroundMultiplierF (P.scaleFamily.cellRatio n m)|) ≤ p.wavenumber * 1 :=
-          mul_le_mul_of_nonneg_left hFabs hN
-        nlinarith [hle, hCv]
-      linarith [(abs_le.mp hmain).1]
-    linarith [hlower, hlocal]
+      _ ≤ parameterizedHelicalValueBound hw angularSpeed axialSpeed * p.wavenumber * 1 :=
+          mul_le_mul_of_nonneg_left hFabs (mul_nonneg hCv hN)
+      _ = _ := mul_one _
   · rw [Set.indicator_of_notMem hq,
       selectedBackgroundHelicalSource_eq_zero_of_notMem hw P angularSpeed axialSpeed n hq]
-    obtain ⟨s, hs0, hsF, hsA⟩ := P.exists_backgroundShiftedGlobalTorus_sub_one_eq B.tau n q
-    rw [hsF, Complex.ofReal_re]
-    have hlower := backgroundMultiplierF_phase_lower_bound hs0 htau habs
-    have hzero : ((0 : C3) 2).re = 0 := by simp
-    rw [hzero]
-    have hid : backgroundMultiplierF s *
-          (z.im + 2 * Real.pi * (P.scaleFamily.fourierIndex n : ℝ) *
-            (0 + P.axialOffsetGlobalTorus B.tau q 2)) =
-        backgroundMultiplierF s * (z.im + B.tau + B.tau * (s - 1)) := by
-      linear_combination backgroundMultiplierF s * hsA
-    rw [hid]
-    have hsq : (0 : ℝ) ≤ B.tau / 2 * ((s - 1) / (1 + s)) ^ 2 := by positivity
-    linarith [hlower, hsq]
+    simp
 
 /-- **The `transport` hypothesis of `BackgroundCoercivity`**, i.e. the amplitude half of
 `eq:background-local-coefficients`, componentwise with `w = (u^bg_n)_⊥`:
@@ -459,7 +430,7 @@ theorem transport_bound (B : BackgroundParameters hw P angularSpeed axialSpeed) 
         Real.sqrt ε := by
     rw [backgroundTransportConstant, div_mul_eq_mul_div, le_div_iff₀ hd]
     nlinarith [mul_le_mul_of_nonneg_left hsqrt hCv]
-  simp only [velocity, backgroundMultiplier_value]
+  simp only [velocity]
   have hcore : ∀ᵐ q ∂transverseMeasure, ∀ m : ℕ, m ≠ n → q ∈ P.torusLocalCoreDisk m →
       ‖(transverseW1InfComplexValueCoordLInf j.castSucc
           (selectedBackgroundVelocity hw P angularSpeed axialSpeed B.tau B.tau_nonneg n)) q‖ ≤
@@ -473,14 +444,14 @@ theorem transport_bound (B : BackgroundParameters hw P angularSpeed axialSpeed) 
           hw P angularSpeed axialSpeed B.tau B.tau_nonneg n hmn j
       filter_upwards [hb] with q hbound _ hmem
       exact hbound hmem
-  filter_upwards [hcore, P.backgroundMultiplierValueLInf_coe_ae n,
+  filter_upwards [hcore, P.backgroundMultiplier_value_coe_ae n,
     transverseW1InfComplexValueCoord_selectedBackgroundVelocity_eq_zero_of_notMem
       hw P angularSpeed axialSpeed B.tau B.tau_nonneg n j] with q hbound hbeta hvanish
   by_cases hq : q ∈ P.nonselectedCores n
   · rw [Set.indicator_of_mem hq, hbeta]
     obtain ⟨m, hmn, hqm⟩ := (P.mem_nonselectedCores_iff n q).mp hq
     have hr0 : 0 ≤ P.scaleFamily.cellRatio n m := P.scaleFamily.cellRatio_nonneg n m
-    rw [P.backgroundShiftedGlobalTorus_sub_one_eq_of_mem_torusLocalCoreDisk n m hqm,
+    rw [P.backgroundRatioSum_eq_of_mem_torusLocalCoreDisk n m hqm,
       Complex.norm_real, Real.norm_eq_abs]
     have hFabs : P.scaleFamily.cellRatio n m *
         |backgroundMultiplierF (P.scaleFamily.cellRatio n m)| ≤ 1 := by
@@ -516,7 +487,7 @@ theorem transport_bound (B : BackgroundParameters hw P angularSpeed axialSpeed) 
 `eq:axial-separation-choice` and `eq:background-diffusion-small`.
 
 For every selected cell `n`, every diffusivity `eps` with `delta_n = eps/ell_n^2` in the window
-`[delta_-, delta_+]`, and every `z` of the translated region `cG_tau`, the ten fields of
+`[delta_-, delta_+]`, and every `z` of the translated region `cG_tau`, the fields of
 `BackgroundCoercivity` hold for the background multiplier `beta_n`, the background velocity
 `u^bg_n` and the nonselected cores `cC_n`.  The retained growth rate is `g_*/2`:
 `g_* - M^2/(2 tau) - C_1 delta_+ d(K_0)^2 ≥ g_* - g_*/4 - g_*/4`.
@@ -533,12 +504,16 @@ def coercivity (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ)
   divergenceFree :=
     selectedBackgroundVelocity_isTransverseDivergenceFree hw P angularSpeed axialSpeed
       B.tau B.tau_nonneg n
-  phaseFloor := B.tau * backgroundRatioGap r.q ^ 2 / 2 -
-    backgroundAxialPhaseConstant hw angularSpeed axialSpeed p.wavenumber
+  shift := B.tau
+  ratioSum := P.backgroundRatioSum n
+  localAxial := backgroundLocalAxial hw P angularSpeed axialSpeed n
+  axial_split := B.axial_split n
+  phaseFloor := B.tau * backgroundRatioGap r.q ^ 2 / 2
   phaseDefect := B.imBound ^ 2 / (2 * B.tau)
   transportConstant :=
     backgroundTransportConstant hw angularSpeed axialSpeed B.diffusivityLower
   stretchingConstant := parameterizedHelicalFirstDerivativeBound hw angularSpeed axialSpeed
+  localAxialConstant := backgroundAxialPhaseConstant hw angularSpeed axialSpeed p.wavenumber
   transportConstant_nonneg :=
     backgroundTransportConstant_nonneg hw angularSpeed axialSpeed B.diffusivityLower
   stretchingConstant_nonneg :=
@@ -548,6 +523,7 @@ def coercivity (B : BackgroundParameters hw P angularSpeed axialSpeed) (n : ℕ)
   stretching := fun j ↦
     norm_transverseW1InfHorizontalDeriv_selectedBackgroundVelocity_le
       hw P angularSpeed axialSpeed B.tau B.tau_nonneg n j
+  localAxial_le := B.localAxial_bound n
   core_nonneg := by
     have hsep := B.separation_ge
     rw [backgroundCoercivityConstant] at hsep

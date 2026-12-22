@@ -15,18 +15,15 @@ The statement and the proof of `prop:global-spectral-transfer` in the paper.  Co
 with `lem:torus-sector-basic` (the resolvent is compact, so the spectrum inside `Γ_τ` consists of
 isolated eigenvalues of finite algebraic multiplicity) gives an eigenvalue of `A_{ε,K_n}` inside
 `Γ_τ`.  Translation by `-iτ` preserves real parts, so every eigenvalue in this region has real
-part at least `g_*`.  The proposition only asserts that such an eigenvalue exists (the paper
-names it `λ_ε = α_ε + iω_ε` in the proof of `thm:main`), and the Lean keeps the existential
-form.
+part at least `g_*`.  `globalSpectralTransfer_cell` states the three conclusions together.
 
 The finish bridge `lem:axial-recovery` turns the two-component eigenpair into a three-component
 eigenpair of `reducedInductionOperator` with `fixedSectorDivergence K b = 0`, i.e. into the
 divergence-free field the main theorem consumes.
 
 Everything is stated for one selected cell, i.e. for one value of the bundled data
-`TorusSelectedContourIdentity.SelectedCellData`; the paper's "for every `n ≥ 0` and every
-`ε = δ_nℓ_n²` with `δ_n ∈ I`" is the universal quantification over that datum, whose fields carry
-the cell index and the diffusivity.
+`TorusSelectedContourIdentity.SelectedCellData`.  The paper's quantification over every `ε` and
+every `n` with `ε/ℓ_n² ∈ I` is in `Global/GlobalSpectralTransferConcrete.lean`.
 -/
 
 @[expose] public section
@@ -52,19 +49,42 @@ variable {v : WholePlaneVelocityCoefficients} {s : WholePlaneExactScalingParamet
   {u ubg : TransverseRealW1Inf} {p : WholePlane} {R deltaUpper bound Lstar : ℝ}
   {Gamma : SpectralCircle}
 
-/-- **`prop:global-spectral-transfer`, two-component form**: the horizontal torus operator of
-the selected cell has an eigenvalue
-of real part at least the growth floor `g_*` of the seed contour, with an `H²(T²; ℂ²)`
-eigenfunction.
+/-- **`prop:global-spectral-transfer`** at a selected cell: `Γ_τ ⊂ ρ(A_{ε,K_n})`,
+`Q_{ε,n} ≠ 0`, and `A_{ε,K_n}` has an eigenvalue inside `Γ_τ`, with real part at least `g_*`.
 
-The hypotheses are exactly the bundled cell datum `C`, the two numerical thresholds `hmaj`
+The hypotheses are the bundled cell datum `C`, the two numerical thresholds `hmaj`
 (error majorant `< 1`, cf. `eq:error-small`) and `hquarter` (the `< 1/4` of
 `eq:global-projection-error`), and the seed witness `f_*` of `prop:local-seed` with its three
-properties: unit norm, support in `D̄(0, L_*)` transported by `eq:scaled-witness-support`
-(itself a consequence of `L_* ≤ R_v`, in the proof
-of `lem:global-riesz-nonzero`), and `eq:local-spectral-witness`.  The paper chooses `K_0` so that
-both thresholds hold; here they are explicit hypotheses, and the support fit is the non-strict
-`L_* ℓ_n ≤ R_n/5` (the paper derives the strict `L_* ℓ_n < R_n/5`). -/
+properties: unit norm, support in `D̄(0, L_*)` transported by `eq:scaled-witness-support`, and
+`eq:local-spectral-witness`.  The choice of `K_0` that discharges them is made in
+`Global/GlobalSpectralTransferConcrete.lean`. -/
+theorem globalSpectralTransfer_cell
+    (C : SelectedCellData v s u ubg p R deltaUpper bound Gamma) (heps : 0 < s.epsilon)
+    (hmaj : cellErrorMajorant C < 1) (fstar : WholePlaneC2L2) (hnorm : ‖fstar‖ = 1)
+    (hsupp : ∀ᵐ y ∂volume, Lstar < ‖y‖ → (fstar : WholePlane → C2) y = 0)
+    (hfit : Lstar * s.ell ≤ R / 5)
+    (hproj : 1 / 2 < (inner ℂ (C.localBound.resolvent.rieszProjection fstar) fstar : ℂ).re)
+    (hquarter : Gamma.radius * (cellParametrixBound C *
+      (cellErrorMajorant C / (1 - cellErrorMajorant C))) < 1 / 4) :
+    ∃ h : HasResolventOn (horizontalInductionOperator u s.epsilon s.K)
+        (backgroundShiftedContour Gamma s.tau).boundary,
+      h.rieszProjection ≠ 0 ∧
+        ∃ (lam : ℂ) (hfun : TransverseC2H2),
+          lam ∈ ball (backgroundShiftedContour Gamma s.tau).center
+              (backgroundShiftedContour Gamma s.tau).radius ∧
+            Gamma.growthFloor ≤ lam.re ∧
+              (horizontalInductionOperator u s.epsilon s.K).IsEigenpair lam hfun := by
+  have hne := rieszProjection_ne_zero_cell C heps hmaj fstar hnorm hsupp hfit hproj hquarter
+  obtain ⟨lam, hfun, hball, heigen⟩ :=
+    exists_horizontalInduction_eigenpair_mem_ball_of_rieszProjection_ne_zero
+      u s.epsilon s.K (backgroundShiftedContour Gamma s.tau) (cellContourResolvent C heps hmaj)
+      hne
+  have hfloor := SpectralCircle.growthFloor_le_re_of_mem_ball hball
+  rw [backgroundShiftedContour_growthFloor] at hfloor
+  exact ⟨cellContourResolvent C heps hmaj, hne, lam, hfun, hball, hfloor, heigen⟩
+
+/-- The eigenpair of `prop:global-spectral-transfer` alone: an eigenvalue of real part at least
+the growth floor `g_*` of the seed contour, with an `H²(T²; ℂ²)` eigenfunction. -/
 theorem exists_growing_horizontalInduction_eigenpair_cell
     (C : SelectedCellData v s u ubg p R deltaUpper bound Gamma) (heps : 0 < s.epsilon)
     (hmaj : cellErrorMajorant C < 1) (fstar : WholePlaneC2L2) (hnorm : ‖fstar‖ = 1)
@@ -76,12 +96,9 @@ theorem exists_growing_horizontalInduction_eigenpair_cell
     ∃ (lam : ℂ) (hfun : TransverseC2H2),
       Gamma.growthFloor ≤ lam.re ∧
         (horizontalInductionOperator u s.epsilon s.K).IsEigenpair lam hfun := by
-  obtain ⟨lam, hfun, hfloor, heigen⟩ :=
-    exists_growthFloor_horizontalInduction_eigenpair_of_rieszProjection_ne_zero
-      u s.epsilon s.K (backgroundShiftedContour Gamma s.tau) (cellContourResolvent C heps hmaj)
-      (rieszProjection_ne_zero_cell C heps hmaj fstar hnorm hsupp hfit hproj hquarter)
-  refine ⟨lam, hfun, ?_, heigen⟩
-  rwa [backgroundShiftedContour_growthFloor] at hfloor
+  obtain ⟨-, -, lam, hfun, -, hfloor, heigen⟩ :=
+    globalSpectralTransfer_cell C heps hmaj fstar hnorm hsupp hfit hproj hquarter
+  exact ⟨lam, hfun, hfloor, heigen⟩
 
 /-- **`prop:global-spectral-transfer`, three-component form**: the same eigenvalue carries an
 eigenfunction of the reduced induction operator with vanishing fixed-sector divergence, through

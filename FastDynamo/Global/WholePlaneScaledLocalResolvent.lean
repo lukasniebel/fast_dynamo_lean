@@ -42,7 +42,10 @@ paper's `prop:local-seed`).
 * `selectedScaledOperator` — `A^{(n)}_{eps,n}` at the matching parameters.
 * `scaledLocalResolvent` — `HasResolventOn (A^{(n)}_{eps,n}) Gamma_tau`.
 * `norm_embedding_scaledLocalResolventInv_le`,
-  `sqrt_epsilon_mul_norm_deriv_scaledLocalResolventInv_le` — `eq:local-gradient`.
+  `sqrt_epsilon_mul_norm_deriv_scaledLocalResolventInv_le` — the two halves of
+  `eq:local-gradient`, the gradient by coordinates.
+* `norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventOnShiftedContour_le` —
+  `eq:local-gradient` as displayed, with the joint gradient norm `wholePlaneGradientNorm`.
 -/
 
 @[expose] public section
@@ -52,6 +55,29 @@ namespace FastDynamo
 noncomputable section
 
 open Set
+
+/-! ## The joint gradient norm -/
+
+/-- The gradient norm `‖∇_⊥ h‖₂ = (Σ_j ‖∂_j h‖₂²)^{1/2}` of an `H²(ℝ²;ℂ²)` field. -/
+def wholePlaneGradientNorm (h : WholePlaneC2H2) : ℝ :=
+  Real.sqrt (∑ j : Fin 2, ‖wholePlaneH2FirstDerivative C2 j h‖ ^ 2)
+
+/-- The gradient norm is nonnegative. -/
+theorem wholePlaneGradientNorm_nonneg (h : WholePlaneC2H2) : 0 ≤ wholePlaneGradientNorm h :=
+  Real.sqrt_nonneg _
+
+/-- The gradient norm is at most the `H²` norm. -/
+theorem wholePlaneGradientNorm_le (h : WholePlaneC2H2) : wholePlaneGradientNorm h ≤ ‖h‖ := by
+  refine Real.sqrt_le_iff.mpr ⟨norm_nonneg h, ?_⟩
+  have hnorm : ‖h‖ ^ 2 = ∑ i : WholePlaneJet2Index, ‖h.1 i‖ ^ 2 :=
+    PiLp.norm_sq_eq_of_L2 _ h.1
+  rw [hnorm, Fintype.sum_sum_type, Fintype.sum_option]
+  have hfirst : ∑ j : Fin 2, ‖wholePlaneH2FirstDerivative C2 j h‖ ^ 2 =
+      ∑ j : Fin 2, ‖h.1 (Sum.inl (some j))‖ ^ 2 := rfl
+  rw [hfirst]
+  have h0 : 0 ≤ ‖h.1 (Sum.inl none)‖ ^ 2 := sq_nonneg _
+  have h2 : 0 ≤ ∑ i, ‖h.1 (Sum.inr i)‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  linarith
 
 /-! ## The seed interface -/
 
@@ -257,6 +283,31 @@ theorem norm_embedding_scaledLocalResolventInv_le
   refine le_trans (L.norm_embedding_inv_apply_le hzl _) ?_
   rw [(wholePlaneRescaleLinearIsometryEquiv C2 pt s.ell s.ell_pos).symm.norm_map]
 
+/-- Each first weak derivative of the conjugated resolvent has `ell_n^{-1}` times the norm of the
+local one. -/
+theorem norm_deriv_scaledLocalResolventInv
+    (L : WholePlaneLocalResolventBound v s.N s.delta S bound) (z : ℂ) (f : WholePlaneC2L2)
+    (j : Fin 2) :
+    ‖wholePlaneH2FirstDerivative C2 j (scaledLocalResolventInv v pt s L z f)‖ =
+      (s.ell)⁻¹ * ‖wholePlaneH2FirstDerivative C2 j
+        (L.resolvent.inv (z + Complex.I * (s.tau : ℂ))
+          ((wholePlaneRescaleLinearIsometryEquiv C2 pt s.ell s.ell_pos).symm f))‖ := by
+  have hnorm : ‖((s.ell : ℂ))⁻¹‖ = (s.ell)⁻¹ := by
+    rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos s.ell_pos]
+  rw [deriv_scaledLocalResolventInv, norm_smul, norm_wholePlaneRescale]
+  exact congrArg (· * _) hnorm
+
+/-- **`‖∇_⊥ U_n f‖₂ = ell_n^{-1} ‖∇ f‖₂`** (proof of `cor:scaled-local-resolvents`), for the
+conjugated resolvent. -/
+theorem wholePlaneGradientNorm_scaledLocalResolventInv
+    (L : WholePlaneLocalResolventBound v s.N s.delta S bound) (z : ℂ) (f : WholePlaneC2L2) :
+    wholePlaneGradientNorm (scaledLocalResolventInv v pt s L z f) =
+      (s.ell)⁻¹ * wholePlaneGradientNorm
+        (L.resolvent.inv (z + Complex.I * (s.tau : ℂ))
+          ((wholePlaneRescaleLinearIsometryEquiv C2 pt s.ell s.ell_pos).symm f)) := by
+  simp only [wholePlaneGradientNorm, norm_deriv_scaledLocalResolventInv, mul_pow]
+  rw [← Finset.mul_sum, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (inv_nonneg.mpr s.ell_pos.le)]
+
 /-- The transported gradient bound before the diffusivity is put in:
 `‖∂_j cR_n(z) f‖₂ ≤ ell_n^{-1} C_* ‖f‖₂`. -/
 theorem norm_deriv_scaledLocalResolventInv_le
@@ -265,10 +316,7 @@ theorem norm_deriv_scaledLocalResolventInv_le
     ‖wholePlaneH2FirstDerivative C2 j (scaledLocalResolventInv v pt s L z f)‖ ≤
       (s.ell)⁻¹ * (bound * ‖f‖) := by
   have hzl : z + Complex.I * (s.tau : ℂ) ∈ S := hz
-  rw [deriv_scaledLocalResolventInv, norm_smul, norm_wholePlaneRescale]
-  have hnorm : ‖((s.ell : ℂ))⁻¹‖ = (s.ell)⁻¹ := by
-    rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos s.ell_pos]
-  rw [hnorm]
+  rw [norm_deriv_scaledLocalResolventInv]
   refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr s.ell_pos.le)
   refine le_trans (L.norm_deriv_inv_apply_le hzl _ j) ?_
   rw [(wholePlaneRescaleLinearIsometryEquiv C2 pt s.ell s.ell_pos).symm.norm_map]
@@ -321,6 +369,33 @@ theorem sqrt_epsilon_mul_norm_deriv_le_of_delta_le
   exact mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hle)
     (mul_nonneg hbound (norm_nonneg f))
 
+/-- **`eq:local-gradient`**:
+`‖cR_n(z) f‖₂ + sqrt(eps) ‖∇_⊥ cR_n(z) f‖₂ ≤ C ‖f‖₂` with `C = (1 + sqrt(delta_+)) C_*`, which
+is independent of `n`, `delta_n` and `z`. -/
+theorem norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventInv_le
+    (L : WholePlaneLocalResolventBound v s.N s.delta S bound) (hdelta : 0 ≤ s.delta)
+    {deltaUpper : ℝ} (hle : s.delta ≤ deltaUpper) {z : ℂ}
+    (hz : z ∈ verticallyShiftedSet s.tau S) (f : WholePlaneC2L2) :
+    ‖wholePlaneH2Embedding C2 (scaledLocalResolventInv v pt s L z f)‖ +
+        Real.sqrt s.epsilon * wholePlaneGradientNorm (scaledLocalResolventInv v pt s L z f) ≤
+      (1 + Real.sqrt deltaUpper) * bound * ‖f‖ := by
+  have hzl : z + Complex.I * (s.tau : ℂ) ∈ S := hz
+  have hell : s.ell ≠ 0 := s.ell_pos.ne'
+  have hvalue := norm_embedding_scaledLocalResolventInv_le v pt s L hz f
+  have hseed : wholePlaneGradientNorm (L.resolvent.inv (z + Complex.I * (s.tau : ℂ))
+      ((wholePlaneRescaleLinearIsometryEquiv C2 pt s.ell s.ell_pos).symm f)) ≤ bound * ‖f‖ := by
+    refine (wholePlaneGradientNorm_le _).trans ((L.norm_inv_apply_le hzl _).trans_eq ?_)
+    rw [(wholePlaneRescaleLinearIsometryEquiv C2 pt s.ell s.ell_pos).symm.norm_map]
+  have hratio : Real.sqrt s.epsilon * (s.ell)⁻¹ = Real.sqrt s.delta := by
+    rw [sqrt_epsilon_eq s hdelta, mul_assoc, mul_inv_cancel₀ hell, mul_one]
+  have hgrad : Real.sqrt s.epsilon *
+      wholePlaneGradientNorm (scaledLocalResolventInv v pt s L z f) ≤
+        Real.sqrt deltaUpper * (bound * ‖f‖) := by
+    rw [wholePlaneGradientNorm_scaledLocalResolventInv, ← mul_assoc, hratio]
+    exact mul_le_mul (Real.sqrt_le_sqrt hle) hseed (wholePlaneGradientNorm_nonneg _)
+      (Real.sqrt_nonneg _)
+  linarith
+
 end Scaled
 
 /-! ## The statement on the translated contour -/
@@ -338,6 +413,34 @@ def scaledLocalResolventOnShiftedContour (v : WholePlaneVelocityCoefficients)
     HasResolventOn (selectedScaledOperator v pt s)
       (backgroundShiftedContour Gamma s.tau).boundary :=
   (verticallyShiftedSet_boundary Gamma s.tau) ▸ scaledLocalResolvent v pt s L
+
+/-- On the translated contour the resolvent is `U_n R_delta(z + i tau) U_n^{-1}`. -/
+theorem scaledLocalResolventOnShiftedContour_inv (v : WholePlaneVelocityCoefficients)
+    (pt : WholePlane) (s : WholePlaneExactScalingParameters) {Gamma : SpectralCircle}
+    {bound : ℝ} (L : WholePlaneLocalResolventBound v s.N s.delta Gamma.boundary bound) :
+    (scaledLocalResolventOnShiftedContour v pt s L).inv = scaledLocalResolventInv v pt s L := by
+  have hcast : ∀ {A : DomainOperator WholePlaneC2L2 WholePlaneC2H2} {S T : Set ℂ} (h : S = T)
+      (R : HasResolventOn A S), (h ▸ R : HasResolventOn A T).inv = R.inv := by
+    rintro A S _ rfl R
+    rfl
+  exact hcast _ _
+
+/-- **`cor:scaled-local-resolvents`**, `eq:local-gradient` on the translated contour: for every
+`z ∈ Gamma_tau`,
+`‖cR_n(z) f‖₂ + sqrt(eps) ‖∇_⊥ cR_n(z) f‖₂ ≤ (1 + sqrt(delta_+)) C_* ‖f‖₂`. -/
+theorem norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventOnShiftedContour_le
+    (v : WholePlaneVelocityCoefficients) (pt : WholePlane)
+    (s : WholePlaneExactScalingParameters) {Gamma : SpectralCircle} {bound : ℝ}
+    (L : WholePlaneLocalResolventBound v s.N s.delta Gamma.boundary bound)
+    (hdelta : 0 ≤ s.delta) {deltaUpper : ℝ} (hle : s.delta ≤ deltaUpper)
+    {z : ℂ} (hz : z ∈ (backgroundShiftedContour Gamma s.tau).boundary) (f : WholePlaneC2L2) :
+    ‖wholePlaneH2Embedding C2 ((scaledLocalResolventOnShiftedContour v pt s L).inv z f)‖ +
+        Real.sqrt s.epsilon *
+          wholePlaneGradientNorm ((scaledLocalResolventOnShiftedContour v pt s L).inv z f) ≤
+      (1 + Real.sqrt deltaUpper) * bound * ‖f‖ := by
+  rw [scaledLocalResolventOnShiftedContour_inv]
+  exact norm_add_sqrt_epsilon_gradientNorm_scaledLocalResolventInv_le v pt s L hdelta hle
+    (by rwa [verticallyShiftedSet_boundary]) f
 
 end
 

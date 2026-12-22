@@ -12,8 +12,9 @@ contributions they generate are absorbed by a localised energy term of
 `eq:background-coercivity`.
 
 This module holds the localisation itself: `‖1_S f‖₂` for an `L²` field on the transverse
-torus, its elementary properties, and the four Hölder bounds that convert an
-"`‖A‖ ≤ C·1_S` almost everywhere" coefficient bound into an estimate in terms of `‖1_S f‖₂`.
+torus, its elementary properties, the pairing bound for a field supported in `S`, and the Hölder
+bound that converts an "`‖A‖ ≤ C·1_S` almost everywhere" coefficient bound into an estimate in
+terms of `‖1_S f‖₂`.
 Everything is generic in the fibre type `ι` and in the measurable set `S`: no background
 operator, no cell, no velocity and no spectral parameter occurs.  The application is in
 `Global/TorusBackgroundWeightedEnergy.lean`, which imports this module.
@@ -99,44 +100,6 @@ theorem abs_re_inner_le_localized {S : Set TransverseTorus} (hS : MeasurableSet 
   rw [hinner]
   refine le_trans (Complex.abs_re_le_norm _) ?_
   exact norm_inner_le_norm _ _
-
-/-- **Localised Hölder for a product multiplier.**  If `|a||b| ≤ C 1_S` almost everywhere
-then `‖a(bf)‖₂ ≤ C‖1_S f‖₂`.  With `a` a component of `(u_n^bg)_⊥`, `b = β_n` and `C = C√ε`
-this is the transport half of `eq:background-local-coefficients`. -/
-theorem norm_scalarVectorMulTransverseVec_comp_le_of_ae_indicator
-    {S : Set TransverseTorus} (hS : MeasurableSet S)
-    {a b : TransverseScalarLInf} {C : ℝ} (hC : 0 ≤ C)
-    (hab : ∀ᵐ x ∂transverseMeasure, ‖a x‖ * ‖b x‖ ≤ S.indicator (fun _ ↦ C) x)
-    (f : TransverseVecL2 ι) :
-    ‖scalarVectorMulTransverseVec ι a (scalarVectorMulTransverseVec ι b f)‖ ≤
-      C * transverseLocalizedNorm S hS f := by
-  have hmain : ‖scalarVectorMulTransverseVec ι a
-      (scalarVectorMulTransverseVec ι b f)‖ ≤
-      ‖(C : ℂ) • l2MeasurableSetRestriction (E := EuclideanSpace ℂ ι)
-        transverseMeasure S hS f‖ := by
-    apply Lp.norm_le_norm_of_ae_le
-    filter_upwards [hab,
-      scalarVectorMulTransverseVec_coe_ae a (scalarVectorMulTransverseVec ι b f),
-      scalarVectorMulTransverseVec_coe_ae b f,
-      Lp.coeFn_smul (C : ℂ) (l2MeasurableSetRestriction (E := EuclideanSpace ℂ ι)
-        transverseMeasure S hS f),
-      l2MeasurableSetRestriction_coe_ae (E := EuclideanSpace ℂ ι)
-        transverseMeasure S hS f] with x hx h1 h2 h3 h4
-    rw [h1, h2, h3]
-    simp only [Pi.smul_apply, norm_smul]
-    rw [h4, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC, ← mul_assoc]
-    by_cases hxS : x ∈ S
-    · rw [Set.indicator_of_mem hxS]
-      rw [Set.indicator_of_mem hxS] at hx
-      exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
-    · rw [Set.indicator_of_notMem hxS]
-      rw [Set.indicator_of_notMem hxS] at hx
-      have h0 : ‖a x‖ * ‖b x‖ = 0 :=
-        le_antisymm hx (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-      rw [h0, zero_mul, norm_zero, mul_zero]
-  refine le_trans hmain (le_of_eq ?_)
-  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC]
-  rfl
 
 /-- **Localised Hölder for a vector multiplier.**  If `|A| ≤ C 1_S` almost everywhere then
 `‖A g_i‖₂ ≤ C‖1_S f‖₂` for `g_i` any coordinate of `f`.  With `A = ∂_j (u_n^bg)_⊥` this is the

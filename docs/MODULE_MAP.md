@@ -324,12 +324,13 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 | module | content |
 |---|---|
 | `Global/BackgroundMultiplierScalarAlgebra.lean` | `F(s) = (s−1)/(1+s)²`, `\|F\| ≤ 1`, `\|sF(s)\| ≤ 1`, `\|F'\| ≤ 3`, the phase inequality `eq:background-phase-positive`, `c_q`, `τ₀` |
-| `Analysis/TransverseWeightedDiffusion.lean` | the weighted diffusion integration by parts and the defect majorant |
-| `Analysis/TransverseWeightedLeibniz.lean` | the weighted test field `(1 + iβ)h`, the remaining terms of `eq:background-testing`, the Young absorption |
+| `Analysis/TransverseChainRule.lean` | the chain rule `∂_j F(s) = F'(s) ∂_j s` in `W^{1,∞}(T²)` |
+| `Analysis/TransverseWeightedDiffusion.lean` | the weighted diffusion integration by parts, the defect `∫|∇β||h||∇h|` and its Young absorption (`I₁` of `eq:background-testing`) |
+| `Analysis/TransverseWeightedLeibniz.lean` | the weighted test field `(1 + iβ)h` against the zeroth-order and axial-multiplier terms |
 | `Global/TorusBackgroundVelocity.lean` | `u^bg_n = u − u^loc_n` of `eq:background-velocity` and `A^bg_{ε,n}` of `eq:background-operator` |
-| `Global/TorusBackgroundMultiplierCell.lean`, `Global/TorusBackgroundMultiplier.lean` | `s_n`, `β_n = F(s_n)` of `eq:background-multiplier` as a placed disjoint-support series, `eq:background-multiplier-bounds` |
-| `Global/TorusBackgroundWeightedEnergy.lean` | `eq:background-coercivity` |
-| `Global/TorusBackgroundParameters.lean` | `τ`, `Γ_τ = backgroundShiftedContour`, `BackgroundParameters`, the phase and transport bounds |
+| `Global/TorusBackgroundMultiplier.lean` | `s_n`, `β_n = F(s_n)` of `eq:background-multiplier`, `eq:background-multiplier-bounds` |
+| `Global/TorusBackgroundWeightedEnergy.lean` | `eq:background-testing` with its four terms, `eq:background-coercivity` |
+| `Global/TorusBackgroundParameters.lean` | `τ`, `Γ_τ = backgroundShiftedContour`, `BackgroundParameters`, `eq:background-phase-positive` and `eq:background-local-coefficients` |
 | `Global/TorusBackgroundResolvent.lean` | `𝒢_τ ⊂ ρ(A^bg)`: coercivity for injectivity, `lem:torus-sector-basic` for index zero, hence surjectivity, as in the paper; `eq:bg-resolvent` with `C = √2/g + 2/√g` at `g = g_*/2` |
 | `Global/TorusBackgroundResolventHolomorphic.lean` | a clause that `prop:background-resolvent` does not state: the background resolvent is holomorphic on a neighbourhood of `𝒢_τ`, namely the intrinsic resolvent set (`BackgroundParameters.exists_isOpen_hasResolventOn_analyticOnNhd`) |
 | `Global/WholePlaneScaledLocalResolvent.lean` | `cor:scaled-local-resolvents` |

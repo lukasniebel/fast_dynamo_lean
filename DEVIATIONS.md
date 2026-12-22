@@ -1061,74 +1061,19 @@ object agreeing with the first on `𝒢_τ`).
 **Lean:** the record `BackgroundParameters` (`FastDynamo/Global/TorusBackgroundParameters.lean`)
 requires `τ ≥ backgroundTauThreshold = max(2M²/g_*, 2(C₀+1)/c_q²)` (which gives both halves of
 `eq:axial-separation-choice`) and `C₁δ₊ℓ₀ ≤ g_*/4` with `C₁ = backgroundDiffusionConstant = 18
-L_ϑ²`, `L_ϑ = axialPlateauLipschitzConstant` a Lipschitz constant of `ϑ`; `C₀` is an explicit
-formula (`FastDynamo/Global/TorusBackgroundWeightedEnergy.lean`); the resolvent constant is
+L_ϑ²`, `L_ϑ = axialPlateauLipschitzConstant` a Lipschitz constant of `ϑ`; `C₀ =
+backgroundCoercivityConstant` is an explicit formula; the constant of
+`eq:background-multiplier-bounds` is `3√2 L_ϑ`; the lower bound `eq:background-coercivity`
+(`re_inner_weightedTransverseState_horizontalInductionPencil_ge`,
+`FastDynamo/Global/TorusBackgroundWeightedEnergy.lean`) keeps the non-negative term
+`ε(2πK_n)²‖h‖²` of `I₂`; the resolvent constant is
 `backgroundResolventConstant g = √2/g + 2/√g` at `g = g_*/2`; `M` is any upper bound for `|Im ζ|` on
 `𝒢`. \
 **Effect:** **choice** (explicit thresholds) and **stronger** (explicit constants).
 
-**C6.3. Corollary 6.2: the gradient bound per coordinate.**  (`cor:scaled-local-resolvents`,
-`eq:local-gradient`) \
-**Lean:** `sqrt_epsilon_mul_norm_deriv_scaledLocalResolventInv_le`
-(`FastDynamo/Global/WholePlaneScaledLocalResolvent.lean`) bounds `√ε‖∂_jR_n(z)f‖` for
-`j = 0,1`, which gives the displayed bound with a factor `√2`; the underlying seed bound is
-`L² → H²` (C2.8). \
-**Effect:** **different form**, equivalent up to the constant.
-
-#### Arguments
-
-**C6.4. The multiplier-gradient defect.**  (proof of `prop:background-resolvent`, estimate of
-`I₁` in `eq:background-testing`) \
-**Paper:** majorises the defect by `∫|∇⊥β_n||h||∇⊥h|` (pointwise Cauchy–Schwarz in the index
-`j`) and absorbs it by Young. \
-**Lean:** majorises the exact defect `Σ_j Im⟨(∂_jβ)h, ∂_jh⟩` by `Σ_j ‖(∂_jβ)h‖₂‖∂_jh‖₂`
-(Cauchy–Schwarz in `L²`, one `j` at a time; `transverseWeightedGradientDefect`,
-`re_inner_weightedTransverseState_neg_laplacian_ge`,
-`FastDynamo/Analysis/TransverseWeightedDiffusion.lean`) and absorbs it by the same Young step;
-`‖∇β‖²_∞` becomes `TransverseScalarW1Inf.gradSupNormSq β = Σ_j‖∂_jβ‖²_∞`. \
-**Effect:** **different route**; the two majorants are incomparable, the resulting bound for
-`I₁` has the paper's form.
-
-**C6.5. Bookkeeping of the four-term identity.**  (`eq:background-testing`,
-`eq:background-coercivity`) \
-**Paper:** `I₁` diffusion, `I₂` zeroth order, `I₃` weighted transport, `I₄` stretching and
-local axial multiplier; `eq:background-coercivity` drops `ε(2πK_n)²‖h‖²`. \
-**Lean:** splits the pairing into the five terms of `horizontalInductionPencil_apply_eq`
-(`FastDynamo/Global/TorusBackgroundWeightedEnergy.lean`); the zeroth-order and local axial terms
-are estimated together, with the phase bound `eq:background-phase-positive` merged with the
-local axial bound of `eq:background-local-coefficients`; the stretching is bounded with the
-factor `2` (`|(1+iβ)h| ≤ 2|h|`); the non-negative term `ε(2πK_n)²‖h‖²` is kept;
-`BackgroundCoercivity` asks only `τc_q²/2 ≥ C₀`. \
-**Effect:** **different route**, same estimate.
-
-**C6.6. The multiplier `β_n`.**  (`eq:background-multiplier`, `eq:background-multiplier-bounds`) \
-**Paper:** `s_n, β_n ∈ W^{1,∞}` and the bounds by the chain rule. \
-**Lean:** `β_n + 1 = Σ_m (F(r_mϑ_m) + 1)` as a disjoint-support series summable in `L^∞`, with no
-`W^{1,∞}` chain rule; explicitly `F'(s) = (3−s)/(1+s)³`, `|F'| ≤ 3` and an explicit bound for
-`√ε‖∇β_n‖` of the form `C√δ₊ d(K₀)` (`FastDynamo/Global/BackgroundMultiplierScalarAlgebra.lean`,
-`FastDynamo/Global/TorusBackgroundMultiplier.lean`). \
-**Effect:** **different route**.
-
 ### §7 — The approximate inverse and the unstable eigenvalue
 
 #### Statements
-
-**C7.1. Proposition 7.1 per cell, with explicit hypotheses.**  (`prop:global-spectral-transfer`,
-`eq:scaled-witness-support`) \
-**Paper:** `K₀` can be chosen so that for every `0 < ε ≤ ε₀` and every admissible `n`,
-`Γ_τ ⊂ ρ(A_{ε,K_n})`, `Q_{ε,n} ≠ 0`, and there is an eigenvalue inside `Γ_τ` with real part at
-least `g_*`. \
-**Lean:** `exists_growing_horizontalInduction_eigenpair_cell`
-(`FastDynamo/Global/TorusGlobalSpectralTransfer.lean`) for one cell given as `SelectedCellData`,
-with the two numerical smallness conditions as explicit hypotheses and the support fit in the
-non-strict form `L_*ℓ_n ≤ R_n/5`; the hypotheses are discharged at the witnesses in
-`FastDynamo/Global/GlobalSpectralTransferConcrete.lean`
-(`exists_growing_reducedInduction_eigenpair_matchingCell`) and at every admissible cell in
-`FastDynamo/Global/GlobalSpectralTransferAllCells.lean`.  The conclusion is an eigenpair; the
-every-cell clause `MainEveryAdmissibleCellClauses` keeps only the eigenvalue with `Re λ ≥ g_*`
-(lifted to three components). \
-**Effect:** **different form**; the resolvent inclusion and `Q ≠ 0` are separate lemmas (C7.2,
-C7.3).
 
 **C7.2. Explicit constants in Lemmas 7.2 and 7.3.**  (`lem:parametrix-error`,
 `lem:global-contour-resolvent`, `eq:explicit-error`, `eq:error-small`) \
@@ -1157,14 +1102,15 @@ norm (`norm_rieszProjection_sub_contourOperator_le_cell`) with the explicit majo
 **C7.4. The selected summand of `𝓡_app`.**  (`eq:Rapp`, proof of `lem:parametrix-error`) \
 **Paper:** extends `φ_nf` by zero, applies the resolvent on `ℝ²` for the selected cell, multiplies
 by `ψ_n` and restricts to the torus. \
-**Lean:** both summands are instances of one localised-summand algebra
-(`FastDynamo/Global/TorusTwoSummandParametrix.lean`) with the partition hypothesis
-`χ_n(1−φ_n) + ψ_nφ_n = id`; the selected output is transported as `ψ̃_n·(R_n(z)φ_n·)` with an
-auxiliary cut-off `ψ̃_n ≡ 1` on `supp ψ_n` (`FastDynamo/Global/TorusChartC2AuxiliaryCutoff.lean`,
-`FastDynamo/Global/TorusSelectedCellChartAgreement.lean`).  The commutator formula is proved with the transport
-term `−(u⊥·∇χ)h` and specialised to the paper's case `u⊥·∇χ = 0`
-(`FastDynamo/Global/HorizontalCutoffCommutator.lean`). \
-**Effect:** **different route**.
+The error contains `[A_{ε,K_n}, ψ_n]R_n(z)φ_n`, an operator on `T²` applied to a field on `ℝ²`. \
+**Lean:** the same approximate inverse (`TwoSummandParametrixData.approximateInverse`,
+`FastDynamo/Global/TorusTwoSummandParametrix.lean`) and the same two commutators.  In the second
+one the field `R_n(z)φ_nf` is read on the torus as `ψ̃_n·R_n(z)φ_nf`, with an auxiliary cut-off
+`ψ̃_n ≡ 1` on `supp ψ_n` (`FastDynamo/Global/TorusChartC2AuxiliaryCutoff.lean`,
+`FastDynamo/Global/TorusSelectedCellChartAgreement.lean`); the commutator does not depend on the
+choice of `ψ̃_n`.  The commutator formula is proved with the transport term `−(u⊥·∇χ)h` and
+specialised to the paper's case `u⊥·∇χ = 0` (`FastDynamo/Global/HorizontalCutoffCommutator.lean`). \
+**Effect:** **choice** (of `ψ̃_n`); the paper's argument.
 
 ### §8 — Recovery of the magnetic field
 

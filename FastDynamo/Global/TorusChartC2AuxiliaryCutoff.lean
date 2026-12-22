@@ -8,9 +8,10 @@ public import FastDynamo.Global.WholePlaneCutoffCommutator
 # The auxiliary output cut-off `ψ̃_n` and the locality of the whole-plane commutator
 
 For the selected summand of `eq:Rapp` the paper (§7.1) extends `φ_n f` by zero to `ℝ²`, applies the
-resolvent on `ℝ²` for the selected cell and restricts the product with `ψ_n` to the torus.  The Lean
-transports the selected resolvent to the torus as `ψ̃_n·(R_n(z)φ_n·)`, where `ψ̃_n` is an auxiliary
-cut-off identically one on `supp ψ_n` (a device of the formalisation; the paper has no `ψ̃_n`).  The
+resolvent on `ℝ²` for the selected cell and restricts the product with `ψ_n` to the torus.  The
+error of `lem:parametrix-error` contains the torus commutator `[A_{ε,K_n}, ψ_n]` applied to
+`R_n(z)φ_n f`, a field on `ℝ²`; the Lean reads that field on the torus as `ψ̃_n·(R_n(z)φ_n f)`,
+where `ψ̃_n` is an auxiliary cut-off identically one on `supp ψ_n` (the paper has no `ψ̃_n`).  The
 auxiliary cut-off is realised here as the repository's own output profile at the **enlarged** radius
 `3R/2`:
 
