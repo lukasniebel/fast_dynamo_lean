@@ -4,19 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.Velocity
-public import FastDynamo.Palomar.Flow
-public import FastDynamo.Palomar.SemigroupEigenmode
-public import FastDynamo.Palomar.InductionSemigroup
-public import FastDynamo.Palomar.Eigenmode
-public import FastDynamo.Palomar.IdealUniqueness
+public import FastDynamo.Challenge.Velocity
+public import FastDynamo.Challenge.Flow
+public import FastDynamo.Challenge.SemigroupEigenmode
+public import FastDynamo.Challenge.InductionSemigroup
+public import FastDynamo.Challenge.Eigenmode
+public import FastDynamo.Challenge.IdealUniqueness
 
 /-!
 # Theorem 1.2 in the form of the Challenge statement
 
 This module assembles the clauses of the Challenge statement `fast_dynamo_zero_entropy` (the
 form of Theorem 1.2 that uses only mathlib notions and the definitions of
-`FastDynamo.Palomar.Statement`) at the witnesses of the library: the velocity
+`FastDynamo.Challenge.Statement`) at the witnesses of the library: the velocity
 `mainLiteralVelocity`, the diffusivity threshold `mainEps0` and the growth floor
 `mainGrowthFloor`.
 

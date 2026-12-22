@@ -11,10 +11,10 @@ public import FastDynamo
 
 The theorem `FastDynamoChallenge.fast_dynamo_zero_entropy` of `Challenge.lean`, with the same
 statement and docstring, proved by `FastDynamo.challenge_statement`
-(`FastDynamo/Palomar/Main.lean`).  The definitions the statement uses (`T3`, `R3`, `C3`, `L2`,
+(`FastDynamo/Challenge/Main.lean`).  The definitions the statement uses (`T3`, `R3`, `C3`, `L2`,
 `toTorus`, `re3`, `IsDivergenceFree`, `gradChar`, `L2σ`, `MemH2`, `inductionRHS`,
 `IsInductionSemigroup`, `IsIdealGroup`, `IsFlow`, in the namespace `FastDynamoChallenge`) are
-those of `FastDynamo/Palomar/Statement.lean`, which repeats the definitions of `Challenge.lean`
+those of `FastDynamo/Challenge/Statement.lean`, which repeats the definitions of `Challenge.lean`
 character for character; `scripts/check-challenge-text.py` checks both textual identities.
 -/
 

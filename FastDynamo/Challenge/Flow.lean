@@ -4,13 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.Statement
+public import FastDynamo.Challenge.Statement
 public import FastDynamo.Dynamics.MainLagrangianClauses
 
 /-!
 # The velocity and the particle flow in the terms of the Challenge statement
 
-The Challenge statement (`FastDynamo.Palomar.Statement`) works on `FastDynamoChallenge.T3 =
+The Challenge statement (`FastDynamo.Challenge.Statement`) works on `FastDynamoChallenge.T3 =
 UnitAddTorus (Fin 3)` with values in `FastDynamoChallenge.R3 = EuclideanSpace ℝ (Fin 3)`.  These
 are, by `abbrev`, the very types `Torus 3` and `R3` of the library, with the same instances, and
 the quotient map `FastDynamoChallenge.toTorus` has the same body as `literalTorusPoint`.  So the

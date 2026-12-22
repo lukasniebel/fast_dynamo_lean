@@ -33,7 +33,7 @@ follow the paper: the proof route (section 9), its dynamical half (section 10), 
 resistive semigroup of §1.1 and Appendix A with the uniqueness of the solution (section 11),
 the ideal induction equation in weak form (section 12), and the vanishing-diffusivity limit
 of Remark 1.7 (section 13).  Section 14 covers Theorem 1.2 in the form of the Challenge statement
-(`FastDynamo/Palomar/`).  Within a section the targets come in blocks, each introduced by
+(`FastDynamo/Challenge/`).  Within a section the targets come in blocks, each introduced by
 a comment saying what it covers; sections 9–13 order their blocks by the stage of the
 paper rather than alphabetically.
 
@@ -1506,7 +1506,7 @@ release gate checks that the two agree.
 -- --------------------------------------------------------------------------
 -- 14. Theorem 1.2 in the form of the Challenge statement
 -- The dictionary between the definitions of the Challenge statement
--- (`FastDynamo/Palomar/Statement.lean`) and the library's objects, the clauses of
+-- (`FastDynamo/Challenge/Statement.lean`) and the library's objects, the clauses of
 -- the statement at the witnesses of the library, and the statement itself.
 -- --------------------------------------------------------------------------
 

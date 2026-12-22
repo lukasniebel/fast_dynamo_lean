@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.InductionSymbol
-public import FastDynamo.Palomar.H2Dictionary
-public import FastDynamo.Palomar.Solenoidal
+public import FastDynamo.Challenge.InductionSymbol
+public import FastDynamo.Challenge.H2Dictionary
+public import FastDynamo.Challenge.Solenoidal
 public import FastDynamo.Dynamics.Assembly.MainGrowthRateLimit
 
 /-!

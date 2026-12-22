@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.Solenoidal
-public import FastDynamo.Palomar.Velocity
+public import FastDynamo.Challenge.Solenoidal
+public import FastDynamo.Challenge.Velocity
 
 /-!
 # The Fourier symbol of the ideal induction operator on `L²_σ`

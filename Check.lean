@@ -551,7 +551,7 @@ conjunction each such statement abbreviates.
 -- 14. Theorem 1.2 in the form of the Challenge statement
 -- --------------------------------------------------------------------------
 
--- The definitions of `Challenge.lean`, repeated in `FastDynamo/Palomar/Statement.lean`, name
+-- The definitions of `Challenge.lean`, repeated in `FastDynamo/Challenge/Statement.lean`, name
 -- the library's objects: the solenoidal subspace `L2σ` is the library's `L²_σ(T³)` ...
 #check FastDynamo.L2σ_eq_literalSolenoidalSubspace
 -- ... and the Challenge's flows are the library's particle flows.

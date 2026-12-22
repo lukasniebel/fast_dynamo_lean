@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.IdealSymbol
+public import FastDynamo.Challenge.IdealSymbol
 
 /-!
 # The ideal solution group in the terms of the Challenge statement

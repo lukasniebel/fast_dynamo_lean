@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.FourierDictionary
+public import FastDynamo.Challenge.FourierDictionary
 public import FastDynamo.Dynamics.Assembly.SolenoidalGenerator
 public import FastDynamo.Global.MainTheoremWitnesses
 public import FastDynamo.MainTheoremStrengthened

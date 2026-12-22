@@ -418,20 +418,20 @@ public import FastDynamo.Dynamics.VanishingDiffusivity.ProductBridge
 public import FastDynamo.Dynamics.VanishingDiffusivity.IdealGenerator
 public import FastDynamo.Dynamics.VanishingDiffusivity.Limit
 public import FastDynamo.Dynamics.Assembly.SemigroupSpectralGrowth
-public import FastDynamo.Palomar.Statement
-public import FastDynamo.Palomar.FourierDictionary
-public import FastDynamo.Palomar.Solenoidal
-public import FastDynamo.Palomar.H2Dictionary
-public import FastDynamo.Palomar.InductionSymbol
-public import FastDynamo.Palomar.Velocity
-public import FastDynamo.Palomar.Flow
-public import FastDynamo.Palomar.SemigroupEigenmode
-public import FastDynamo.Palomar.InductionSemigroup
-public import FastDynamo.Palomar.Eigenmode
-public import FastDynamo.Palomar.IdealSymbol
-public import FastDynamo.Palomar.IdealGroup
-public import FastDynamo.Palomar.IdealUniqueness
-public import FastDynamo.Palomar.Main
+public import FastDynamo.Challenge.Statement
+public import FastDynamo.Challenge.FourierDictionary
+public import FastDynamo.Challenge.Solenoidal
+public import FastDynamo.Challenge.H2Dictionary
+public import FastDynamo.Challenge.InductionSymbol
+public import FastDynamo.Challenge.Velocity
+public import FastDynamo.Challenge.Flow
+public import FastDynamo.Challenge.SemigroupEigenmode
+public import FastDynamo.Challenge.InductionSemigroup
+public import FastDynamo.Challenge.Eigenmode
+public import FastDynamo.Challenge.IdealSymbol
+public import FastDynamo.Challenge.IdealGroup
+public import FastDynamo.Challenge.IdealUniqueness
+public import FastDynamo.Challenge.Main
 
 /-!
 # Fast dynamo: root module
@@ -569,12 +569,12 @@ The proof is assembled from the following layers (see `docs/MODULE_MAP.md`):
   the generator of the ideal group by the Friedrichs commutator lemma, and the limit `ε ↓ 0` by
   the Trotter–Kato theorem.
 
-* `Palomar/*`: Theorem 1.2 in the form of the Challenge statement (`Challenge.lean` at the
+* `Challenge/*`: Theorem 1.2 in the form of the Challenge statement (`Challenge.lean` at the
   root of the repository), which uses only mathlib notions and fourteen short definitions.
-  `Palomar/Statement.lean` repeats those definitions character for character (namespace
+  `Challenge/Statement.lean` repeats those definitions character for character (namespace
   `FastDynamoChallenge`); the other modules identify them with the library's objects — Fourier
   coefficients, `L²_σ`, `H²`, the Fourier symbol of the induction operator, the induction
-  semigroup, the particle flow, the ideal solution group — and `Palomar/Main.lean` proves the
+  semigroup, the particle flow, the ideal solution group — and `Challenge/Main.lean` proves the
   statement (`challenge_statement`).
 
 `Check.lean` and `FastDynamo/AxiomAudit.lean` form the audited surface; the

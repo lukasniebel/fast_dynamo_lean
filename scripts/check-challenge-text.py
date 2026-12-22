@@ -5,7 +5,7 @@ Usage: check-challenge-text.py CHALLENGE STATEMENT SOLUTION
 
 * Every definition block of CHALLENGE (`Challenge.lean`) — its docstring and declaration, from
   `/--` to the next docstring — is identical, character for character, to the block of the same
-  name in STATEMENT (`FastDynamo/Palomar/Statement.lean`), the two files declare the same
+  name in STATEMENT (`FastDynamo/Challenge/Statement.lean`), the two files declare the same
   definitions, and the `import`, section and `open` lines of the two files agree.
 * The theorem block of CHALLENGE (docstring and statement up to `:=`) is identical to the one in
   SOLUTION (`Solution.lean`), which declares the same theorem in the same namespace with the same

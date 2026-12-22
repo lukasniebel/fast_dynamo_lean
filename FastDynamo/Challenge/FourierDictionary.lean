@@ -4,13 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.Statement
+public import FastDynamo.Challenge.Statement
 public import FastDynamo.Dynamics.VanishingDiffusivity.ProductBridge
 
 /-!
 # The Fourier dictionary of the Challenge statement
 
-The Challenge statement (`FastDynamo/Palomar/Statement.lean`) reads every field on mathlib's
+The Challenge statement (`FastDynamo/Challenge/Statement.lean`) reads every field on mathlib's
 torus `T3 = UnitAddTorus (Fin 3)` through mathlib's Fourier coefficients
 `mFourierCoeff f m = ∫ e^{-2πi m·x} f(x) dx`, while the library reads `L²` fields on its literal
 three-torus `Torus 3` through the basis pairings `literalFourierCoeff Φ m i = ⟪e_m, Φᵢ⟫`.

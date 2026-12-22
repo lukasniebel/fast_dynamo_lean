@@ -177,8 +177,8 @@ what is claimed without reading the library. Its theorem `FastDynamoChallenge.fa
 ends in `sorry`: the file is the statement, not the proof.
 [`Solution.lean`](Solution.lean) repeats the theorem, with the same statement and docstring, and
 proves it by `FastDynamo.challenge_statement` from
-[`FastDynamo/Palomar/Main.lean`](FastDynamo/Palomar/Main.lean). Its definitions are those of
-[`FastDynamo/Palomar/Statement.lean`](FastDynamo/Palomar/Statement.lean), which repeats the
+[`FastDynamo/Challenge/Main.lean`](FastDynamo/Challenge/Main.lean). Its definitions are those of
+[`FastDynamo/Challenge/Statement.lean`](FastDynamo/Challenge/Statement.lean), which repeats the
 definitions of `Challenge.lean` character for character;
 [`scripts/check-challenge-text.py`](scripts/check-challenge-text.py), run by the release gate,
 checks both textual identities. [`comparator.json`](comparator.json) names the two modules, the
@@ -233,7 +233,7 @@ one solution group `𝒯₀` on `L²_σ`, and `t⁻¹ log ‖𝒯₀(t)‖ → 0
     of `x₃`, `u ≠ 0`, Remark 1.5, Lemma A.1, Remarks 1.6 and 1.7, Corollary 8.3.
 
 The library proves the theorem in its product model `T² × T` (deviation 1 below); the modules of
-[`FastDynamo/Palomar/`](FastDynamo/Palomar/) transport the results to mathlib's
+[`FastDynamo/Challenge/`](FastDynamo/Challenge/) transport the results to mathlib's
 `UnitAddTorus (Fin 3)`, which is the library's `Torus 3`, and identify the fourteen definitions
 with the library's objects ([`docs/MODULE_MAP.md`](docs/MODULE_MAP.md)).
 
@@ -393,7 +393,7 @@ FastDynamo/             the library
     VanishingDiffusivity/  Remark 1.7
   Operator/             operator theory: forms, sectors, Fredholm, Riesz projections
   Analysis/, Fourier/   Sobolev spaces, multipliers, Fourier analysis on the torus and the plane
-  Palomar/              Theorem 1.2 in the form of the Challenge statement
+  Challenge/            Theorem 1.2 in the form of the Challenge statement
   Conventions.lean      the torus, scalar and vector conventions
   AxiomAudit.lean       the axiom report
 FastDynamo.lean         the root module, importing the whole library

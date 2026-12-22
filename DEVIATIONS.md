@@ -222,7 +222,7 @@ The Lean statement is spread over several predicates, all at the witnesses of A1
 (alias `main_theorem_spectral`, `FastDynamo/MainTheorem.lean`) is the existential form of the
 spectral half.  `MainTheoremNormalized` (`FastDynamo/MainTheoremNormalized.lean`) restates every
 clause for the normalised velocity of Remark 1.6 (B10).  `challenge_statement`
-(`FastDynamo/Palomar/Main.lean`) proves the theorem a second time, as one proposition in terms of
+(`FastDynamo/Challenge/Main.lean`) proves the theorem a second time, as one proposition in terms of
 mathlib and fourteen short definitions: the Challenge statement of `Challenge.lean` (B14).
 
 | Clause of `thm:main` | Lean | Effect | Entry |
@@ -471,12 +471,12 @@ theorem supplies one.
 **Lean:** `Challenge.lean` states the theorem as `FastDynamoChallenge.fast_dynamo_zero_entropy`,
 with mathlib's notions and fourteen definitions of its own (`T3`, `R3`, `C3`, `L2`, `toTorus`,
 `re3`, `IsDivergenceFree`, `gradChar`, `L2σ`, `MemH2`, `inductionRHS`, `IsInductionSemigroup`,
-`IsIdealGroup`, `IsFlow`); `FastDynamo/Palomar/Statement.lean` repeats these definitions
+`IsIdealGroup`, `IsFlow`); `FastDynamo/Challenge/Statement.lean` repeats these definitions
 character for character, and `Solution.lean` proves the theorem by `challenge_statement`
-(`FastDynamo/Palomar/Main.lean`) at `mainLiteralVelocity`, `mainEps0`, `mainGrowthFloor`.  The
+(`FastDynamo/Challenge/Main.lean`) at `mainLiteralVelocity`, `mainEps0`, `mainGrowthFloor`.  The
 library's results, proved in the product model `T² × T` (A2), are transported to
 `UnitAddTorus (Fin 3)`, which is the type `Torus 3` of the library, by the modules of
-`FastDynamo/Palomar/` (`docs/MODULE_MAP.md`).  Compared with the printed theorem:
+`FastDynamo/Challenge/` (`docs/MODULE_MAP.md`).  Compared with the printed theorem:
 
 1. The velocity is a function `u : T3 → ℝ³` with `∃ L, LipschitzWith L u` instead of a
    `W^{1,∞}` class (for a continuous representative the two agree), and `div u = 0` is

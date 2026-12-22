@@ -15,10 +15,10 @@ audited_list="scripts/audited-declarations.txt"
 python3 -I scripts/check-lean-sources.py "$project_root"
 
 # `Challenge.lean` states Theorem 1.2 with mathlib notions and fourteen definitions;
-# `FastDynamo/Palomar/Statement.lean` must repeat those definitions character for
+# `FastDynamo/Challenge/Statement.lean` must repeat those definitions character for
 # character, and `Solution.lean` must state the theorem with the Challenge's text.
 python3 -I scripts/check-challenge-text.py \
-  Challenge.lean FastDynamo/Palomar/Statement.lean Solution.lean
+  Challenge.lean FastDynamo/Challenge/Statement.lean Solution.lean
 
 # Strip Lean line comments, nested block comments, and strings before matching
 # placeholders and declaration-level trust/escape hatches.  Token boundaries

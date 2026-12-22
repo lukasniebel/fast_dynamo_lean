@@ -20,7 +20,7 @@ character, in the namespace `FastDynamoChallenge`: the flat three-torus `T3`, th
 `IsDivergenceFree`, the gradient characters `gradChar`, the solenoidal subspace `L2σ`, the
 Sobolev condition `MemH2`, the Fourier form `inductionRHS` of the induction operator, and the
 three dynamical notions `IsInductionSemigroup`, `IsIdealGroup` and `IsFlow`.  The theorem of the
-Challenge statement itself is not part of this module; the modules of `FastDynamo/Palomar/`
+Challenge statement itself is not part of this module; the modules of `FastDynamo/Challenge/`
 state their bridge lemmas with these definitions.
 
 ## Conventions

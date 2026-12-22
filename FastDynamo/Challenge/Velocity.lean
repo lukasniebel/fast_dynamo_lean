@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FastDynamo.Palomar.Statement
+public import FastDynamo.Challenge.Statement
 public import FastDynamo.Dynamics.Ideal.LipschitzTestFields
 public import FastDynamo.Dynamics.MainLagrangianClauses
 

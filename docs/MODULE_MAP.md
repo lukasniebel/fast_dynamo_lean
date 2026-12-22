@@ -492,27 +492,27 @@ definitions of its own (namespace `FastDynamoChallenge`): Fourier coefficients a
 gradients of the characters, `H²` is a condition on Fourier weights (`MemH2`), the induction
 operator is its Fourier symbol in divergence form (`inductionRHS`), and the semigroup, the ideal
 solution group and the particle flow are given by the properties `IsInductionSemigroup`,
-`IsIdealGroup` and `IsFlow`.  The modules of `Palomar/` identify these with the objects of the
+`IsIdealGroup` and `IsFlow`.  The modules of `Challenge/` identify these with the objects of the
 library and prove the statement; `Solution.lean` proves the theorem of `Challenge.lean` by
 `challenge_statement`.  The README section *The Challenge statement* lists how the statement
 differs from Theorem 1.2 as printed.
 
 | module | content |
 |---|---|
-| `Palomar/Statement.lean` | the fourteen definitions of `Challenge.lean`, character for character, in the namespace `FastDynamoChallenge`; `scripts/check-challenge-text.py` checks the identity |
-| `Palomar/FourierDictionary.lean` | `mFourierCoeff` against `volume`, the library's coefficients in mathlib's form, Fourier injectivity (`l2_ext_mFourierCoeff`) and Parseval (`hasSum_norm_sq_l2`) on `L2`, the gradient characters, `mem_L2σ_iff` |
-| `Palomar/Solenoidal.lean` | `L2σ_eq_literalSolenoidalSubspace`; the isometries `literalSolenoidalEquivL2σ`, `productSolenoidalEquivL2σ`; conjugation of operators `conjOp` |
-| `Palomar/H2Dictionary.lean` | `MemH2` and the product `H²` graph: `memH2_iff_exists_productH2`, `memH2_toLiteralC3L2_iff` |
-| `Palomar/InductionSymbol.lean` | the library's curl form in `H⁻²` read through `inductionRHS` (`productPhysicalInductionAction_apply`, `inductionRHS_eq_of_productL2ToHMinus2_eq`); the eigenmode of the library on `T3` (`mainLiteralEigenmode_clauses`); the generator of the semigroup in Fourier form |
-| `Palomar/Velocity.lean` | `isDivergenceFree_mainLiteralVelocity`: the velocity is divergence free on Fourier coefficients |
-| `Palomar/Flow.lean` | `exists_lipschitzWith_mainLiteralVelocity`; `isFlow_iff_isParticleFlow`; `exists_isFlow_mainLiteralVelocity`, `isFlow_mainLiteralVelocity_eq`, `forall_isFlow_mainLiteralVelocity_continuous_coverEntropy` |
-| `Palomar/SemigroupEigenmode.lean` | for any velocity and any `S` with `IsInductionSemigroup u ε S`: the orbit of an eigenmode (`isInductionSemigroup_apply_eigenmode`), the real part of an eigenmode and its orbit (`exists_realPart_eigenmode`) |
-| `Palomar/InductionSemigroup.lean` | `challengeInductionSemigroup`, the library's semigroup on `L2σ`; `isInductionSemigroup_mainLiteralVelocity`; it is the only induction semigroup (`isInductionSemigroup_mainLiteralVelocity_eq`); its growth rate (`exists_growthRate_mainLiteralVelocity`) |
-| `Palomar/Eigenmode.lean` | `exists_eigenmode_mainLiteralVelocity`: for `0 < ε ≤ mainEps0`, an eigenmode `(K, λ, V)` in the Challenge's terms |
-| `Palomar/IdealSymbol.lean` | the advective right-hand side of the library's ideal equation equals `inductionRHS u 0` on `L²_σ` (`mFourierCoeff_literalStretchL2_sub_eq_inductionRHS`) |
-| `Palomar/IdealGroup.lean` | `challengeIdealGroup`, the library's `mainIdealGroup` on `L2σ`; `isIdealGroup_challengeIdealGroup`, `tendsto_inv_mul_log_norm_challengeIdealGroup` |
-| `Palomar/IdealUniqueness.lean` | the Challenge's integrated equation, tested with characters, gives the library's weak solutions (`isIdealWeakSolution_of_charTestField`); `isIdealGroup_eq_challengeIdealGroup`, `exists_unique_isIdealGroup_mainLiteralVelocity` |
-| `Palomar/Main.lean` | `challenge_clauses_mainLiteralVelocity`, `challenge_statement_of_isIdealGroup`, and `challenge_statement`, the statement of `Challenge.lean` proved at `mainLiteralVelocity`, `mainEps0`, `mainGrowthFloor` |
+| `Challenge/Statement.lean` | the fourteen definitions of `Challenge.lean`, character for character, in the namespace `FastDynamoChallenge`; `scripts/check-challenge-text.py` checks the identity |
+| `Challenge/FourierDictionary.lean` | `mFourierCoeff` against `volume`, the library's coefficients in mathlib's form, Fourier injectivity (`l2_ext_mFourierCoeff`) and Parseval (`hasSum_norm_sq_l2`) on `L2`, the gradient characters, `mem_L2σ_iff` |
+| `Challenge/Solenoidal.lean` | `L2σ_eq_literalSolenoidalSubspace`; the isometries `literalSolenoidalEquivL2σ`, `productSolenoidalEquivL2σ`; conjugation of operators `conjOp` |
+| `Challenge/H2Dictionary.lean` | `MemH2` and the product `H²` graph: `memH2_iff_exists_productH2`, `memH2_toLiteralC3L2_iff` |
+| `Challenge/InductionSymbol.lean` | the library's curl form in `H⁻²` read through `inductionRHS` (`productPhysicalInductionAction_apply`, `inductionRHS_eq_of_productL2ToHMinus2_eq`); the eigenmode of the library on `T3` (`mainLiteralEigenmode_clauses`); the generator of the semigroup in Fourier form |
+| `Challenge/Velocity.lean` | `isDivergenceFree_mainLiteralVelocity`: the velocity is divergence free on Fourier coefficients |
+| `Challenge/Flow.lean` | `exists_lipschitzWith_mainLiteralVelocity`; `isFlow_iff_isParticleFlow`; `exists_isFlow_mainLiteralVelocity`, `isFlow_mainLiteralVelocity_eq`, `forall_isFlow_mainLiteralVelocity_continuous_coverEntropy` |
+| `Challenge/SemigroupEigenmode.lean` | for any velocity and any `S` with `IsInductionSemigroup u ε S`: the orbit of an eigenmode (`isInductionSemigroup_apply_eigenmode`), the real part of an eigenmode and its orbit (`exists_realPart_eigenmode`) |
+| `Challenge/InductionSemigroup.lean` | `challengeInductionSemigroup`, the library's semigroup on `L2σ`; `isInductionSemigroup_mainLiteralVelocity`; it is the only induction semigroup (`isInductionSemigroup_mainLiteralVelocity_eq`); its growth rate (`exists_growthRate_mainLiteralVelocity`) |
+| `Challenge/Eigenmode.lean` | `exists_eigenmode_mainLiteralVelocity`: for `0 < ε ≤ mainEps0`, an eigenmode `(K, λ, V)` in the Challenge's terms |
+| `Challenge/IdealSymbol.lean` | the advective right-hand side of the library's ideal equation equals `inductionRHS u 0` on `L²_σ` (`mFourierCoeff_literalStretchL2_sub_eq_inductionRHS`) |
+| `Challenge/IdealGroup.lean` | `challengeIdealGroup`, the library's `mainIdealGroup` on `L2σ`; `isIdealGroup_challengeIdealGroup`, `tendsto_inv_mul_log_norm_challengeIdealGroup` |
+| `Challenge/IdealUniqueness.lean` | the Challenge's integrated equation, tested with characters, gives the library's weak solutions (`isIdealWeakSolution_of_charTestField`); `isIdealGroup_eq_challengeIdealGroup`, `exists_unique_isIdealGroup_mainLiteralVelocity` |
+| `Challenge/Main.lean` | `challenge_clauses_mainLiteralVelocity`, `challenge_statement_of_isIdealGroup`, and `challenge_statement`, the statement of `Challenge.lean` proved at `mainLiteralVelocity`, `mainEps0`, `mainGrowthFloor` |
 
 ## Generic layers
 
