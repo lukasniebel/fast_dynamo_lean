@@ -407,7 +407,10 @@ public import FastDynamo.Dynamics.Assembly.InductionSpectralGrowth
 public import FastDynamo.Dynamics.Assembly.InductionSemigroupSpectrum
 public import FastDynamo.Dynamics.Ideal.CharacteristicIdentity
 public import FastDynamo.Dynamics.Ideal.WeakSolutionUniqueness
+public import FastDynamo.Dynamics.SemigroupResolvent
+public import FastDynamo.Dynamics.TrotterKato
 public import FastDynamo.Dynamics.VanishingDiffusivity.ProductBridge
+public import FastDynamo.Dynamics.VanishingDiffusivity.IdealGenerator
 public import FastDynamo.Dynamics.VanishingDiffusivity.Limit
 public import FastDynamo.Dynamics.Assembly.SemigroupSpectralGrowth
 public import FastDynamo.Palomar.Statement
@@ -554,9 +557,12 @@ The proof is assembled from the following layers (see `docs/MODULE_MAP.md`):
   `MainTheoremDynamical`, `MainTheoremComplete`, the unique solution group and the
   ideal–resistive gap; `Dynamics/NormalizedLagrangianClauses.lean` the same for the
   normalised velocity.
+* `Dynamics/SemigroupResolvent.lean`, `Dynamics/TrotterKato.lean`: the resolvent of a generator
+  as a Laplace transform and the first Trotter–Kato approximation theorem (Engel–Nagel III.4.8).
 * `Dynamics/VanishingDiffusivity/*`: Remark 1.7 — the bridge between the product picture of
-  the resistive semigroup and the literal picture of the ideal group, the energy estimate
-  against the mollified ideal orbit, and the limit `ε ↓ 0`.
+  the resistive semigroup and the literal picture of the ideal group, the core `H² ∩ L²_σ` of
+  the generator of the ideal group by the Friedrichs commutator lemma, and the limit `ε ↓ 0` by
+  the Trotter–Kato theorem.
 
 * `Palomar/*`: Theorem 1.2 in the form of the Challenge statement (`Challenge.lean` at the
   root of the repository), which uses only mathlib notions and fourteen short definitions.
