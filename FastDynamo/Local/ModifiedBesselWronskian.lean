@@ -2,7 +2,6 @@ module
 
 public import FastDynamo.Local.ModifiedBesselIRecurrence
 public import FastDynamo.Local.ModifiedBesselKRecurrence
-public import FastDynamo.Local.PonomarenkoDispersionAnalytic
 
 /-!
 # Normalized modified-Bessel Wronskians
@@ -452,26 +451,5 @@ theorem deriv_I2_mul_K2_sub_I2_mul_deriv_K2_eq_one_div
       ring
     _ = orderZeroWronskian z := (orderZeroWronskian_eq_half_mul_cross hz).symm
     _ = 1 / z := orderZeroWronskian_eq_one_div hz
-
-/-- Derivative of the central `I1 K1` product in terms of the concrete dispersion. -/
-theorem hasDerivAt_I1_mul_K1 {z : ℂ} (hz : 0 < z.re) :
-    HasDerivAt (fun w : ℂ ↦ I1 w * K1 w)
-      (-(z / 2) * FastDynamo.ponomarenkoDispersion z) z := by
-  apply ((I1_hasDerivAt z).mul (hasDerivAt_K1_eq_neg_K0_add_K2 hz)).congr_deriv
-  rw [I1_eq_half_mul_I0_sub_I2, K1_eq_z_div_two_mul_K2_sub_K0 hz,
-    FastDynamo.ponomarenkoDispersion_apply]
-  ring
-
-/-- Exact product-derivative representation of the concrete dispersion. -/
-theorem ponomarenkoDispersion_eq_neg_two_div_mul_deriv_I1_mul_K1
-    {z : ℂ} (hz : 0 < z.re) :
-    FastDynamo.ponomarenkoDispersion z =
-      -(2 / z) * deriv (fun w : ℂ ↦ I1 w * K1 w) z := by
-  rw [(hasDerivAt_I1_mul_K1 hz).deriv]
-  have hz0 : z ≠ 0 := by
-    intro hzero
-    subst z
-    simp at hz
-  field_simp [hz0]
 
 end FastDynamo.ModifiedBessel
