@@ -855,13 +855,15 @@ discontinuity.  **Effect:** none.
 **C4.1. Renderings in Proposition 4.1.**  (`prop:particle-flow`, `eq:linear-flow-lipschitz`) \
 **Paper:** `Lip` is the optimal Lipschitz constant (§1.2); `Lip(Φ_t) + Lip(Φ_t⁻¹) ≤ C_L(1+|t|)`;
 `lim_{|t|→∞} |t|⁻¹ log Lip(Φ_t) = 0`. \
-**Lean:** the bound is stated with existentially quantified admissible constants for `Φ_t` and
-`Φ_{−t}`, together with `Φ_{−t} ∘ Φ_t = id` as a separate clause (`MainLagrangianClauses`,
-`forall_literalFlow_neg_literalFlow`); the optimal constant is `lipConst`, an `sInf` not proved
-to be attained (`FastDynamo/Dynamics/Flow/LipschitzRate.lean`); `|t| → ∞` is
+**Lean:** `lipConst` is the optimal constant, the infimum of the admissible constants, which is
+attained (`isLeast_lipConst`, `FastDynamo/Dynamics/Flow/LipschitzRate.lean`), and the bound for it is
+`lipConst_literalFlow_add_lipConst_invFun_le` (at the witnesses,
+`lipConst_mainLiteralFlow_add_lipConst_invFun_le`).  The clause of `MainLagrangianClauses` states the
+bound with existentially quantified admissible constants for `Φ_t` and `Φ_{−t}`, together with
+`Φ_{−t} ∘ Φ_t = id` as a separate clause (`forall_literalFlow_neg_literalFlow`).  `|t| → ∞` is
 `Filter.cocompact ℝ` (`tendsto_abs_inv_mul_log_lipConst_literalFlow`); `C_L` is explicit
 (`flowCL`, `dynamicalCL`). \
-**Effect:** **different form**, equivalent.
+**Effect:** **different form** of the clause in the bundle, equivalent.
 
 **C4.2. The explicit formula and the fixed points.**  (`eq:explicit-particle-flow`) \
 **Paper:** the formula for `y ∈ D(p_n,R_n)` in the chart; points outside the cells, on their
@@ -916,27 +918,36 @@ the solution group is constructed and shown to be unique.
 
 #### Arguments
 
-**C4.5. The flow is written down, not obtained from ODE theory.**  (opening of §4, proof of
-`prop:particle-flow`) \
-**Paper:** existence and uniqueness of `Φ_t` from the global Lipschitz bound
-(Cauchy–Lipschitz); `eq:explicit-particle-flow` is derived by following a trajectory. \
-**Lean:** `eq:explicit-particle-flow` *defines* `literalFlow`
-(`FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean`), and `isParticleFlow_literalFlow`
-verifies the ODE by differentiating it; no existence theorem for ODEs is used.  Uniqueness is
-proved separately by Grönwall on the universal cover (`IsParticleFlow.unique`,
-`FastDynamo/Dynamics/Flow/ParticleFlowUniqueness.lean`) and is not used in the proof of any
-clause of Theorem 1.2. \
-**Effect:** **different route**.
+**C4.5. The formula names the flow.**  (opening of §4, proof of `prop:particle-flow`) \
+**Paper:** `Φ_t` is the unique global flow of the Lipschitz velocity (Cauchy–Lipschitz), and
+`eq:explicit-particle-flow` is derived by following a trajectory. \
+**Lean:** the same proof.  A Lipschitz velocity on `Torus 3` has exactly one particle flow
+(`existsUnique_isParticleFlow_of_lipschitzWith`, `FastDynamo/Dynamics/Flow/CauchyLipschitz.lean`:
+Mathlib's Picard–Lindelöf theorem on the periodic lift, continued to all times, and Grönwall's
+inequality), and along every trajectory of the lifted equation the distance to the axis of the cell
+is constant, the trajectory does not leave the cell, and the angle and the height move at constant
+speed (`eq_literalFlowLift_of_hasDerivAt`, `FastDynamo/Dynamics/Flow/Trajectory.lean`).  The name
+`literalFlow` is *defined* by the right-hand side of `eq:explicit-particle-flow`
+(`FastDynamo/Dynamics/Flow/TorusFlow.lean`), and the formula is the theorem that every particle flow
+of the velocity is `literalFlow` (`literalFlow_unique`), with `isParticleFlow_literalFlow` as a
+consequence (`FastDynamo/Dynamics/Flow/ParticleFlowProof.lean`). \
+**Effect:** **different form**: the formula is the definition of `literalFlow`, and that `literalFlow`
+is the flow is a theorem.
 
 **C4.6. The Lipschitz bound.**  (proof of `prop:particle-flow`) \
-**Paper:** the natural lift of `Φ_t` is Lipschitz by Lemma 3.1, its derivative comes from
-differentiating `eq:explicit-particle-flow`, and the uniform bound `‖DΦ_t‖ ≤ C(1+|t|)` gives
-`Lip(Φ_t) ≤ C(1+|t|)`. \
-**Lean:** the flow is shown differentiable at *every* point, including the accumulation circle
-(by a quadratic-decay argument), then `lipschitzWith_of_nnnorm_fderiv_le`; uniform displacement
-bounds `‖d_{n,t}‖_∞ ≤ C_tℓ_n` are also used (`FastDynamo/Dynamics/Flow/PlaneFlowLipschitz.lean`,
-`FastDynamo/Dynamics/Flow/PlaneFlowRegularity.lean`). \
-**Effect:** **different route**.
+**Paper:** differentiating `eq:explicit-particle-flow` gives `‖DΦ_t‖ ≤ C(1+|t|)` in each cell with a
+constant independent of the cell; the natural lift of `Φ_t` is Lipschitz by Lemma 3.1, and its
+derivative, given by the formula in the cells, is the identity almost everywhere outside their union;
+so the uniform bound gives `Lip(Φ_t) ≤ C(1+|t|)`. \
+**Lean:** the same differentiation and the same uniform bounds `eq:omega-shear-bound`,
+`eq:axial-shear-bound` (`norm_fderiv_planePeriodizedTransverseFlow_le`,
+`norm_fderiv_planePeriodizedAxialShift_le`, `FastDynamo/Dynamics/Flow/PlaneFlowLipschitz.lean`).  The
+derivative of the lift is identified at *every* point outside the cells, the accumulation circle
+included, where the displacement is `O(|y−p_∞|²)` as the velocity is in the proof of Lemma 3.1
+(`FastDynamo/Dynamics/Flow/PlaneFlowRegularity.lean`); the bound on the derivative then gives the
+Lipschitz bound by the mean value inequality (`lipschitzWith_of_nnnorm_fderiv_le`). \
+**Effect:** none in content (the derivative is identified at every point instead of almost every
+point, so the a priori Lipschitz bound of the lift is not needed).
 
 **C4.7. Zero entropy: the two quoted facts are proved.**  (proof of `prop:particle-flow`, last
 paragraph) \
@@ -956,22 +967,23 @@ Lipschitz entropy bound, both cited from [Hasselblatt–Katok, §2.5f(3), Prop. 
 **Paper:** Cauchy–Lipschitz, Rademacher and the chain rule give `eq:flow-variational-equation`
 a.e.; Liouville's formula and `Div u = 0` give `det DΦ_t = 1` a.e.; the area formula gives
 measure preservation; the chain rule `DΦ_{t+s} = DΦ_t(Φ_s)DΦ_s` a.e. \
-**Lean:** the closed block-matrix derivative `flowFDeriv` is the Fréchet derivative of the lift
-at every point (`hasFDerivAt_literalFlowLift`; no Rademacher), with the chain rule everywhere
-(`FastDynamo/Dynamics/Flow/FlowDerivative.lean`, `FastDynamo/Dynamics/Flow/PeriodizedFlowSymbol.lean`).  The variational
-equation `DΦ_t(a) = id + ∫_0^t ∇u(Φ_s(a))DΦ_s(a) ds` holds at every point and every time
-(`flowFDeriv_eq_one_add_integral`, with the derivative form `hasDerivAt_flowFDeriv`,
-`FastDynamo/Dynamics/Flow/VariationalEquation.lean`), `∇u` being the pointwise derivative of the
-lift of the velocity (`literalFDeriv`); it is proved by differentiating the integral form of the
-ODE in the initial point under the integral sign (`flowDeriv_apply_eq_add_integral`: dominated
-convergence and mean-value bounds), without Cauchy–Lipschitz.  The identity
-`DΦ_t(x)u(x) = u(Φ_t(x))` is `flowFDeriv_apply_literalVelocity`.
-`det DΦ_t = 1` is computed pointwise from the formula (`det_fderiv_planeTransverseFlow`), without
-Liouville and without `Div u = 0`; measure preservation follows by a plane change of variables
-(`planeMeasurePreserving_of_det_fderiv_eq_one`), invariance of the fundamental box and a
-skew-product argument for the axial shear (`FastDynamo/Dynamics/Flow/MeasurePreserving.lean`). \
-**Effect:** **different route**; the variational equation is proved at every point (the paper:
-almost every point).
+**Lean:** the same steps, at every point.  The derivative `flowFDeriv` of the explicit formula is the
+Fréchet derivative of the lift at every point (`hasFDerivAt_literalFlowLift`,
+`FastDynamo/Dynamics/Flow/FlowDerivative.lean`), so Rademacher's theorem is not needed, and the chain
+rule holds everywhere (`FastDynamo/Dynamics/Flow/PeriodizedFlowData.lean`).  The variational equation
+`DΦ_t(a) = id + ∫_0^t ∇u(Φ_s(a))DΦ_s(a) ds` is proved by differentiating the integral form of the ODE
+in the initial point under the integral sign (`flowFDeriv_eq_one_add_integral`, with the derivative
+form `hasDerivAt_flowFDeriv`, `FastDynamo/Dynamics/Flow/VariationalEquation.lean`), `∇u` being the
+pointwise derivative of the lift of the velocity (`literalFDeriv`); the identity
+`DΦ_t(x)u(x) = u(Φ_t(x))` is `flowFDeriv_apply_literalVelocity`.  Liouville's formula
+`d/dt det DΦ_t = tr(∇u(Φ_t)) det DΦ_t` (`hasDerivAt_det_flowFDeriv`, from
+`hasDerivAt_det_of_hasDerivAt_comp`, `FastDynamo/Analysis/LiouvilleFormula.lean`) and `Div u = 0`
+give `det DΦ_t = 1` (`det_flowFDeriv`, `FastDynamo/Dynamics/Flow/Liouville.lean`).  Measure
+preservation is the area formula for the lift on `ℝ³`, read on two fundamental domains of `ℤ³`, the
+box `(0,1]³` and its image (`measurePreserving_of_isLiteralTorusLift`,
+`FastDynamo/Dynamics/Flow/AreaFormula.lean`; `measurePreserving_literalFlow`,
+`FastDynamo/Dynamics/Flow/MeasurePreserving.lean`). \
+**Effect:** **stronger**: the statements hold at every point (the paper: almost every point).
 
 **C4.9. Preservation of the divergence constraint.**  (proof of `cor:ideal-growth`) \
 **Paper:** tests against `∇ψ`, moves `Φ_t` onto `ψ`, and extends to `ψ∘Φ_t ∈ H¹` by density. \
@@ -1455,10 +1467,11 @@ evaluates it at the witnesses.
 **E4. The power rule and the Lipschitz bound for the topological entropy**
 (`coverEntropy_iterate`, `coverEntropy_le_three_mul_log`; C4.7).
 
-**E5. Uniqueness of the particle flow** (`IsParticleFlow.unique`,
-`existsUnique_isParticleFlow_mainLiteralVelocity`, `FastDynamo/Dynamics/Flow/ParticleFlowUniqueness.lean`;
-C4.5).  The main theorem does not use it: the inverse law is a clause of
-`MainLagrangianClauses`.  Remark 1.6 uses it for the flow of the normalised velocity (B10).
+**E5. The particle flow of a general Lipschitz velocity on `Torus 3`** exists and is unique
+(`existsUnique_isParticleFlow_of_lipschitzWith`, `FastDynamo/Dynamics/Flow/CauchyLipschitz.lean`;
+C4.5); at the witnesses, `existsUnique_isParticleFlow_mainLiteralVelocity`
+(`FastDynamo/Dynamics/Flow/ParticleFlowUniqueness.lean`).  Remark 1.6 uses the uniqueness for the flow
+of the normalised velocity (B10).
 
 **E6. Explicit numerals and constants.**  `ϱ = 32`, `Re λ_* ≥ 448 − 4π²`, the factor `¾`,
 `γ₀ ≥ (3/4)(448 − 4π²) ≥ 288`, `C_L`, `τ₀`, `C₁`, `η_*`, … (C2.3, C2.6, C3.4, C6.2, C7.2).

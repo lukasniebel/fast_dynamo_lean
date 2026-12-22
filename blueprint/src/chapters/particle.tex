@@ -1,6 +1,6 @@
 This chapter follows Section~4 of the paper, \emph{Particle dynamics and absence of
 exponential stretching} (\texttt{sec:particle}).  It has two halves: the
-particle flow of the global velocity, written down in closed form, with its linear Lipschitz
+particle flow of the global velocity, with its explicit formula, its linear Lipschitz
 bound and its zero topological entropy (Proposition~\ref{prop:particle-flow}); and the ideal
 induction group built from the Cauchy formula, with its two-sided polynomial bounds and its
 vanishing exponential growth rate (Corollary~\ref{cor:ideal-growth}).  Together they give
@@ -8,16 +8,17 @@ the two dynamical clauses of Theorem~\ref{thm:main}, and rather more
 (Proposition~\ref{prop:main-lagrangian}).
 
 The predicates are stated in
-\texttt{FastDynamo/Dynamics/ParticleFlow.lean}; the flow is constructed in closed form, cell
-by cell, in \texttt{FastDynamo/Dynamics/Flow/*}; the ideal group is constructed from the
+\texttt{FastDynamo/Dynamics/ParticleFlow.lean}; the flow is obtained from the Cauchy--Lipschitz
+theorem and identified with the explicit formula, cell by cell, in
+\texttt{FastDynamo/Dynamics/Flow/*}; the ideal group is constructed from the
 Cauchy formula in \texttt{FastDynamo/Dynamics/Ideal/*}; and
 \texttt{FastDynamo/Dynamics/MainLagrangianClauses.lean} assembles them at the constructed
 velocity (\texttt{mainTheoremLagrangian\_holds}), which discharges the hypothesis of
-\texttt{mainTheoremComplete\_of\_lagrangian} and of \texttt{ideal\_resistive\_gap}.  Almost
-no ODE theory is used: Picard--Lindel\"of, integral curves and Rademacher are avoided
-altogether by writing the flow down.  The steps of the paper's \emph{proof} of Corollary~4.2
+\texttt{mainTheoremComplete\_of\_lagrangian} and of \texttt{ideal\_resistive\_gap}.
+The steps of the paper's \emph{proof} of Corollary~4.2
 (\texttt{cor:ideal-growth}) are formalised: the variational equation
-\texttt{eq:flow-variational-equation} (Lemma~\ref{lem:dynamics:variational-equation}), the
+\texttt{eq:flow-variational-equation} (Lemma~\ref{lem:dynamics:variational-equation}),
+Liouville's formula and the area formula (Lemma~\ref{lem:dynamics:measure-preserving}), the
 weak form of the ideal equation and the fact that the Cauchy formula solves it
 (Definition~\ref{def:dynamics:ideal-weak-form}, Lemma~\ref{lem:dynamics:ideal-weak-existence}),
 and the uniqueness of weak solutions in $\C([-T,T];\Lp^2)$, which makes $\mathcal T_0$
@@ -34,7 +35,9 @@ $\eps\downarrow0$ (Theorem~\ref{thm:vanishing-diffusivity}).
     FastDynamo.ScaleFamily.TorusCellPlacement.literalFlow,
     FastDynamo.ScaleFamily.TorusCellPlacement.literalFlowLift,
     FastDynamo.mainLiteralFlow,
+    FastDynamo.lipConst, FastDynamo.isLeast_lipConst,
     FastDynamo.IsParticleFlow.unique,
+    FastDynamo.existsUnique_isParticleFlow_of_lipschitzWith,
     FastDynamo.ScaleFamily.TorusCellPlacement.literalFlow_unique,
     FastDynamo.mainLiteralFlow_unique,
     FastDynamo.existsUnique_isParticleFlow_mainLiteralVelocity}
@@ -59,44 +62,42 @@ inverse law $\Phi_{-t}\circ\Phi_t=\id$ (used in the proof of Proposition~4.1 of 
 as $\Phi_t^{-1}=\Phi_{-t}$) is a separate conjunct of
 \texttt{MainLagrangianClauses}, and the full group law $\Phi_s\circ\Phi_t=\Phi_{s+t}$ is proved
 for the periodised data from which the flow is built
-(\texttt{PeriodizedPlaneFlowData.literalFlow\_comp}) but is not part of any clause.  The paper's own
+(\texttt{PeriodizedPlaneFlow.literalFlow\_comp}) but is not part of any clause.  The paper's own
 device of working with periodic lifts is
 \texttt{IsLiteralTorusLift}.  The flow itself is
 \texttt{ScaleFamily.TorusCellPlacement.literalFlow}
 (\texttt{FastDynamo/Dynamics/Flow/TorusFlow.lean}), with periodic lift
 \texttt{literalFlowLift}, and \texttt{mainLiteralFlow} is its instance at the constructed
-velocity.  Its \emph{existence} is built \emph{in closed form}, not by an existence theorem:
-the library never invokes Picard--Lindel\"of or integral curves, where the paper obtains
-existence and uniqueness of the flow from the global Lipschitz bound of
-Lemma~3.1 of the paper (opening paragraph of Section~4) and then derives the closed formula
-\texttt{eq:explicit-particle-flow} for that flow.  The closed formula itself is the
+velocity.  It is \emph{defined} by the explicit formula \texttt{eq:explicit-particle-flow}, and
+Proposition~\ref{prop:particle-flow} identifies it with the flow that the Cauchy--Lipschitz
+theorem provides.  The formula is the
 paper's -- the transverse rotation of
 \texttt{Global/PairChartRotation.lean}, the radial angular and axial profiles of
 \texttt{Dynamics/Flow/CellProfiles.lean}, the single-cell map of
 \texttt{Dynamics/Flow/CellFlowMap.lean}, the sum over the accumulating cells and its
 $\Z^2$-periodisation in \texttt{Dynamics/Flow/PlaneFlow\{,Regularity\}.lean}, and the
-descent through the chart in \texttt{Dynamics/Flow/TorusFlow.lean}.  That the closed
-formula solves the ODE is Proposition~\ref{prop:particle-flow}.
+descent through the chart in \texttt{Dynamics/Flow/TorusFlow.lean}.
 
-\emph{Uniqueness} is proved, by Gronwall's inequality.  The paper's
-``the unique particle flow'' (opening paragraph of Section~4) is
-\texttt{IsParticleFlow.unique}
-(\texttt{FastDynamo/Dynamics/Flow/ParticleFlowUniqueness.lean}): for a Lipschitz $v$ there is at
-most one $\Phi$ with $\texttt{IsParticleFlow}\ v\ \Phi$.  The argument runs on the universal
-cover, in the spirit of the paper's periodic lifts.  Two flows
-give, through a fixed point $x$, two lifted trajectories $\gamma,\gamma'$ solving the same
-\emph{autonomous} ODE $\dot r=\tilde v(r)$ with $\tilde v=v\circ\pi$, which is Lipschitz with
+\emph{Existence and uniqueness} of the flow of a Lipschitz velocity $v$ on $\T^3$, the
+Cauchy--Lipschitz theorem quoted in the opening paragraph of Section~4 of the paper, is
+\texttt{existsUnique\_isParticleFlow\_of\_lipschitzWith}
+(\texttt{FastDynamo/Dynamics/Flow/CauchyLipschitz.lean}).  The argument runs on the universal
+cover, as the paper's periodic lifts do: a trajectory lifts to a solution of the autonomous
+equation $\dot r=\tilde v(r)$ with $\tilde v=v\circ\pi$, which is bounded and Lipschitz with
 the same constant because $\pi$ is $1$-Lipschitz
-(\texttt{lipschitzWith\_literalTorusPoint}).  Their starting points agree modulo $\Z^3$, so the
-translate $\gamma'+(\gamma(0)-\gamma'(0))$ solves the same equation with the same initial value,
-and Mathlib's \texttt{dist\_le\_of\_trajectories\_ODE} (Gronwall with $\delta=0$), applied
-forwards and to the time-reversed system, identifies the two curves; projecting back gives
-$\Phi=\Phi'$.  Hence \texttt{literalFlow} is \emph{the} flow at every admissible parameter
-tuple (\texttt{literalFlow\_unique}), and \texttt{mainLiteralFlow} is the paper's
-$\Phi_t$ at the constructed velocity (\texttt{mainLiteralFlow\_unique},
-\texttt{existsUnique\_isParticleFlow\_mainLiteralVelocity}).  Nothing downstream needs it:
-$\Phi_{-t}\circ\Phi_t=\id$ is a clause of \texttt{MainLagrangianClauses} in its own right, not a
-consequence of uniqueness.
+(\texttt{lipschitzWith\_literalTorusPoint}).  Mathlib's Picard--Lindel\"of theorem gives a
+solution on $(-T,T)$ for every $T$, and uniqueness glues them to a solution on $\R$.  For
+uniqueness of the flow, two lifted trajectories $\gamma,\gamma'$ through the same point of
+$\T^3$ start at points that agree modulo $\Z^3$, so the translate
+$\gamma'+(\gamma(0)-\gamma'(0))$ solves the same equation with the same initial value, and
+Gronwall's inequality (\texttt{dist\_le\_of\_trajectories\_ODE}), applied forwards and to the
+time-reversed system, identifies the two curves; projecting back gives $\Phi=\Phi'$.  At the
+constructed velocity \texttt{literalFlow} is \emph{the} flow at every parameter tuple
+(\texttt{literalFlow\_unique}), and \texttt{mainLiteralFlow} is the paper's $\Phi_t$
+(\texttt{mainLiteralFlow\_unique},
+\texttt{existsUnique\_isParticleFlow\_mainLiteralVelocity}).  The optimal Lipschitz constant is
+\texttt{lipConst}, the infimum of the admissible constants; it is attained
+(\texttt{isLeast\_lipConst}).
 
 One deviation, forced by the geometry: the chart-side plane flow is \emph{not}
 $\Z^2$-equivariant (its displacement is supported in the placement chart, which is
@@ -158,14 +159,16 @@ Mathlib has neither, so they are proved in
   \label{prop:particle-flow}
   \lean{FastDynamo.IsParticleFlow, FastDynamo.HasZeroTopologicalEntropy,
     FastDynamo.MainLagrangianClauses,
+    FastDynamo.ScaleFamily.TorusCellPlacement.eq_literalFlowLift_of_hasDerivAt,
     FastDynamo.ScaleFamily.TorusCellPlacement.isParticleFlow_literalFlow,
     FastDynamo.ScaleFamily.TorusCellPlacement.forall_literalFlow_neg_literalFlow,
     FastDynamo.ScaleFamily.TorusCellPlacement.lipschitzWith_literalFlow,
     FastDynamo.ScaleFamily.TorusCellPlacement.exists_lipschitzWith_literalFlow,
     FastDynamo.ScaleFamily.TorusCellPlacement.coverEntropy_literalFlow_eq_zero,
     FastDynamo.ScaleFamily.TorusCellPlacement.forall_hasZeroTopologicalEntropy_literalFlow,
-    FastDynamo.lipConst,
     FastDynamo.ScaleFamily.TorusCellPlacement.lipConst_literalFlow_le,
+    FastDynamo.ScaleFamily.TorusCellPlacement.lipConst_literalFlow_add_lipConst_invFun_le,
+    FastDynamo.lipConst_mainLiteralFlow_add_lipConst_invFun_le,
     FastDynamo.ScaleFamily.TorusCellPlacement.inv_flowLipschitzBound_le_lipConst_literalFlow,
     FastDynamo.ScaleFamily.TorusCellPlacement.tendsto_abs_inv_mul_log_lipConst_literalFlow,
     FastDynamo.tendsto_abs_inv_mul_log_lipConst_mainLiteralFlow,
@@ -214,7 +217,8 @@ Mathlib has neither, so they are proved in
 Proved, in every assertion.  The ODE clause is
 \texttt{isParticleFlow\_literalFlow}, the inverse clause
 $\Phi_{-t}\circ\Phi_t=\id$ is \texttt{forall\_literalFlow\_neg\_literalFlow}, the Lipschitz
-bound is \texttt{exists\_lipschitzWith\_literalFlow} with the explicit constant
+bound is \texttt{lipConst\_literalFlow\_add\_lipConst\_invFun\_le}, and with admissible instead of
+optimal constants \texttt{exists\_lipschitzWith\_literalFlow}, with the explicit constant
 $C_{\rm L}=\texttt{flowCL}=4(1+s)$, $s=\texttt{flowLipschitzSlope}$, the log-Lipschitz limit
 is \texttt{tendsto\_abs\_inv\_mul\_log\_lipConst\_literalFlow}, and the entropy clause is
 \texttt{coverEntropy\_literalFlow\_eq\_zero}.  All of them except the log-Lipschitz limit are
@@ -224,20 +228,16 @@ log-Lipschitz limit is a theorem beside it
 (\texttt{tendsto\_abs\_inv\_mul\_log\_lipConst\_mainLiteralFlow}), because no clause of
 Theorem~\ref{thm:main} consumes it.
 
-Four statements are rendered differently from the paper.  First,
-$\operatorname{Lip}$ is \texttt{FastDynamo.lipConst}, the infimum of the set of admissible
-Lipschitz constants.  That this infimum is itself admissible is \emph{not} proved, and is not
-needed: the upper bound is an \texttt{sInf} below an admissible constant and the lower bound
-holds for every admissible one, so the squeeze goes through without it.  The bundle's own
-Lipschitz clause quantifies existentially over admissible constants instead, which is the
-same statement, the optimal constant being the least admissible one.  Second, $\abs t\to\infty$
+Four statements are rendered differently from the paper.  First, the Lipschitz clause of the
+bundle \texttt{MainLagrangianClauses} quantifies existentially over admissible constants, which is
+the same statement as the one for $\operatorname{Lip}$, the optimal constant being the least
+admissible one.  Second, $\abs t\to\infty$
 is read as \texttt{Filter.cocompact}~$\R$, the standard Mathlib reading of that limit.
-Third, \eqref{eq:dynamics:explicit-flow} is realised twice: as the \emph{definition} of
+Third, \eqref{eq:dynamics:explicit-flow} is the \emph{definition} of
 \texttt{literalFlow} -- the horizontal component is \texttt{planeRotate} at the angle
-$t\,\omega_n(r)$ about the cell centre and the axial component the shift by $t\,g_n(r)$,
-with the radius a constant of the motion
-(\texttt{cellTransverseFlow\_mem\_bufferDisk}), so that the closed form is what the ODE
-verification consumes -- and, as a theorem about the torus flow,
+$t\,\omega_n(r)$ about the cell centre and the axial component the shift by $t\,g_n(r)$ -- and
+the theorem is that every particle flow of $u$ is \texttt{literalFlow}
+(\texttt{literalFlow\_unique}).  As a formula on the torus it is
 \texttt{literalFlow\_eq\_cell\_of\_mem\_bufferDisk}, whose hypotheses pin $y$ as a
 fundamental-box representative of the horizontal block of $x$; that is what makes the
 chart-side cell formula visible through the $\Z^2$-periodisation.  Fourth, the fixed-point
@@ -251,13 +251,15 @@ $p_\infty=(0,\tfrac12)$ lying in a buffer disc.  The two centre speeds are
 \texttt{cellAngularSpeed\_cellCenter} ($\omega_n(0)=\Omega$) and
 \texttt{cellAxialSpeed\_cellCenter} ($g_n(0)=\ell_nU+a_n$).
 
-The uniform bound across the accumulating cells is carried out in
-\texttt{Dynamics/Flow/PlaneFlowLipschitz.lean}, where a sum over cells is replaced by a
-supremum: the buffer discs are disjoint and the flow is the identity off their union.  This
-is not a deviation: the paper argues the same way in the proof of Proposition~4.1: the
-natural lift of $\Phi_t$ is globally Lipschitz by
-Lemma~\ref{lem:global-velocity}, its derivative is the cell formula on each disc and the
-identity almost everywhere outside their union.
+The proof below is formalised, with one variation in the Lipschitz bound.  The derivation of the formula is
+\texttt{FastDynamo/Dynamics/Flow/Trajectory.lean}: along a solution of the lifted equation the
+squared distance to the axis of the cell has derivative zero, so the trajectory stays in the cell on
+a circle, and the angle and the height move at constant speed.  The uniform bound across the
+accumulating cells is \texttt{Dynamics/Flow/PlaneFlowLipschitz.lean}.  Here the derivative of the
+lift is identified at every point outside the cells, not only at almost every one: at the
+accumulation circle the displacement is $O(\abs{y-p_\infty}^2)$, as the velocity is in the proof of
+Lemma~\ref{lem:global-velocity}.  The bound on the derivative therefore gives the Lipschitz bound by
+the mean value inequality, and the a~priori Lipschitz bound of the lift is not needed.
 
 \begin{proof}
   \leanok
@@ -335,8 +337,7 @@ almost-everywhere Fr\'echet differentiability of a periodic lift of $\Phi_t$ (Ra
 the measure preservation of $\Phi_t$, and the two fields \texttt{solutionGroup} and
 \texttt{unique}: $T$ is a solution group of the ideal equation of $v$ in the weak sense of
 Definition~\ref{def:dynamics:ideal-weak-form}, and every solution group of that equation is
-$T$.  Measure preservation replaces Liouville's formula, whose statement would need
-$\det D\Phi_t$; with \texttt{unique} the group is determined by $v$ alone, which is the
+$T$.  With \texttt{unique} the group is determined by $v$ alone, which is the
 paper's ``\emph{the} solution group'' of §1.2.
 
 The group itself is built in two steps.  \texttt{idealTransport}
@@ -458,11 +459,11 @@ closed-form lift, and the identification with the weak derivatives of the Fourie
 \end{lemma}
 
 This is the paper's \texttt{eq:flow-variational-equation}, stronger: it holds at every point
-and every time, where the paper has almost every $a$.  The route differs: the paper obtains it
-from Cauchy--Lipschitz, Rademacher and the chain rule [Ambrosio--Crippa, Section~2]; here the
-integral form of the flow equation is differentiated in the initial point under the integral
-sign (dominated convergence and mean-value bounds), using the everywhere Fr\'echet derivative
-of the closed-form lift.  The last identity, which the paper does not state, comes from
+and every time, where the paper has almost every $a$, from the Cauchy--Lipschitz theorem,
+Rademacher's theorem and the chain rule [Ambrosio--Crippa, Section~2].  The explicit formula makes
+the lift differentiable at every point, which replaces Rademacher's theorem, and the integral form of
+the flow equation is differentiated in the initial point under the integral sign (dominated
+convergence and mean-value bounds).  The last identity, which the paper does not state, comes from
 differentiating the group law of the lift.  Module
 \texttt{FastDynamo/Dynamics/Flow/VariationalEquation.lean}.
 
@@ -475,6 +476,42 @@ differentiating the group law of the lift.  Module
   point.  The integrand is continuous in time
   (Lemma~\ref{lem:dynamics:velocity-gradient}), so the fundamental theorem of calculus gives
   the derivative.
+\end{proof}
+
+\begin{lemma}[Liouville's formula and measure preservation]
+  \label{lem:dynamics:measure-preserving}
+  \lean{FastDynamo.hasDerivAt_det_of_hasDerivAt_comp,
+    FastDynamo.ScaleFamily.TorusCellPlacement.hasDerivAt_det_flowFDeriv,
+    FastDynamo.ScaleFamily.TorusCellPlacement.det_flowFDeriv,
+    FastDynamo.measurePreserving_of_isLiteralTorusLift,
+    FastDynamo.ScaleFamily.TorusCellPlacement.measurePreserving_literalFlow}
+  \leanok
+  \uses{def:dynamics:particle-flow, lem:dynamics:variational-equation,
+    lem:dynamics:velocity-gradient}
+  For the particle flow $\Phi_t$ of the global velocity, $\det D\Phi_t(a)=1$ for every $a$ and every
+  $t\in\R$, and $\Phi_t$ preserves Lebesgue measure on $\T^3$.
+\end{lemma}
+
+These are the sentences ``Liouville's formula and $\Div u=0$ give $\det D\Phi_t=1$ almost everywhere.
+Since $\Phi_t$ is bi-Lipschitz, the area formula shows that it preserves Lebesgue measure'' of the
+paper's proof of Corollary~4.2, at every point.  Modules
+\texttt{FastDynamo/Analysis/LiouvilleFormula.lean}, \texttt{FastDynamo/Dynamics/Flow/Liouville.lean}
+and \texttt{FastDynamo/Dynamics/Flow/AreaFormula.lean}.
+
+\begin{proof}
+  \leanok
+  \uses{lem:dynamics:variational-equation, lem:dynamics:velocity-gradient}
+  If $D'=AD$ for a curve $D$ of endomorphisms of a finite-dimensional space, then
+  $(\det D)'=\operatorname{tr}(A)\det D$: differentiate the determinant row by row.  By
+  Lemma~\ref{lem:dynamics:variational-equation} this applies to $D=D\Phi_t(a)$ with
+  $A=(\nabla u)(\Phi_t(a))$, whose trace is $\Div u=0$; so $\det D\Phi_t(a)$ is constant in $t$, and
+  it is $1$ at $t=0$.  The lift $L$ of $\Phi_t$ is an injective differentiable map of $\R^3$ with
+  $\det DL=1$, so it preserves the volume of measurable sets by the area formula.  The box
+  $Q=(0,1]^3$ and its image $L(Q)$ are both fundamental domains of $\Z^3$, because $\Phi_t$ is a
+  bijection of $\T^3$; hence, for a measurable $S\subset\T^3$ with preimage $\pi^{-1}(S)\subset\R^3$,
+  the volume of $\Phi_t^{-1}(S)$ is
+  $\abs{L^{-1}(\pi^{-1}(S))\cap Q}=\abs{\pi^{-1}(S)\cap L(Q)}=\abs{\pi^{-1}(S)\cap Q}$, which is the
+  volume of $S$.
 \end{proof}
 
 \begin{lemma}[The Cauchy formula solves the ideal equation]
@@ -699,8 +736,8 @@ $\mathcal T_0^{(N)}(t)B\to\mathcal T_0(t)B$ and closedness of $\Lp^2_\sigma$
 \begin{proof}
   \leanok
   \uses{prop:particle-flow, def:dynamics:ideal-induction-group, def:dynamics:particle-flow,
-    lem:dynamics:variational-equation, lem:dynamics:ideal-weak-existence,
-    lem:dynamics:ideal-weak-uniqueness}
+    lem:dynamics:variational-equation, lem:dynamics:measure-preserving,
+    lem:dynamics:ideal-weak-existence, lem:dynamics:ideal-weak-uniqueness}
   Work with the periodic lift of $u$ and the corresponding lift of $\Phi_t$.  Cauchy--Lipschitz, Rademacher's theorem and the chain rule
   give the variational equation
   \begin{equation}
@@ -731,15 +768,10 @@ $\mathcal T_0^{(N)}(t)B\to\mathcal T_0(t)B$ and closedness of $\Lp^2_\sigma$
   rate.
 \end{proof}
 
-\textbf{How the Lean proof differs from this one.}  Several steps are replaced by cheaper ones
-that the closed form makes available.  Cauchy--Lipschitz is not used at all (the flow is
-written down); Rademacher is not used (the lift is differentiable at every point, so the
-almost-everywhere clause is discharged by \texttt{Filter.Eventually.of\_forall}), and the
-variational equation is proved at every point by differentiating the integral form of the flow
-equation (Lemma~\ref{lem:dynamics:variational-equation}); and Liouville's formula is replaced
-by a pointwise Jacobian computation on the plane, $\det D\Phi_t=1$ at every point from the
-closed formula, followed by the change of variables and a skew-product argument for the axial
-shear.  The group law comes from the group law of the flow, and strong continuity is proved at
+\textbf{How the Lean proof differs from this one.}  The explicit formula makes the lift of $\Phi_t$
+differentiable at every point, so Rademacher's theorem is not needed, and the variational equation,
+Liouville's formula and $\det D\Phi_t=1$ hold at every point
+(Lemmas~\ref{lem:dynamics:variational-equation} and~\ref{lem:dynamics:measure-preserving}).  The group law comes from the group law of the flow, and strong continuity is proved at
 $t=0$ and moved along the group, by density of \emph{continuous} data and dominated convergence
 for the symbol $D\Phi_t(a) $ at fixed $a $
 (\texttt{FastDynamo/Dynamics/Ideal/StrongContinuity.lean}), instead of the paper's smooth data
