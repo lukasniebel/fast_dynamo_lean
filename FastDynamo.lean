@@ -259,6 +259,7 @@ public import FastDynamo.Dynamics.Flow.LipschitzRate
 public import FastDynamo.Dynamics.ParticleFlow
 public import FastDynamo.Dynamics.Flow.RadialShear
 public import FastDynamo.Dynamics.Flow.CellProfiles
+public import FastDynamo.Dynamics.Flow.CauchyLipschitz
 public import FastDynamo.Dynamics.Flow.CellFlowMap
 public import FastDynamo.Dynamics.Flow.PlaneFlow
 public import FastDynamo.Dynamics.Flow.PlaneFlowRegularity
@@ -266,6 +267,7 @@ public import FastDynamo.Dynamics.Flow.PlaneFlowLipschitz
 public import FastDynamo.Dynamics.Flow.PeriodizedFlowData
 public import FastDynamo.Dynamics.Flow.PeriodizedFlowSymbol
 public import FastDynamo.Dynamics.Flow.TorusFlow
+public import FastDynamo.Dynamics.Flow.Trajectory
 public import FastDynamo.Dynamics.Flow.Entropy
 public import FastDynamo.Dynamics.Flow.FlowDerivative
 public import FastDynamo.Dynamics.Flow.MeasurePreserving
