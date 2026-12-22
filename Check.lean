@@ -505,6 +505,12 @@ conjunction each such statement abbreviates.
 -- The Friedrichs commutator lemma on the literal torus: Σⱼ [∂ⱼJ_δ, vⱼ] → 0 uniformly on
 -- compact sets as δ ↓ 0, for a Lipschitz, divergence-free velocity.
 #check FastDynamo.tendsto_friedrichsCommutator
+-- With it, H² ∩ L²_σ is a core of the generator of 𝒯₀(t), t ≥ 0, which is L_{0,u} there.
+#check FastDynamo.isCore_range_solenoidalH2Embedding
+#check FastDynamo.exists_generator_productIdealSemigroup_eq
+-- The Trotter–Kato approximation theorem (Engel–Nagel III.4.8): convergence of the generators
+-- on a core of the limit generator gives convergence of the semigroups, locally uniformly in t.
+#check FastDynamo.StronglyContinuousSemigroup.tendstoUniformlyOn_of_tendsto_generator
 -- The resistive evolution e^{tL_{ε,u}}B of the theorem's velocity ...
 #check FastDynamo.resistiveEvolution
 -- ... converges to the ideal solution 𝒯₀(t)B as ε ↓ 0, uniformly in t ∈ [0, T].

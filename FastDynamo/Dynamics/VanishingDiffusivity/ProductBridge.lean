@@ -9,11 +9,12 @@ public import FastDynamo.Dynamics.MainLagrangianClauses
 # The mollifier between the product `H²` graph and the literal three-torus
 
 Remark 1.7 of the paper states that the resistive semigroups `e^{tL_{ε,u}}` converge strongly,
-locally uniformly in time, to the ideal solution group `𝒯₀(t)` as `ε → 0`.  The proof compares the
-resistive orbit with the mollified ideal orbit `J_δ 𝒯₀(t)B` by an energy estimate.  The resistive
-semigroup acts on the product torus `T² × T¹`, with generator defined on the Fourier-graph `H²`
-domain `ProductC3H2`; the ideal group, the mollifier `J_δ` and the Friedrichs commutator live on
-the literal three-torus `Torus 3`.  This module connects the two models.
+locally uniformly in time, to the ideal solution group `𝒯₀(t)` as `ε → 0`.  The proof applies the
+Trotter–Kato theorem, with a core of the generator of `𝒯₀(t)` obtained by mollification
+(`FastDynamo/Dynamics/VanishingDiffusivity/IdealGenerator.lean`).  The resistive semigroup acts on
+the product torus `T² × T¹`, with generator defined on the Fourier-graph `H²` domain
+`ProductC3H2`; the ideal group, the mollifier `J_δ` and the Friedrichs commutator live on the
+literal three-torus `Torus 3`.  This module connects the two models.
 
 ## Contents
 
@@ -30,11 +31,6 @@ the literal three-torus `Torus 3`.  This module connects the two models.
   `J_δ (𝒯₀(t)B·∇)u − ∑ⱼ ∂ⱼJ_δ(uⱼ 𝒯₀(t)B)`.  The weak form of `IsIdealSolutionGroup`, tested with
   the characters `e_m eᵢ`, gives the Fourier coefficients of `𝒯₀(t)B` in integrated form
   (`literalFourierCoeff_idealGroup_sub`); `J_δ` and `∂ⱼJ_δ` are Fourier multipliers.
-* `literalInductionSemigroup_apply_coe` — the resistive semigroup on `L²_σ(T³; ℂ³)` is the product
-  semigroup, read through `toLiteralC3L2`.
-
-The mollifier has no counterpart in the paper, which derives Remark 1.7 from the
-Trotter–Kato theorem and the commutator lemma of DiPerna–Lions.
 -/
 
 @[expose] public section
@@ -582,17 +578,7 @@ theorem toLiteralC3L2_productInductionAction_productMollifyH2 (ε δ : ℝ) (f :
       rw [toLiteralC3L2_productAxialDerivFromH2_productMollifyH2]
   · exact (hstr _).trans (by rw [hemb])
 
-/-! ## The resistive semigroup on the literal three-torus -/
-
-/-- The resistive semigroup on `L²_σ(T³; ℂ³)` is the product semigroup, read through the
-transport `toLiteralC3L2`. -/
-theorem literalInductionSemigroup_apply_coe {ε : ℝ} (hε : 0 < ε) (t : ℝ≥0)
-    (B : literalSolenoidalSubspace) :
-    ((literalInductionSemigroup mainVelocity mainVelocity_isTransverseDivergenceFree hε t B :
-        literalSolenoidalSubspace) : LiteralC3L2) =
-      toLiteralC3L2 (productInductionSemigroup mainVelocity mainVelocity_isTransverseDivergenceFree
-        hε t (toLiteralC3L2.symm (B : LiteralC3L2))) :=
-  rfl
+/-! ## The mollified ideal solution at the velocity of the paper -/
 
 /-- **The mollified ideal solution is differentiable** at the velocity of the paper:
 `d/dt J_δ 𝒯₀(t)B = J_δ (𝒯₀(t)B·∇)u − ∑ⱼ ∂ⱼ J_δ (uⱼ 𝒯₀(t)B)`, at every time. -/

@@ -1415,8 +1415,7 @@ release gate checks that the two agree.
 #print axioms FastDynamo.exists_norm_friedrichsCommutator_le
 #print axioms FastDynamo.tendsto_friedrichsCommutator
 -- The bridge: `J_δ` as a map into the product `H²`, the induction action on mollified
--- fields in literal coordinates, the derivative of the mollified ideal orbit, and the
--- literal induction semigroup in product coordinates.
+-- fields in literal coordinates, and the derivative of the mollified ideal orbit.
 #print axioms FastDynamo.productMollifyBound
 #print axioms FastDynamo.productMollifySymbol
 #print axioms FastDynamo.productMollifyCoeffs
@@ -1425,12 +1424,31 @@ release gate checks that the two agree.
 #print axioms FastDynamo.productH2Embedding_productMollifyH2
 #print axioms FastDynamo.toLiteralC3L2_productInductionAction_productMollifyH2
 #print axioms FastDynamo.hasDerivAt_literalMollify_mainIdealGroup
-#print axioms FastDynamo.literalInductionSemigroup_apply_coe
--- The limit: the energy estimate against the mollified ideal orbit, the error bound at
--- fixed δ and ε, and Remark 1.7.
+-- The Trotter–Kato approximation theorem (Engel–Nagel III.4.8), with the resolvent of a
+-- generator as a Laplace transform (Engel–Nagel II.1.10).
+#print axioms FastDynamo.StronglyContinuousSemigroup.exists_isResolvent_generator
+#print axioms FastDynamo.LinearPMap.IsCore
+#print axioms FastDynamo.StronglyContinuousSemigroup.dense_sub_image_of_isCore
+#print axioms FastDynamo.StronglyContinuousSemigroup.tendsto_resolvent_of_isCore
+#print axioms FastDynamo.StronglyContinuousSemigroup.norm_resolvent_apply_sub_le
+#print axioms FastDynamo.StronglyContinuousSemigroup.tendstoUniformlyOn_of_tendsto_resolvent
+#print axioms FastDynamo.StronglyContinuousSemigroup.tendstoUniformlyOn_of_isCore
+#print axioms FastDynamo.StronglyContinuousSemigroup.tendstoUniformlyOn_of_tendsto_generator
+-- The generator of the ideal semigroup: it is `L_{0,u}` on `H² ∩ L²_σ`, which is a core.
+#print axioms FastDynamo.mainIdealSemigroup
+#print axioms FastDynamo.productIdealSemigroup
+#print axioms FastDynamo.mollifiedIdealAction
+#print axioms FastDynamo.tendsto_idealAction_productMollifyH2_sub
+#print axioms FastDynamo.productMollifyL2_idealAction
+#print axioms FastDynamo.productMollifyL2_generator_productIdealSemigroup
+#print axioms FastDynamo.eq_zero_of_smul_productMollifyL2_eq
+#print axioms FastDynamo.exists_generator_productIdealSemigroup_eq
+#print axioms FastDynamo.isCore_range_solenoidalH2Embedding
+-- The limit: stability, convergence of the generators on the core, and Remark 1.7.
+#print axioms FastDynamo.exists_norm_semigroups_le
+#print axioms FastDynamo.tendsto_generator_solenoidalInductionSemigroup
+#print axioms FastDynamo.tendstoUniformlyOn_solenoidalInductionSemigroup
 #print axioms FastDynamo.resistiveEvolution
-#print axioms FastDynamo.norm_productInductionSemigroup_sub_literalMollify_le
-#print axioms FastDynamo.norm_mainIdealGroup_sub_resistiveEvolution_le
 #print axioms FastDynamo.tendstoUniformlyOn_resistiveEvolution_mainIdealGroup
 
 -- --------------------------------------------------------------------------

@@ -870,8 +870,9 @@ Remark~1.7 of the paper (unlabelled, the last remark of §1.2) relates the two h
 Theorem~\ref{thm:main}: the resistive evolution converges to the ideal one as
 $\eps\downarrow0$.  The paper derives it from the Trotter--Kato approximation theorem
 [Engel--Nagel, Theorem~III.4.8] and the Friedrichs commutator lemma [DiPerna--Lions,
-Lemma~II.1].  The formalisation proves it by a direct energy estimate against a mollified ideal
-orbit; the first three nodes are its ingredients, none of which the paper states.
+Lemma~II.1], and the formalisation follows this route.  The nodes before the theorem are the two
+cited results and the core of the generator of $\mathcal T_0(t)$ to which they are applied; the
+paper states none of them.
 
 \begin{lemma}[The mollifier on the torus]
   \label{lem:vanishing:mollifier}
@@ -921,8 +922,8 @@ $J_\delta$ map $\Lp^2$ into $\Hs^2$.
 
 DiPerna and Lions state the lemma on $\R^d$, for Sobolev velocities and $\Lp^p$ fields, with
 convergence in $\Lp^1_{\rm loc}$; here it is proved on the torus for Lipschitz $v$ with
-everywhere differentiable lift, in $\Lp^2$, uniformly on compact sets, which is the case the
-energy estimate needs; the constructed velocity satisfies the hypotheses
+everywhere differentiable lift, in $\Lp^2$, uniformly on compact sets, which is the case
+Remark~1.7 needs; the constructed velocity satisfies the hypotheses
 (Lemma~\ref{lem:dynamics:velocity-gradient}).  Module
 \texttt{FastDynamo/Analysis/LiteralFriedrichsCommutator.lean}.
 
@@ -945,8 +946,7 @@ energy estimate needs; the constructed velocity satisfies the hypotheses
   \lean{FastDynamo.productMollifyH2, FastDynamo.productH2Embedding_productMollifyH2,
     FastDynamo.toLiteralC3L2_productInductionAction_productMollifyH2,
     FastDynamo.ScaleFamily.TorusCellPlacement.hasDerivAt_literalMollify_idealGroup,
-    FastDynamo.hasDerivAt_literalMollify_mainIdealGroup,
-    FastDynamo.literalInductionSemigroup_apply_coe}
+    FastDynamo.hasDerivAt_literalMollify_mainIdealGroup}
   \leanok
   \uses{lem:vanishing:mollifier, def:main:induction-operator,
     lem:dynamics:ideal-weak-existence, lem:dynamics:velocity-gradient,
@@ -980,11 +980,88 @@ weak form tested against the characters.  Module
   theorem of calculus gives the derivative.
 \end{proof}
 
+\begin{theorem}[Trotter--Kato approximation theorem]
+  \label{thm:vanishing:trotter-kato}
+  \lean{FastDynamo.StronglyContinuousSemigroup.exists_isResolvent_generator,
+    FastDynamo.LinearPMap.IsCore,
+    FastDynamo.StronglyContinuousSemigroup.tendsto_resolvent_of_isCore,
+    FastDynamo.StronglyContinuousSemigroup.tendstoUniformlyOn_of_tendsto_resolvent,
+    FastDynamo.StronglyContinuousSemigroup.tendstoUniformlyOn_of_isCore,
+    FastDynamo.StronglyContinuousSemigroup.tendstoUniformlyOn_of_tendsto_generator}
+  \leanok
+  \uses{def:dynamics:semigroup-interface, def:dynamics:generator}
+  Let $T_i(t)$ and $S(t)$ be $C_0$-semigroups on a Banach space with generators $A_i$ and $A$ and
+  with $\norm{T_i(t)},\norm{S(t)}\leq M\e^{wt}$, and let $D$ be a core of $A$.  If
+  $D\subseteq D(A_i)$ for every $i$ and $A_ix\to Ax$ for $x\in D$, then $T_i(t)x\to S(t)x$ for
+  every $x$, uniformly for $t$ in bounded intervals.
+\end{theorem}
+
+This is Engel--Nagel, Theorem~III.4.8, in the direction that Remark~1.7 uses.  Modules
+\texttt{FastDynamo/Dynamics/SemigroupResolvent.lean} and
+\texttt{FastDynamo/Dynamics/TrotterKato.lean}.
+
+\begin{proof}
+  \leanok
+  \uses{lem:dynamics:generator-basic}
+  For $\lambda>w$ the resolvents $R(\lambda,A_i)$ and $R(\lambda,A)$ exist and are Laplace
+  transforms of the semigroups, so they are bounded by $M/(\lambda-w)$.  Since $D$ is a core,
+  $(\lambda-A)D$ is dense, and $R(\lambda,A_i)(\lambda-A)x-x=R(\lambda,A_i)(A_i-A)x\to0$ for
+  $x\in D$; hence $R(\lambda,A_i)\to R(\lambda,A)$ strongly.  The curve
+  $s\mapsto T_i(t-s)R(\lambda,A_i)S(s)R(\lambda,A)y$ has derivative
+  $T_i(t-s)(R(\lambda,A)-R(\lambda,A_i))S(s)y$, which is small uniformly for $s\leq t\leq\tau$
+  because the orbit $\{S(s)y:s\leq\tau\}$ is compact.  So
+  $R(\lambda,A_i)(S(t)-T_i(t))R(\lambda,A)y\to0$, and hence $(S(t)-T_i(t))R(\lambda,A)^2y\to0$,
+  uniformly on $[0,\tau]$.  The range of $R(\lambda,A)^2$ is dense and the semigroups are
+  uniformly bounded on $[0,\tau]$.
+\end{proof}
+
+\begin{lemma}[A core of the generator of the ideal group]
+  \label{lem:vanishing:core}
+  \lean{FastDynamo.mainIdealSemigroup, FastDynamo.productIdealSemigroup,
+    FastDynamo.mollifiedIdealAction, FastDynamo.tendsto_idealAction_productMollifyH2_sub,
+    FastDynamo.productMollifyL2_idealAction,
+    FastDynamo.productMollifyL2_generator_productIdealSemigroup,
+    FastDynamo.eq_zero_of_smul_productMollifyL2_eq,
+    FastDynamo.exists_generator_productIdealSemigroup_eq,
+    FastDynamo.isCore_range_solenoidalH2Embedding}
+  \leanok
+  \uses{lem:vanishing:bridge, def:dynamics:ideal-induction-group, def:main:induction-operator,
+    def:dynamics:generator, thm:vanishing:trotter-kato}
+  Let $A$ be the generator of the semigroup $\mathcal T_0(t)$, $t\geq0$, on $\Lp^2_\sigma$.  Then
+  $\Hs^2\cap\Lp^2_\sigma\subseteq D(A)$, with
+  $AB=L_{0,u}B=(B\cdot\nabla)u-(u\cdot\nabla)B$ there, and $\Hs^2\cap\Lp^2_\sigma$ is a core of
+  $A$.
+\end{lemma}
+
+The space $\Hs^2\cap\Lp^2_\sigma$ is the domain of every $L_{\eps,u}$, $\eps>0$.  The statement is
+for the constructed velocity.  Module
+\texttt{FastDynamo/Dynamics/VanishingDiffusivity/IdealGenerator.lean}.
+
+\begin{proof}
+  \leanok
+  \uses{lem:vanishing:friedrichs, lem:vanishing:bridge, lem:vanishing:mollifier,
+    lem:dynamics:product-dissipative}
+  For $f\in\Lp^2$ let $J_\delta\mathcal Lf=J_\delta((f\cdot\nabla)u)-\sum_j\partial_jJ_\delta(u_jf)$ be
+  the mollification of the distribution $(f\cdot\nabla)u-(u\cdot\nabla)f$.  By the commutator lemma
+  (Lemma~\ref{lem:vanishing:friedrichs}), $L_{0,u}J_\delta f-J_\delta\mathcal Lf\to0$ in $\Lp^2$ as
+  $\delta\downarrow0$.  Hence $J_\delta(L_{0,u}B)=J_\delta\mathcal LB$ for $B\in\Hs^2$, and
+  $J_\delta(Ax)=J_\delta\mathcal Lx$ for $x\in D(A)$ by Lemma~\ref{lem:vanishing:bridge}.  If
+  $\lambda>\norm{\nabla u}_\infty$ and $w\in\Lp^2$ satisfies $\lambda J_\delta w=J_\delta\mathcal Lw$
+  for every $\delta$, then $L_{0,u}J_\delta w\to\lambda w$, and
+  $\re\inner{J_\delta w}{L_{0,u}J_\delta w}\leq\norm{\nabla u}_\infty\norm{J_\delta w}^2$ gives
+  $w=0$.  Applied to $w=R(\lambda,A)(\lambda-L_{0,u})B-B$, this gives
+  $B=R(\lambda,A)(\lambda-L_{0,u})B$, so $B\in D(A)$ and $AB=L_{0,u}B$ for
+  $B\in\Hs^2\cap\Lp^2_\sigma$.  Finally, for $x\in D(A)$ the fields
+  $J_\delta x\in\Hs^2\cap\Lp^2_\sigma$ satisfy $J_\delta x\to x$ and
+  $AJ_\delta x=L_{0,u}J_\delta x=J_\delta Ax+o(1)\to Ax$.
+\end{proof}
+
 \begin{theorem}[Vanishing diffusivity; Remark~1.7 of the paper]
   \label{thm:vanishing-diffusivity}
   \lean{FastDynamo.resistiveEvolution,
-    FastDynamo.norm_productInductionSemigroup_sub_literalMollify_le,
-    FastDynamo.norm_mainIdealGroup_sub_resistiveEvolution_le,
+    FastDynamo.exists_norm_semigroups_le,
+    FastDynamo.tendsto_generator_solenoidalInductionSemigroup,
+    FastDynamo.tendstoUniformlyOn_solenoidalInductionSemigroup,
     FastDynamo.tendstoUniformlyOn_resistiveEvolution_mainIdealGroup}
   \leanok
   \uses{thm:main, def:dynamics:ideal-induction-group, def:main:growth-rate}
@@ -1002,25 +1079,17 @@ $\Lp^2_\sigma$ (Theorem~\ref{thm:dynamics:solenoidal-generator}); it is extended
 $\eps\leq0$ and clamps negative times to $0$, conventions that the limit along
 $\eps\downarrow0$ on $[0,T]$ does not see.  The paper's remark follows Theorem~1.2 and
 concerns its velocity and its group $\mathcal T_0$; the Lean statement is for that velocity
-only, not for a general divergence-free Lipschitz velocity.  The route differs: not
-Trotter--Kato, but the energy estimate below.  Module
+only, not for a general divergence-free Lipschitz velocity.  Module
 \texttt{FastDynamo/Dynamics/VanishingDiffusivity/Limit.lean}.
 
 \begin{proof}
   \leanok
-  \uses{lem:vanishing:friedrichs, lem:vanishing:bridge, lem:vanishing:mollifier,
-    lem:dynamics:product-dissipative, thm:dynamics:product-semigroup}
-  Fix a mollification scale $\delta$ and start the resistive semigroup at $J_\delta B$; let $w$
-  be its $\Hs^2$ orbit and $e(t)=w(t)-J_\delta\mathcal T_0(t)B$, so $e(0)=0$.  By
-  Lemma~\ref{lem:vanishing:bridge}, $e$ solves the resistive equation up to the residual
-  $\eps\Delta J_\delta\mathcal T_0(t)B+K_\delta\mathcal T_0(t)B
-  +(S_uJ_\delta-J_\delta S_u)\mathcal T_0(t)B$, with $S_uB=(B\cdot\nabla)u$,
-  and the dissipativity $\re\inner{e}{\mathcal A_\eps e}\leq M_u\norm e^2$ with Gronwall's
-  inequality bounds $\norm{e(t)}$ by the residual times $\e^{(2M_u+1)T}$.  On the compact orbit
-  $\{\mathcal T_0(t)B:t\in[0,T]\}$ the commutator $K_\delta$ and the mollification errors are
-  small uniformly for small $\delta$ (Lemmas~\ref{lem:vanishing:friedrichs}
-  and~\ref{lem:vanishing:mollifier}); for fixed $\delta$ the diffusion term is $O(\eps)$; and
-  the initial error $\norm{J_\delta B-B}$ is propagated by
-  $\norm{\e^{tL_{\eps,u}}}\leq\e^{M_ut}$, with $M_u$ independent of $\eps$.  Choose $\delta$
-  first and then $\eps$.
+  \uses{thm:vanishing:trotter-kato, lem:vanishing:core, thm:dynamics:solenoidal-generator,
+    prop:main-lagrangian}
+  The semigroups have a common bound $M\e^{wt}$, because
+  $\norm{\e^{tL_{\eps,u}}}\leq\e^{\norm{\nabla u}_\infty t}$ for every $\eps>0$ and
+  $\norm{\mathcal T_0(t)}\leq C_L(1+t)$.  On the core $\Hs^2\cap\Lp^2_\sigma$ of
+  Lemma~\ref{lem:vanishing:core}, which is the domain of $L_{\eps,u}$,
+  $L_{\eps,u}B=\eps\Delta B+L_{0,u}B\to L_{0,u}B$ as $\eps\downarrow0$.
+  Theorem~\ref{thm:vanishing:trotter-kato} gives the claim.
 \end{proof}

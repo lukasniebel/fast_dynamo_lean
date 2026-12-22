@@ -628,28 +628,24 @@ read for every Lipschitz divergence-free velocity).
 **C1.6. Route of Remark 1.7.** \
 **Paper:** the Trotter–Kato approximation theorem (Engel–Nagel III.4.8) and the Friedrichs
 commutator lemma (DiPerna–Lions, Lemma II.1). \
-**Lean:** a direct energy estimate against the mollified ideal orbit; Trotter–Kato is not used.
-For a mollification scale `δ`, the resistive semigroup is started at `J_δB`
-(`productMollifyH2`, `FastDynamo/Dynamics/VanishingDiffusivity/ProductBridge.lean`) and compared
-with `J_δ𝒯₀(t)B`, which is differentiable in `t` (`hasDerivAt_literalMollify_mainIdealGroup`,
-from the weak form of C4.4); the difference starts at `0` and solves the resistive equation up
-to the residual `εΔJ_δ𝒯₀(t)B + K_δ𝒯₀(t)B + (Str J_δ − J_δ Str)𝒯₀(t)B`, `K_δ` the Friedrichs
-commutator (`toLiteralC3L2_productInductionAction_productMollifyH2`,
-`norm_productInductionAction_productMollifyH2_sub_le`); dissipativity
-(`re_inner_productInductionAction_le`) and Grönwall bound the difference by the residual
-(`norm_productInductionSemigroup_sub_literalMollify_le`); on the compact orbit
-`{𝒯₀(t)B : t ∈ [0, T]}` the commutator and the mollification errors are uniformly small for
-small `δ` (`tendsto_friedrichsCommutator`, `tendstoUniformlyOn_literalMollify`); `δ` is chosen
-first and then `ε` (`norm_mainIdealGroup_sub_resistiveEvolution_le`).  The commutator lemma is
-proved on `Torus 3`, in `L²`, for the commutator `K_δ = Σ_j [∂_jρ_δ ∗ ·, v_j]`
-(`friedrichsCommutator`, `FastDynamo/Analysis/LiteralFriedrichsCommutator.lean`) of a Lipschitz
-velocity `v` whose periodic lift is differentiable at every point with pointwise vanishing
-divergence (`exists_norm_friedrichsCommutator_le`, a bound uniform in `0 < δ ≤ 1`, and
-`tendsto_friedrichsCommutator`, convergence to `0` uniformly on compact sets of `L²`), with the
-mollifier `J_δ = literalMollify δ` of `FastDynamo/Analysis/LiteralTorusMollifier.lean` (E10); the
-paper's velocity satisfies these hypotheses (`lipschitzWith_mainLiteralVelocity`,
-`differentiable_literalVelocity_lift`, `sum_literalFDeriv_literalVelocity_diag`). \
-**Effect:** **different route**.
+**Lean:** the same route.  Engel–Nagel III.4.8 is proved for `C₀`-semigroups on a Banach space with a
+common bound `Me^{wt}` (`StronglyContinuousSemigroup.tendstoUniformlyOn_of_tendsto_generator`,
+`FastDynamo/Dynamics/TrotterKato.lean`; E1).  The paper does not name the core; here it is the common
+domain `H² ∩ L²_σ` of the operators `L_{ε,u}`, on which the generator `A` of `𝒯₀(t)`, `t ≥ 0`, is
+`L_{0,u} B = (B·∇)u − (u·∇)B` (`exists_generator_productIdealSemigroup_eq`) and `L_{ε,u} B → L_{0,u} B`
+as `ε ↓ 0` (`tendsto_generator_solenoidalInductionSemigroup`).  It is a core because
+`A J_δB = J_δ A B + o(1)` for `B ∈ D(A)`, by the commutator lemma
+(`isCore_range_solenoidalH2Embedding`,
+`FastDynamo/Dynamics/VanishingDiffusivity/IdealGenerator.lean`).  The commutator lemma is proved on
+`Torus 3`, in `L²`, for the commutator `K_δ = Σ_j [∂_jρ_δ ∗ ·, v_j]` (`friedrichsCommutator`,
+`FastDynamo/Analysis/LiteralFriedrichsCommutator.lean`) of a Lipschitz velocity `v` whose periodic
+lift is differentiable at every point with pointwise vanishing divergence
+(`exists_norm_friedrichsCommutator_le`, `tendsto_friedrichsCommutator`), with the mollifier
+`J_δ = literalMollify δ` (E10); the paper's velocity satisfies these hypotheses
+(`lipschitzWith_mainLiteralVelocity`, `differentiable_literalVelocity_lift`,
+`sum_literalFDeriv_literalVelocity_diag`).  DiPerna and Lions prove the lemma on `ℝ^d` for Sobolev
+velocities, with convergence in `L¹_loc`. \
+**Effect:** none — the paper's route; the proofs of the results it cites are the formalisation's own.
 
 ### §2 — The local model
 
@@ -1439,7 +1435,13 @@ compact resolvent, the spectral mapping theorem and growth bound = spectral boun
 (`FastDynamo/Dynamics/SemigroupSpectralMapping.lean`) and the finiteness of the spectrum in right half
 planes (`FastDynamo/Dynamics/SemigroupSpectrumHalfPlane.lean`); time rescaling (`FastDynamo/Dynamics/SemigroupTimeRescaling.lean`,
 B10); the resolvent set and spectrum of a partially defined operator
-(`FastDynamo/Operator/UnboundedResolvent.lean`, A7).  The routes are those of CA.2 and CA.3.
+(`FastDynamo/Operator/UnboundedResolvent.lean`, A7); the resolvent of a generator as a Laplace
+transform (Engel–Nagel II.1.10, `StronglyContinuousSemigroup.exists_isResolvent_generator`,
+`FastDynamo/Dynamics/SemigroupResolvent.lean`); the first Trotter–Kato approximation theorem
+(Engel–Nagel III.4.8, `StronglyContinuousSemigroup.tendstoUniformlyOn_of_isCore`,
+`tendstoUniformlyOn_of_tendsto_generator`, `FastDynamo/Dynamics/TrotterKato.lean`), in the direction
+"convergence of the generators on a core implies convergence of the semigroups".  The routes are
+those of C1.6, CA.2 and CA.3.
 
 **E2. The auxiliary operator and the auxiliary solenoidality theorem.**  The operators of A6
 not in the paper; eigenfunctions of the auxiliary operator with `Re λ > 0` and `ε ≥ 0` are
@@ -1494,11 +1496,10 @@ and a Friedrichs commutator lemma on `Torus 3` (`FastDynamo/Analysis/LiteralFrie
 C1.6, E10).
 
 **E10. Mollification on the literal three-torus.**  Translations of `L²(Torus 3;ℂ³)`, the
-mollifier `J_δ = literalMollify δ` with its Fourier symbol, `‖J_δ‖ ≤ 1` and `J_δ → id` strongly
-and uniformly on compact sets, and the convolutions with the derivatives of the kernel
+mollifier `J_δ = literalMollify δ` with its Fourier symbol, `‖J_δ‖ ≤ 1` and `J_δ → id` strongly,
+and the convolutions with the derivatives of the kernel
 (`literalTranslate`, `mollifierKernel`, `literalMollifyDeriv`, `norm_literalMollify_le`,
-`tendsto_literalMollify`, `FastDynamo/Analysis/LiteralTorusMollifier.lean`;
-`tendstoUniformlyOn_literalMollify`, `FastDynamo/Dynamics/VanishingDiffusivity/Limit.lean`); the mollifier as a map
+`tendsto_literalMollify`, `FastDynamo/Analysis/LiteralTorusMollifier.lean`); the mollifier as a map
 `L² → H²` of the product model (`productMollifyH2`,
-`FastDynamo/Dynamics/VanishingDiffusivity/ProductBridge.lean`).  They serve the proof of Remark 1.7 (C1.6),
-which the paper argues without a mollifier.
+`FastDynamo/Dynamics/VanishingDiffusivity/ProductBridge.lean`).  They serve the Friedrichs commutator
+lemma and its use in the proof of Remark 1.7 (C1.6).

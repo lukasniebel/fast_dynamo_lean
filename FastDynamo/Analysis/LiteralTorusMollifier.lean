@@ -16,12 +16,11 @@ where `τ_z f = f(· − π z)` is translation by the class `π z` of `z ∈ ℝ
 `ρ_δ(z) = δ⁻³ ρ(δ⁻¹ z)` is the rescaling of a fixed smooth bump `ρ` supported in the unit ball
 with integral one.
 
-The paper's Remark 1.7 (the strong convergence `e^{tL_{ε,u}} B → 𝒯₀(t) B` as `ε ↓ 0`, uniformly
-on bounded time intervals) is derived there from the Trotter–Kato approximation theorem and the
-Friedrichs commutator lemma.  The formalisation proves it by an energy estimate for the
-difference of the resistive evolution and a mollified ideal evolution, in which `J_δ` and the
-Friedrichs commutator `∑_j (∂_j J_δ (u_j ·) − u_j ∂_j J_δ)` enter.  The mollifier is a tool of
-that proof and has no counterpart statement in the paper.
+The paper derives Remark 1.7 (the strong convergence `e^{tL_{ε,u}} B → 𝒯₀(t) B` as `ε ↓ 0`,
+uniformly on bounded time intervals) from the Trotter–Kato approximation theorem and the
+Friedrichs commutator lemma.  The lemma concerns the commutator
+`∑_j (∂_j J_δ (u_j ·) − u_j ∂_j J_δ)` of the transport term with the mollifier `J_δ`
+(`FastDynamo/Analysis/LiteralFriedrichsCommutator.lean`).
 
 ## Contents
 

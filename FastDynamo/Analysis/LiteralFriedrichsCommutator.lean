@@ -19,8 +19,10 @@ written in divergence form (for `div v = 0` the two agree).  The Friedrichs comm
 (DiPerna–Lions, Lemma II.1) says that `K_δ` is bounded uniformly in `δ` and that `K_δ f → 0` as
 `δ ↓ 0` when `div v = 0`.  The paper derives Remark 1.7 (the strong convergence
 `e^{tL_{ε,u}} B → 𝒯₀(t) B` as `ε ↓ 0`, uniformly on bounded time intervals) from the
-Trotter–Kato approximation theorem and this lemma; the formalisation uses the lemma in an energy
-estimate for the difference of the resistive evolution and a mollified ideal evolution.
+Trotter–Kato approximation theorem and this lemma; the lemma shows that `H² ∩ L²_σ` is a core of
+the generator of `𝒯₀(t)`
+(`isCore_range_solenoidalH2Embedding`,
+`FastDynamo/Dynamics/VanishingDiffusivity/IdealGenerator.lean`).
 
 ## Contents
 
@@ -41,7 +43,7 @@ estimate for the difference of the resistive evolution and a mollified ideal evo
 
 DiPerna and Lions state the lemma on `ℝ^d`, for Sobolev velocities and `L^p` fields, with
 convergence in `L^1_loc`; here it is proved on the torus, for Lipschitz `v` with everywhere
-differentiable lift and fields in `L²`, with convergence in `L²`, the case the energy estimate
+differentiable lift and fields in `L²`, with convergence in `L²`, the case Remark 1.7
 needs.  The paper only cites the lemma and states no version of its own.
 -/
 

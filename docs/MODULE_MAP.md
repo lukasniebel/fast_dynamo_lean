@@ -5,7 +5,7 @@ This is the map of the development: which Lean modules realise which section of 
 blueprint under `blueprint/` is the same map with the statements attached, one node per
 statement, and `CORRESPONDENCE.md` lists the Lean declaration of every numbered statement.
 Section numbers below are the paper's; statements and displays are cited by their LaTeX labels.
-Every one of the 422 modules under `FastDynamo/` appears below, by name.  Paths in the tables
+Every one of the 425 modules under `FastDynamo/` appears below, by name.  Paths in the tables
 are relative to `FastDynamo/`.
 
 Conventions.  `C2 = EuclideanSpace ℂ (Fin 2)`; the transverse torus is `T²` and the
@@ -458,15 +458,18 @@ The normalisation of Remark 1.6 acts on the dynamical clauses by time rescaling:
 ## Remark 1.7 — the vanishing-diffusivity limit
 
 Remark 1.7 (the last remark of §1.2) states that `e^{tL_{ε,u}} B_in → 𝒯₀(t) B_in` strongly in
-`L²`, uniformly on bounded time intervals, as `ε ↓ 0`.  The paper derives it from the
-Trotter–Kato theorem and the Friedrichs commutator lemma; the Lean proof is an energy estimate
-for the difference of the resistive orbit and a mollified ideal orbit.
+`L²`, uniformly on bounded time intervals, as `ε ↓ 0`.  As in the paper, the proof is the
+Trotter–Kato theorem together with the Friedrichs commutator lemma, which gives a core of the
+generator of the ideal group.
 
 | module | content |
 |---|---|
 | `Analysis/LiteralTorusMollifier.lean` | translation on `L²(T³; ℂ³)`; the mollifier `J_δ` (`literalMollify`) and `∂_j J_δ` as averages of translates and Fourier multipliers, `‖J_δ‖ ≤ 1`, `J_δ f → f` (`tendsto_literalMollify`) |
 | `Analysis/LiteralFriedrichsCommutator.lean` | the Friedrichs commutator `K_δ f = ∑_j (∂_j J_δ (v_j f) − v_j ∂_j J_δ f)`: `‖K_δ‖` is bounded uniformly in `δ` for Lipschitz `v` (`exists_norm_friedrichsCommutator_le`) and `K_δ f → 0` when `div v = 0` pointwise (`tendsto_friedrichsCommutator`) |
+| `Dynamics/SemigroupResolvent.lean` | the resolvent of the generator of a `C₀`-semigroup as a Laplace transform (Engel–Nagel II.1.10), `exists_isResolvent_generator` |
+| `Dynamics/TrotterKato.lean` | the first Trotter–Kato approximation theorem (Engel–Nagel III.4.8): convergence of the generators on a core (`LinearPMap.IsCore`) gives convergence of the resolvents and of the semigroups, locally uniformly in time (`tendstoUniformlyOn_of_tendsto_generator`) |
 | `Dynamics/VanishingDiffusivity/ProductBridge.lean` | the mollifier between the product `H²` graph and the literal torus (`productMollifyH2`), the induction action on `J_δ f`, and the derivative of `t ↦ J_δ 𝒯₀(t)B` |
+| `Dynamics/VanishingDiffusivity/IdealGenerator.lean` | the ideal group at `t ≥ 0` as a `C₀`-semigroup; its generator is `L_{0,u}` on `H² ∩ L²_σ` (`exists_generator_productIdealSemigroup_eq`), which is a core by the Friedrichs commutator lemma (`isCore_range_solenoidalH2Embedding`) |
 | `Dynamics/VanishingDiffusivity/Limit.lean` | `resistiveEvolution` and `tendstoUniformlyOn_resistiveEvolution_mainIdealGroup`: for every `B ∈ L²_σ(T³; ℂ³)` and `T`, `resistiveEvolution ε t B → mainIdealGroup t B` as `ε → 0⁺`, uniformly on `[0, T]`, at the constructed velocity |
 
 ## Theorem 1.2 in the form of the Challenge statement
