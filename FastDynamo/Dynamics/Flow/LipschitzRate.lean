@@ -6,27 +6,22 @@ public import FastDynamo.Analysis.LogLinearGrowth
 /-!
 # The optimal Lipschitz constant of the flow, and its vanishing exponential rate
 
-`prop:particle-flow` states, after the linear bound `eq:linear-flow-lipschitz`, the limit
+`prop:particle-flow` states the linear bound `eq:linear-flow-lipschitz` and, after "In particular",
+the limit
 
 ```
-  lim_{|t| → ∞} |t|⁻¹ log Lip(Φ_t) = 0
+  Lip(Φ_t) + Lip(Φ_t⁻¹) ≤ C_L (1 + |t|),        lim_{|t| → ∞} |t|⁻¹ log Lip(Φ_t) = 0 ,
 ```
 
-(the unlabelled display following "In particular" in its statement).
-
-This is the one clause of the proposition that speaks about the *optimal* Lipschitz constant
-`Lip(F)` rather than about an admissible one: an upper bound alone cannot give a limit, a lower
-bound on the optimal constant is needed as well.  Mathlib has no optimal-constant notion —
+both for the *optimal* Lipschitz constant `Lip(F)`.  Mathlib has no optimal-constant notion —
 `LipschitzWith` takes an admissible constant — so this module introduces one.
 
 ## Contents
 
 * `lipschitzConstants F` — the set of admissible real Lipschitz constants of `F`, and
   `lipConst F = sInf (lipschitzConstants F)`, the paper's `Lip(F)` ("the optimal Lipschitz
-  constant", §1.2).  Nothing here claims
-  that the infimum is attained: the limit needs only that `lipConst` is squeezed between an
-  admissible constant from above (`csInf_le`) and a bound valid for *every* admissible
-  constant from below (`le_csInf`), which is exactly what the two inequalities supply.
+  constant", §1.2).  For a Lipschitz map the infimum is attained: `isLeast_lipConst`,
+  `lipschitzWith_lipConst`.
 * `inv_le_lipConst_of_leftInverse` — the lower bound: if `G ∘ F = id` and `G` is `L`-Lipschitz
   then every admissible constant of `F` is at least `1/L`, so `Lip(F) ≥ 1/L`.  It is used with
   `G = Φ_{-t} = Φ_t^{-1}`, whose Lipschitz constant `eq:linear-flow-lipschitz` also bounds; the
@@ -36,6 +31,8 @@ bound on the optimal constant is needed as well.  Mathlib has no optimal-constan
 * `lipConst_literalFlow_le`, `inv_flowLipschitzBound_le_lipConst_literalFlow` — the two
   inequalities at the flow, at the constant `flowLipschitzBound … t = 2(1 + |t| · slope)` of
   `FastDynamo/Dynamics/Flow/PlaneFlowLipschitz.lean`.
+* `lipConst_literalFlow_add_lipConst_invFun_le` — `eq:linear-flow-lipschitz` with the optimal
+  constants and `C_L = flowCL`.
 * `tendsto_abs_inv_mul_log_lipConst_literalFlow` — the clause itself, with `|t| → ∞` read as
   the cocompact filter of `ℝ` (`Filter.cocompact ℝ = atBot ⊔ atTop`).
 
@@ -77,6 +74,30 @@ theorem bddBelow_lipschitzConstants (F : X → Y) : BddBelow (lipschitzConstants
 theorem lipConst_le_of_dist_le {F : X → Y} {C : ℝ} (hC : 0 ≤ C)
     (hF : ∀ x y : X, dist (F x) (F y) ≤ C * dist x y) : lipConst F ≤ C :=
   csInf_le (bddBelow_lipschitzConstants F) ⟨hC, hF⟩
+
+/-- `Lip(F)` is non-negative. -/
+theorem lipConst_nonneg (F : X → Y) : 0 ≤ lipConst F :=
+  Real.sInf_nonneg fun _ hK ↦ hK.1
+
+/-- **The infimum defining `Lip(F)` is attained**: if `F` has an admissible Lipschitz constant, then
+`Lip(F)` is the least one.  For `dist x y > 0` the quotient `dist (F x) (F y) / dist x y` is a lower
+bound of the set of admissible constants. -/
+theorem isLeast_lipConst {F : X → Y} (hF : (lipschitzConstants F).Nonempty) :
+    IsLeast (lipschitzConstants F) (lipConst F) := by
+  refine ⟨⟨lipConst_nonneg F, fun x y ↦ ?_⟩, fun K hK ↦ csInf_le (bddBelow_lipschitzConstants F) hK⟩
+  rcases (dist_nonneg : 0 ≤ dist x y).eq_or_lt with hxy | hxy
+  · obtain ⟨K, -, hK⟩ := hF
+    have := hK x y
+    rw [← hxy, mul_zero] at this ⊢
+    exact this
+  · rw [← div_le_iff₀ hxy]
+    exact le_csInf hF fun K hK ↦ (div_le_iff₀ hxy).2 (hK.2 x y)
+
+/-- **A Lipschitz map is `Lip(F)`-Lipschitz.** -/
+theorem lipschitzWith_lipConst {F : X → Y} {K : NNReal} (hF : LipschitzWith K F) :
+    LipschitzWith ⟨lipConst F, lipConst_nonneg F⟩ F :=
+  LipschitzWith.of_dist_le_mul
+    (isLeast_lipConst ⟨K, K.coe_nonneg, fun x y ↦ hF.dist_le_mul x y⟩).1.2
 
 /-- **`Lip(F) ≥ 1/L` when `F` has an `L`-Lipschitz left inverse**, the lower half of the
 squeeze, provided the space has two distinct points and `F` is Lipschitz at all.
@@ -174,6 +195,28 @@ theorem lipConst_literalFlow_le (htau : 0 ≤ tau) (t : ℝ) :
     (flowLipschitzBound_nonneg h P angularSpeed axialSpeed tau htau t) fun x y ↦ ?_
   have hlip := (lipschitzWith_literalFlow h P angularSpeed axialSpeed tau htau t).dist_le_mul x y
   rwa [coe_flowLipschitzBoundNN h P angularSpeed axialSpeed tau htau] at hlip
+
+/-- The inverse map of `Φ_t` is `Φ_{-t}` (proof of `prop:particle-flow`). -/
+theorem invFun_literalFlow (t : ℝ) :
+    Function.invFun (literalFlow h P angularSpeed axialSpeed tau t) =
+      literalFlow h P angularSpeed axialSpeed tau (-t) := by
+  have hleft := literalFlow_neg_literalFlow h P angularSpeed axialSpeed tau t
+  funext x
+  have hright := literalFlow_neg_literalFlow h P angularSpeed axialSpeed tau (-t) x
+  rw [neg_neg] at hright
+  conv_lhs => rw [← hright]
+  exact Function.leftInverse_invFun (Function.LeftInverse.injective hleft) _
+
+/-- **`Lip(Φ_t) + Lip(Φ_t⁻¹) ≤ C_L (1 + |t|)`**, `eq:linear-flow-lipschitz` of `prop:particle-flow`,
+with `Lip` the optimal Lipschitz constant and `C_L = flowCL`. -/
+theorem lipConst_literalFlow_add_lipConst_invFun_le (htau : 0 ≤ tau) (t : ℝ) :
+    lipConst (literalFlow h P angularSpeed axialSpeed tau t) +
+        lipConst (Function.invFun (literalFlow h P angularSpeed axialSpeed tau t)) ≤
+      flowCL h P angularSpeed axialSpeed tau * (1 + |t|) := by
+  rw [invFun_literalFlow]
+  exact (add_le_add (lipConst_literalFlow_le h P angularSpeed axialSpeed tau htau t)
+    (lipConst_literalFlow_le h P angularSpeed axialSpeed tau htau (-t))).trans
+    (flowLipschitzBound_add_neg_le h P angularSpeed axialSpeed tau htau t)
 
 /-- **`Lip(Φ_t) ≥ 1 / (2(1 + |t| · slope))`**: the inverse map `Φ_{-t}` (`Φ_t^{-1} = Φ_{-t}`,
 proof of `prop:particle-flow`) has the same bound, and `Φ_{-t} ∘ Φ_t = id`, so no admissible
